@@ -43,8 +43,8 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({ onStartPractice }) => {
   }, [schedule.activeList]);
 
   return (
-    <div className="mx-auto max-w-md px-4 pt-4 pb-28 space-y-4">
-      <header className="mochi-card p-4 space-y-3">
+    <div className="mx-auto max-w-md md:max-w-3xl lg:max-w-4xl px-4 md:px-6 pt-4 md:pt-6 pb-28 md:pb-10 space-y-4 md:space-y-5">
+      <header className="mochi-card p-4 md:p-5 space-y-3.5">
         <div className="flex items-center justify-between">
           <div>
             <h1 className="text-lg font-extrabold text-[#433226]">遗忘曲线复习</h1>
@@ -85,7 +85,7 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({ onStartPractice }) => {
             ))}
           </svg>
 
-          <div className="grid grid-cols-4 gap-1.5">
+          <div className="grid grid-cols-4 md:grid-cols-8 gap-1.5 md:gap-2">
             {EBBINGHAUS_STAGES.map((st, idx) => (
               <div
                 key={st.stage}
@@ -170,7 +170,7 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({ onStartPractice }) => {
               </span>
             </div>
 
-            <div className="space-y-2.5">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 md:gap-3.5">
               {bucket.items.map((rec) => {
                 const pt = pointsById.get(rec.pointId);
                 if (!pt) return null;

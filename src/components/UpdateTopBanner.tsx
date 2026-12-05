@@ -69,11 +69,11 @@ export const UpdateTopBanner: React.FC = () => {
 
   return (
     <div
-      className="fixed inset-x-0 top-0 z-50 px-3 pt-2 safe-top pointer-events-none flex justify-center"
+      className="fixed inset-x-0 top-0 z-50 px-3 md:pl-56 lg:pl-64 md:pr-6 pt-2 safe-top pointer-events-none flex justify-center"
       role="dialog"
       aria-label="版本更新提醒"
     >
-      <div className="pointer-events-auto w-full max-w-md animate-slide-down-pop overflow-hidden rounded-[22px] border-2 border-[var(--primary)] bg-white/96 backdrop-blur-md shadow-[0_12px_30px_rgba(67,50,38,0.16)]">
+      <div className="pointer-events-auto w-full max-w-md md:max-w-lg animate-slide-down-pop overflow-hidden rounded-[22px] border-2 border-[var(--primary)] bg-white/96 backdrop-blur-md shadow-[0_12px_30px_rgba(67,50,38,0.16)]">
         <div className="px-3.5 py-3 flex items-center gap-2.5">
           <Mascot mood="update" size={44} className="shrink-0" />
 

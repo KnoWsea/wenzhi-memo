@@ -1,21 +1,21 @@
 {
-  "appVersion": "1.0.5",
+  "appVersion": "1.0.6",
   "versionCode": 105,
-  "bundleVersion": "1.0.5",
-  "bundleUrl": "ota/bundle-v1.0.5.zip",
+  "bundleVersion": "1.0.6",
+  "bundleUrl": "ota/bundle-v1.0.6.zip",
   "bundleUrls": [
-    "https://fastly.jsdelivr.net/gh/KnoWsea/wenzhi-memo@main/docs/ota/bundle-v1.0.5.zip",
-    "https://gcore.jsdelivr.net/gh/KnoWsea/wenzhi-memo@main/docs/ota/bundle-v1.0.5.zip",
-    "https://knowsea.github.io/wenzhi-memo/ota/bundle-v1.0.5.zip",
-    "https://gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.5.zip"
+    "https://fastly.jsdelivr.net/gh/KnoWsea/wenzhi-memo@main/docs/ota/bundle-v1.0.6.zip",
+    "https://gcore.jsdelivr.net/gh/KnoWsea/wenzhi-memo@main/docs/ota/bundle-v1.0.6.zip",
+    "https://knowsea.github.io/wenzhi-memo/ota/bundle-v1.0.6.zip",
+    "https://gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.6.zip"
   ],
   "dataVersion": "2026.12.05.1",
-  "updatedAt": "2026-12-05T16:54:00+08:00",
-  "releaseTitle": "国内多线路加速 + 1秒热更新引擎",
+  "updatedAt": "2026-12-05T17:15:00+08:00",
+  "releaseTitle": "适配 iPad / 平板宽屏排版",
   "releaseNotes": [
-    "安卓升级多国内加速节点自动测速下载并显示实时网速",
-    "内置 ~200KB 极速前端热更新引擎，后续改界面免重装秒生效",
-    "同步上线 iPhone 专属免装全屏版"
+    "iPad 横屏与竖屏自动切换左侧悬浮导航栏与多栏卡片布局",
+    "增大平板端背诵正文与挖空词块字号，看题更舒适",
+    "优化 iOS 切回前台即时检测更新（1秒极速热更）"
   ],
   "forceUpdate": false,
   "androidDownloadUrl": "https://gh-proxy.com/https://github.com/KnoWsea/wenzhi-memo/releases/download/v1.0.5/wenzhi-memo-v1.0.5.apk",

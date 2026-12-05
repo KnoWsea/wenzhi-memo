@@ -343,10 +343,20 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       });
     }
 
+    const onVisibilityChange = () => {
+      if (document.visibilityState === 'visible') {
+        void triggerCheckUpdate(false);
+      }
+    };
+    if (getRuntimePlatform() === 'web') {
+      document.addEventListener('visibilitychange', onVisibilityChange);
+    }
+
     return () => {
       window.clearTimeout(t0);
       window.clearInterval(interval);
       if (capListenerHandle) void capListenerHandle.remove();
+      document.removeEventListener('visibilitychange', onVisibilityChange);
     };
   }, [ready, settings.autoCheckUpdate, triggerCheckUpdate, pendingApkFile, showToast]);
 

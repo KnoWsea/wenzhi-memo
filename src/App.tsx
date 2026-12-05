@@ -56,7 +56,7 @@ const MainShell: React.FC = () => {
         />
       ) : (
         <>
-          <main>
+          <main className="md:pl-56 lg:pl-64">
             {activeTab === 'home' && (
               <HomePage
                 onStartPractice={(cfg) => setPracticeConfig(cfg)}

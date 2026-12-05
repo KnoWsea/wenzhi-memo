@@ -48,18 +48,18 @@ export const AboutPage: React.FC = () => {
   };
 
   return (
-    <div className="mx-auto max-w-md px-4 pt-5 pb-28 space-y-4">
+    <div className="mx-auto max-w-md md:max-w-2xl lg:max-w-3xl px-4 md:px-6 pt-5 md:pt-6 pb-28 md:pb-10 space-y-4 md:space-y-5">
       {/* 极简品牌与版本 */}
-      <header className="mochi-card p-5 text-center space-y-2.5">
+      <header className="mochi-card p-5 md:p-6 text-center space-y-2.5">
         <Mascot mood={hasNewVersion ? 'update' : 'happy'} size={76} className="mx-auto" />
-        <h1 className="text-lg font-extrabold text-[#433226]">老丢丢背诵</h1>
+        <h1 className="text-lg md:text-xl font-extrabold text-[#433226]">老丢丢背诵</h1>
         <div className="inline-flex items-center gap-2 rounded-full bg-[var(--bg-cream)] border border-[var(--border-soft)] px-3 py-1 text-xs font-bold text-[#836C5B] tabular-nums">
           <span>v{CURRENT_APP_VERSION}</span>
           <span>·</span>
           <span>题库 {bank.dataVersion}</span>
         </div>
 
-        <div className="pt-2">
+        <div className="pt-2 max-w-xs mx-auto">
           <button
             type="button"
             disabled={checkingUpdate}
@@ -99,8 +99,9 @@ export const AboutPage: React.FC = () => {
         )}
       </header>
 
-      {/* 主题切换卡片 */}
-      <section className="mochi-card p-4 space-y-2.5">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {/* 主题切换卡片 */}
+        <section className="mochi-card p-4 space-y-2.5">
         <div className="text-xs font-extrabold text-[#433226]">主题配色</div>
         <div className="grid grid-cols-4 gap-2">
           {THEMES.map((t) => {
@@ -179,6 +180,7 @@ export const AboutPage: React.FC = () => {
           </div>
         </div>
       </section>
+      </div>
 
       {/* 折叠高级项 */}
       <section className="mochi-card p-4">

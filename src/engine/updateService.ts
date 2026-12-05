@@ -2,9 +2,9 @@ import { Capacitor, registerPlugin, type PluginListenerHandle } from '@capacitor
 import { Browser } from '@capacitor/browser';
 import type { KnowledgeBank, UpdateCheckResult, VersionManifest } from '../types';
 
-export const CURRENT_APP_VERSION = '1.0.5';
+export const CURRENT_APP_VERSION = '1.0.6';
 export const CURRENT_VERSION_CODE = 105;
-export const CURRENT_BUNDLE_VERSION = '1.0.5';
+export const CURRENT_BUNDLE_VERSION = '1.0.6';
 export const DEFAULT_GITHUB_REPO = 'KnoWsea/wenzhi-memo';
 
 export interface ApkDownloadProgress {
@@ -173,6 +173,24 @@ export function resolvePackageUrl(source: string, rawUrl: string): string {
   return `${base}${path}`;
 }
 
+/**
+ * 严格版本比较（支持 1.0.6 / 2026.12.05.2 等点分数字），避免 CDN 短暂缓存旧版本时误弹降级提示
+ */
+function isRemoteVersionNewer(remote?: string, local?: string): boolean {
+  if (!remote) return false;
+  if (!local) return true;
+  const rParts = remote.split('.').map((n) => parseInt(n, 10) || 0);
+  const lParts = local.split('.').map((n) => parseInt(n, 10) || 0);
+  const len = Math.max(rParts.length, lParts.length);
+  for (let i = 0; i < len; i++) {
+    const r = rParts[i] ?? 0;
+    const l = lParts[i] ?? 0;
+    if (r > l) return true;
+    if (r < l) return false;
+  }
+  return false;
+}
+
 export async function checkServerUpdate(
   source: string,
   currentDataVersion: string
@@ -208,12 +226,11 @@ export async function checkServerUpdate(
       const hasAppUpdate = platform !== 'web' && data.versionCode > CURRENT_VERSION_CODE;
       const hasBundleUpdate = Boolean(
         !hasAppUpdate &&
-          data.bundleVersion &&
-          data.bundleVersion !== CURRENT_BUNDLE_VERSION &&
+          isRemoteVersionNewer(data.bundleVersion, CURRENT_BUNDLE_VERSION) &&
           (data.bundleUrl || (data.bundleUrls && data.bundleUrls.length > 0) || platform === 'web')
       );
       const hasDataUpdate = Boolean(
-        !hasBundleUpdate && data.dataVersion && data.dataVersion !== currentDataVersion
+        !hasBundleUpdate && isRemoteVersionNewer(data.dataVersion, currentDataVersion)
       );
 
       return {
@@ -296,7 +313,7 @@ export async function performWebBundleOtaUpdate(
     }
   }
 
-  // Web / iOS PWA：清空 Service Worker 缓存并强刷载入最新页面
+  // Web / iOS PWA：清空 Service Worker 缓存、预拉取最新 HTML 并强制刷新
   if ('caches' in window) {
     const keys = await caches.keys();
     await Promise.all(keys.map((k) => caches.delete(k)));
@@ -305,6 +322,7 @@ export async function performWebBundleOtaUpdate(
     const regs = await navigator.serviceWorker.getRegistrations();
     await Promise.all(regs.map((r) => r.update().catch(() => {})));
   }
+  await fetch('./index.html', { cache: 'reload' }).catch(() => {});
   window.location.reload();
   return 'reloaded';
 }

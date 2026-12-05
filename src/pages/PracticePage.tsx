@@ -221,7 +221,7 @@ export const PracticePage: React.FC<PracticePageProps> = ({ config, onExit, onGo
     const totalDone = sessionCorrect + sessionWrong;
     const acc = totalDone > 0 ? Math.round((sessionCorrect / totalDone) * 100) : 100;
     return (
-      <div className="mx-auto max-w-md px-4 pt-12 pb-20 text-center">
+      <div className="mx-auto max-w-md md:max-w-xl px-4 md:px-6 pt-12 pb-20 text-center">
         <div className="mochi-card p-6 space-y-5">
           <Mascot mood={acc >= 70 ? 'celebrate' : 'study'} size={92} className="mx-auto animate-float-gentle" />
           <h2 className="text-xl font-extrabold text-[#433226]">本轮完成</h2>
@@ -296,7 +296,7 @@ export const PracticePage: React.FC<PracticePageProps> = ({ config, onExit, onGo
   ];
 
   return (
-    <div className="mx-auto max-w-md px-4 pt-3 pb-10 space-y-3.5">
+    <div className="mx-auto max-w-md md:max-w-2xl lg:max-w-3xl px-4 md:px-8 pt-3 md:pt-6 pb-10 space-y-3.5 md:space-y-5">
       {/* 极简顶栏 */}
       <div className="flex items-center justify-between gap-2">
         <button
@@ -309,7 +309,7 @@ export const PracticePage: React.FC<PracticePageProps> = ({ config, onExit, onGo
         </button>
 
         <div className="flex items-center gap-2 flex-1 justify-center">
-          <div className="h-2 w-28 overflow-hidden rounded-full bg-[var(--border-soft)]">
+          <div className="h-2 w-28 md:w-52 overflow-hidden rounded-full bg-[var(--border-soft)]">
             <div
               className="h-full rounded-full bg-[var(--primary)] transition-all duration-300"
               style={{ width: `${Math.round(((index + 1) / queue.length) * 100)}%` }}
@@ -371,16 +371,16 @@ export const PracticePage: React.FC<PracticePageProps> = ({ config, onExit, onGo
 
       {/* 知识点主体卡片 */}
       {exercise && currentPoint && (
-        <article className="mochi-card p-5 space-y-4">
+        <article className="mochi-card p-5 md:p-7 space-y-4 md:space-y-5">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-bold text-[#C8761A] bg-[#FFF6E8] rounded-lg px-2.5 py-0.5 truncate">
+            <span className="text-xs md:text-sm font-bold text-[#C8761A] bg-[#FFF6E8] rounded-lg px-2.5 py-0.5 truncate">
               {currentPoint.topic}
             </span>
-            <span className="text-[11px] font-semibold text-[#B49A86] shrink-0">P.{currentPoint.page}</span>
+            <span className="text-[11px] md:text-xs font-semibold text-[#B49A86] shrink-0">P.{currentPoint.page}</span>
           </div>
 
           {/* 知识点正文 + 极简空位 */}
-          <div className="text-[17.5px] leading-[2.08] text-[#433226] font-medium tracking-wide break-words">
+          <div className="text-[17.5px] md:text-[21px] leading-[2.08] md:leading-[2.18] text-[#433226] font-medium tracking-wide break-words">
             {exercise.segments.map((seg, segIdx) => {
               if (seg.type === 'text') {
                 return <span key={segIdx}>{seg.text}</span>;
@@ -482,7 +482,7 @@ export const PracticePage: React.FC<PracticePageProps> = ({ config, onExit, onGo
                     type="button"
                     disabled={used}
                     onClick={() => handleSelectChip(chip)}
-                    className={`min-h-[40px] rounded-2xl border-2 px-3.5 py-1.5 text-sm font-bold transition-all cursor-pointer ${
+                    className={`min-h-[40px] md:min-h-[44px] rounded-2xl border-2 px-3.5 md:px-4 py-1.5 md:py-2 text-sm md:text-base font-bold transition-all cursor-pointer ${
                       used
                         ? 'border-[#EFE4D8] bg-[#FAF4ED] text-[#C2B0A0] line-through cursor-not-allowed'
                         : 'border-[#F1E3D5] bg-[#FFFDF9] text-[#433226] shadow-[0_3px_0_#EAD9C8] hover:border-[#F2667D] active:translate-y-0.5'

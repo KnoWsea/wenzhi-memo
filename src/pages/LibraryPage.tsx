@@ -71,7 +71,7 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({ onStartPractice }) => 
   };
 
   return (
-    <div className="mx-auto max-w-md px-4 pt-4 pb-28 space-y-3">
+    <div className="mx-auto max-w-md md:max-w-3xl lg:max-w-4xl px-4 md:px-6 pt-4 md:pt-6 pb-28 md:pb-10 space-y-3.5">
       {/* 极简搜索 + 筛选条 */}
       <header className="mochi-card p-3.5 space-y-2.5">
         <div className="flex items-center gap-2">
@@ -178,7 +178,7 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({ onStartPractice }) => 
         )}
       </div>
 
-      <div className="space-y-2.5">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 md:gap-3.5">
         {filtered.slice(0, visibleLimit).map((item) => {
           const eb = ebbinghaus[item.id];
           return (
@@ -215,14 +215,14 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({ onStartPractice }) => 
           <button
             type="button"
             onClick={() => setVisibleLimit((n) => n + 40)}
-            className="mochi-btn-soft w-full py-3 text-xs font-extrabold text-[#836C5B]"
+            className="mochi-btn-soft md:col-span-2 w-full py-3 text-xs font-extrabold text-[#836C5B]"
           >
             加载更多 ({filtered.length - visibleLimit})
           </button>
         )}
 
         {filtered.length === 0 && (
-          <div className="mochi-card p-8 text-center text-xs text-[#836C5B]">暂无匹配考点</div>
+          <div className="mochi-card md:col-span-2 p-8 text-center text-xs text-[#836C5B]">暂无匹配考点</div>
         )}
       </div>
     </div>

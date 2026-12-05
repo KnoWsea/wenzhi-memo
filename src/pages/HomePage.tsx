@@ -75,137 +75,142 @@ export const HomePage: React.FC<HomePageProps> = ({ onStartPractice, onGoReview 
   ];
 
   return (
-    <div className="mx-auto max-w-md px-4 pt-4 pb-28 space-y-4">
+    <div className="mx-auto max-w-md md:max-w-3xl lg:max-w-4xl px-4 md:px-6 pt-4 md:pt-6 pb-28 md:pb-10 space-y-4 md:space-y-5">
       {/* 极简问候 + 团子 + 一行小指标 */}
-      <header className="mochi-card px-4 py-3.5 flex items-center justify-between gap-3">
+      <header className="mochi-card px-4 md:px-6 py-3.5 md:py-5 flex items-center justify-between gap-3">
         <div className="min-w-0 flex-1 space-y-2">
-          <h1 className="text-xl font-extrabold tracking-tight text-[#433226]">老丢丢背诵</h1>
-          <div className="flex flex-wrap items-center gap-2 text-xs font-bold text-[#836C5B] tabular-nums">
-            <span className="inline-flex items-center gap-1 rounded-full bg-[var(--bg-cream)] border border-[var(--border-soft)] px-2.5 py-0.5">
+          <h1 className="text-xl md:text-2xl font-extrabold tracking-tight text-[#433226]">老丢丢背诵</h1>
+          <div className="flex flex-wrap items-center gap-2 text-xs md:text-sm font-bold text-[#836C5B] tabular-nums">
+            <span className="inline-flex items-center gap-1 rounded-full bg-[var(--bg-cream)] border border-[var(--border-soft)] px-2.5 md:px-3 py-0.5 md:py-1">
               <Target className="h-3.5 w-3.5 text-[var(--primary)]" />
               {todayStats.practicedCount}
               {accuracy !== null ? ` · ${accuracy}%` : ''}
             </span>
-            <span className="inline-flex items-center gap-1 rounded-full bg-[var(--bg-cream)] border border-[var(--border-soft)] px-2.5 py-0.5">
+            <span className="inline-flex items-center gap-1 rounded-full bg-[var(--bg-cream)] border border-[var(--border-soft)] px-2.5 md:px-3 py-0.5 md:py-1">
               <Flame className="h-3.5 w-3.5 text-[#F59E3F]" />
               {streakDays}天
             </span>
-            <span className="text-[11px] text-[#A08A78]">
+            <span className="text-[11px] md:text-xs text-[#A08A78]">
               {practicedIds.length}/{bank.totalCount}
             </span>
           </div>
         </div>
-        <Mascot mood={mascotMood} size={66} className="shrink-0 animate-float-gentle" />
+        <Mascot mood={mascotMood} size={66} className="shrink-0 animate-float-gentle md:scale-110" />
       </header>
 
-      {/* 到期错题轻提示条（仅到期时显示） */}
-      {schedule.dueList.length > 0 && (
-        <button
-          type="button"
-          onClick={() =>
-            onStartPractice({
-              title: '到期复习',
-              pointIds: schedule.dueList.map((r) => r.pointId),
-              isReviewSession: true,
-            })
-          }
-          className="w-full rounded-[20px] border-2 border-[#9AC4FA] bg-[#EEF5FF] px-4 py-3 flex items-center justify-between cursor-pointer active:scale-[0.99]"
-        >
-          <div className="flex items-center gap-2.5">
-            <Brain className="h-5 w-5 text-[#4F92F5]" />
-            <span className="text-sm font-extrabold text-[#2B4C7E]">到期错题复习</span>
-            <span className="rounded-full bg-[#E54865] px-2 py-0.5 text-[11px] font-extrabold text-white tabular-nums">
-              {schedule.dueList.length}
-            </span>
-          </div>
-          <ArrowRight className="h-4 w-4 text-[#4F92F5]" />
-        </button>
-      )}
-
-      {/* 核心主按钮区 */}
-      <section className="mochi-card p-4 space-y-3">
-        <div className="grid grid-cols-3 gap-2">
-          {modes.map((m) => (
+      {/* 平板双栏布局：左侧开刷主卡 + 到期复习，右侧三大章节 */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 md:gap-5 items-start">
+        <div className="lg:col-span-6 space-y-4">
+          {/* 到期错题轻提示条（仅到期时显示） */}
+          {schedule.dueList.length > 0 && (
             <button
-              key={m.key}
               type="button"
-              onClick={() => updateSettings({ practiceMode: m.key })}
-              className={`rounded-2xl border-2 py-2 text-xs font-extrabold transition-all cursor-pointer ${
-                settings.practiceMode === m.key
-                  ? 'border-[var(--primary)] bg-[var(--primary-soft)] text-[var(--primary-dark)]'
-                  : 'border-[var(--border-soft)] bg-[var(--bg-cream)] text-[#836C5B]'
-              }`}
+              onClick={() =>
+                onStartPractice({
+                  title: '到期复习',
+                  pointIds: schedule.dueList.map((r) => r.pointId),
+                  isReviewSession: true,
+                })
+              }
+              className="w-full rounded-[20px] border-2 border-[#9AC4FA] bg-[#EEF5FF] px-4 py-3.5 flex items-center justify-between cursor-pointer active:scale-[0.99]"
             >
-              {m.label}
+              <div className="flex items-center gap-2.5">
+                <Brain className="h-5 w-5 text-[#4F92F5]" />
+                <span className="text-sm font-extrabold text-[#2B4C7E]">到期错题复习</span>
+                <span className="rounded-full bg-[#E54865] px-2 py-0.5 text-[11px] font-extrabold text-white tabular-nums">
+                  {schedule.dueList.length}
+                </span>
+              </div>
+              <ArrowRight className="h-4 w-4 text-[#4F92F5]" />
             </button>
-          ))}
+          )}
+
+          {/* 核心主按钮区 */}
+          <section className="mochi-card p-4 md:p-5 space-y-3.5">
+            <div className="grid grid-cols-3 gap-2">
+              {modes.map((m) => (
+                <button
+                  key={m.key}
+                  type="button"
+                  onClick={() => updateSettings({ practiceMode: m.key })}
+                  className={`rounded-2xl border-2 py-2.5 text-xs md:text-sm font-extrabold transition-all cursor-pointer ${
+                    settings.practiceMode === m.key
+                      ? 'border-[var(--primary)] bg-[var(--primary-soft)] text-[var(--primary-dark)]'
+                      : 'border-[var(--border-soft)] bg-[var(--bg-cream)] text-[#836C5B]'
+                  }`}
+                >
+                  {m.label}
+                </button>
+              ))}
+            </div>
+
+            <button
+              type="button"
+              onClick={launchSmartRandomSession}
+              className="mochi-btn-primary w-full py-3.5 md:py-4 px-4 flex items-center justify-center gap-2 text-base font-extrabold"
+            >
+              <Shuffle className="h-5 w-5" />
+              开始随机挖空
+            </button>
+          </section>
+
+          {schedule.activeList.length > 0 && schedule.dueList.length === 0 && (
+            <button
+              type="button"
+              onClick={onGoReview}
+              className="w-full text-center text-xs md:text-sm font-bold text-[#836C5B] py-1 cursor-pointer"
+            >
+              错题本 {schedule.activeList.length} 题 · 查看复习时间 →
+            </button>
+          )}
         </div>
 
-        <button
-          type="button"
-          onClick={launchSmartRandomSession}
-          className="mochi-btn-primary w-full py-3.5 px-4 flex items-center justify-center gap-2 text-base font-extrabold"
-        >
-          <Shuffle className="h-5 w-5" />
-          开始随机挖空
-        </button>
-      </section>
+        {/* 章节列表 */}
+        <section className="lg:col-span-6 space-y-2.5 md:space-y-3">
+          {chapters.map((ch, idx) => {
+            const doneCount = ch.ids.filter((id) => practicedSet.has(id)).length;
+            const pct = ch.ids.length > 0 ? Math.round((doneCount / ch.ids.length) * 100) : 0;
 
-      {/* 章节列表：极简三行 */}
-      <section className="space-y-2.5">
-        {chapters.map((ch, idx) => {
-          const doneCount = ch.ids.filter((id) => practicedSet.has(id)).length;
-          const pct = ch.ids.length > 0 ? Math.round((doneCount / ch.ids.length) * 100) : 0;
+            return (
+              <button
+                key={ch.name}
+                type="button"
+                onClick={() => {
+                  const shuffled = [...ch.ids].sort(() => Math.random() - 0.5).slice(0, 20);
+                  onStartPractice({ title: ch.shortName, pointIds: shuffled });
+                }}
+                className="mochi-card w-full px-4 md:px-5 py-3.5 md:py-4 text-left transition-transform active:scale-[0.99] cursor-pointer space-y-2.5"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <span
+                      className={`rounded-xl px-2.5 py-0.5 text-[11px] md:text-xs font-extrabold tabular-nums ${
+                        CHAPTER_DOTS[idx % CHAPTER_DOTS.length]
+                      }`}
+                    >
+                      {ch.ids.length}
+                    </span>
+                    <h2 className="text-sm md:text-base font-extrabold text-[#433226] truncate">{ch.shortName}</h2>
+                  </div>
+                  <div className="flex items-center gap-1.5 text-xs md:text-sm font-bold text-[#A08A78] tabular-nums">
+                    <span>{pct}%</span>
+                    <ArrowRight className="h-4 w-4" />
+                  </div>
+                </div>
 
-          return (
-            <button
-              key={ch.name}
-              type="button"
-              onClick={() => {
-                const shuffled = [...ch.ids].sort(() => Math.random() - 0.5).slice(0, 20);
-                onStartPractice({ title: ch.shortName, pointIds: shuffled });
-              }}
-              className="mochi-card w-full px-4 py-3.5 text-left transition-transform active:scale-[0.99] cursor-pointer space-y-2"
-            >
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2 min-w-0">
-                  <span
-                    className={`rounded-xl px-2 py-0.5 text-[11px] font-extrabold tabular-nums ${
-                      CHAPTER_DOTS[idx % CHAPTER_DOTS.length]
+                <div className="h-1.5 md:h-2 overflow-hidden rounded-full bg-[#F5ECE2]">
+                  <div
+                    className={`h-full rounded-full transition-all duration-300 ${
+                      CHAPTER_BARS[idx % CHAPTER_BARS.length]
                     }`}
-                  >
-                    {ch.ids.length}
-                  </span>
-                  <h2 className="text-sm font-extrabold text-[#433226] truncate">{ch.shortName}</h2>
+                    style={{ width: `${Math.max(pct, doneCount > 0 ? 4 : 0)}%` }}
+                  />
                 </div>
-                <div className="flex items-center gap-1.5 text-xs font-bold text-[#A08A78] tabular-nums">
-                  <span>{pct}%</span>
-                  <ArrowRight className="h-4 w-4" />
-                </div>
-              </div>
-
-              <div className="h-1.5 overflow-hidden rounded-full bg-[#F5ECE2]">
-                <div
-                  className={`h-full rounded-full transition-all duration-300 ${
-                    CHAPTER_BARS[idx % CHAPTER_BARS.length]
-                  }`}
-                  style={{ width: `${Math.max(pct, doneCount > 0 ? 4 : 0)}%` }}
-                />
-              </div>
-            </button>
-          );
-        })}
-      </section>
-
-      {schedule.activeList.length > 0 && schedule.dueList.length === 0 && (
-        <button
-          type="button"
-          onClick={onGoReview}
-          className="w-full text-center text-xs font-bold text-[#836C5B] py-1 cursor-pointer"
-        >
-          错题本 {schedule.activeList.length} 题 · 查看复习时间 →
-        </button>
-      )}
+              </button>
+            );
+          })}
+        </section>
+      </div>
     </div>
   );
 };
