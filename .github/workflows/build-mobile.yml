@@ -2,8 +2,6 @@ name: Build Android APK & iOS Archive
 
 on:
   workflow_dispatch:
-  push:
-    branches: [ main ]
 
 jobs:
   build-android:
@@ -17,7 +15,7 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
-      - run: npm ci
+      - run: npm install --no-audit --no-fund
       - run: npm run cap:android
       - name: Build Android Debug APK
         working-directory: android
@@ -34,7 +32,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm ci
+      - run: npm install --no-audit --no-fund
       - run: npm run cap:ios
       - name: Pod Install & Build Unsigned iOS Archive
         working-directory: ios/App
