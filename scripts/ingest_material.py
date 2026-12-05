@@ -104,7 +104,7 @@ def resolve_chapter_name(bank: dict, raw_chapter: str, exact: bool = False) -> s
 
 
 def clean_line(s: str) -> str:
-    s = (s or "").replace("\r", "").strip()
+    s = (s or "").replace("\ufeff", "").replace("\r", "").strip()
     s = re.sub(r"\s{2,}", " ", s)
     s = re.sub(r"(\d+)\s+(年|月|日|周岁|个|万|世纪|%|元|天)", r"\1\2", s)
     return s.strip()
@@ -229,7 +229,7 @@ def extract_from_docx(path: str, default_section: str, default_topic: str) -> li
 
 
 def extract_from_text_file(path: str, default_section: str, default_topic: str) -> list:
-    with open(path, "r", encoding="utf-8") as f:
+    with open(path, "r", encoding="utf-8-sig") as f:
         lines = f.read().splitlines()
     return parse_text_lines(lines, default_section, default_topic)
 
