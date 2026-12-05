@@ -4,13 +4,16 @@ import { useAppStore } from '../store/useAppStore';
 import { Mascot } from './Mascot';
 
 /**
- * 极简可爱顶部更新弹窗
+ * 极简可爱顶部更新弹窗（支持 Android 应用内下载进度条 + 直接调起系统安装）
  */
 export const UpdateTopBanner: React.FC = () => {
   const {
     showTopUpdateBanner,
     updateCheck,
     updatingData,
+    downloadingApk,
+    downloadProgress,
+    pendingApkFile,
     dismissUpdateBanner,
     performUpdateNow,
   } = useAppStore();
@@ -19,7 +22,25 @@ export const UpdateTopBanner: React.FC = () => {
 
   const { manifest, hasAppUpdate, hasDataUpdate } = updateCheck;
   const tag = hasAppUpdate ? `v${manifest.appVersion}` : `题库 ${manifest.dataVersion}`;
-  const note = manifest.releaseNotes?.[0] || manifest.releaseTitle || '有新版本可更新';
+  const pct = downloadProgress && downloadProgress.progress >= 0 ? downloadProgress.progress : null;
+  const busy = updatingData || downloadingApk;
+
+  let subtitle = manifest.releaseNotes?.[0] || manifest.releaseTitle || '有新版本可更新';
+  if (downloadingApk) {
+    subtitle = pct !== null ? `下载安装包中 ${pct}%` : '下载安装包中...';
+  } else if (pendingApkFile) {
+    subtitle = '安装包已就绪，点右侧安装';
+  }
+
+  const btnText = downloadingApk
+    ? pct !== null
+      ? `${pct}%`
+      : '下载中'
+    : pendingApkFile
+      ? '安装'
+      : hasDataUpdate && !hasAppUpdate
+        ? '同步'
+        : '更新';
 
   return (
     <div
@@ -27,8 +48,8 @@ export const UpdateTopBanner: React.FC = () => {
       role="dialog"
       aria-label="版本更新提醒"
     >
-      <div className="pointer-events-auto w-full max-w-md animate-slide-down-pop rounded-[22px] border-2 border-[#F8B8C4] bg-white/96 backdrop-blur-md px-3.5 py-3 shadow-[0_12px_30px_rgba(242,102,125,0.2)]">
-        <div className="flex items-center gap-2.5">
+      <div className="pointer-events-auto w-full max-w-md animate-slide-down-pop overflow-hidden rounded-[22px] border-2 border-[#F8B8C4] bg-white/96 backdrop-blur-md shadow-[0_12px_30px_rgba(242,102,125,0.2)]">
+        <div className="px-3.5 py-3 flex items-center gap-2.5">
           <Mascot mood="update" size={44} className="shrink-0" />
 
           <div className="min-w-0 flex-1">
@@ -40,24 +61,24 @@ export const UpdateTopBanner: React.FC = () => {
                 {manifest.releaseTitle || '发现新版本'}
               </span>
             </div>
-            <p className="mt-0.5 text-[11px] text-[#836C5B] truncate">{note}</p>
+            <p className="mt-0.5 text-[11px] text-[#836C5B] truncate tabular-nums">{subtitle}</p>
           </div>
 
           <div className="flex items-center gap-1.5 shrink-0">
             <button
               type="button"
-              disabled={updatingData}
+              disabled={busy}
               onClick={() => void performUpdateNow()}
-              className="mochi-btn-primary inline-flex items-center gap-1 px-3 py-2 text-xs font-extrabold disabled:opacity-60"
+              className="mochi-btn-primary inline-flex items-center gap-1 px-3 py-2 text-xs font-extrabold disabled:opacity-70 tabular-nums"
             >
-              {updatingData ? (
+              {busy ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
               ) : (
                 <Download className="h-3.5 w-3.5" />
               )}
-              {hasDataUpdate && !hasAppUpdate ? '同步' : '更新'}
+              {btnText}
             </button>
-            {!manifest.forceUpdate && (
+            {!manifest.forceUpdate && !busy && (
               <button
                 type="button"
                 onClick={dismissUpdateBanner}
@@ -69,6 +90,16 @@ export const UpdateTopBanner: React.FC = () => {
             )}
           </div>
         </div>
+
+        {/* 应用内下载实时进度条 */}
+        {downloadingApk && (
+          <div className="h-1.5 w-full bg-[#FFF0F3]">
+            <div
+              className="h-full bg-[#F2667D] transition-all duration-150"
+              style={{ width: `${pct !== null ? Math.max(4, pct) : 35}%` }}
+            />
+          </div>
+        )}
       </div>
     </div>
   );

@@ -17,7 +17,9 @@ import {
   fetchRemoteKnowledgeBank,
   getRuntimePlatform,
   getUpdateKey,
-  openAppPackageUpdate,
+  performAppPackageUpdate,
+  retryInstallDownloadedApk,
+  type ApkDownloadProgress,
 } from '../engine/updateService';
 
 const STORAGE_KEYS = {
@@ -83,6 +85,9 @@ interface AppContextValue {
   updateCheck: UpdateCheckResult | null;
   checkingUpdate: boolean;
   updatingData: boolean;
+  downloadingApk: boolean;
+  downloadProgress: ApkDownloadProgress | null;
+  pendingApkFile: string | null;
   showTopUpdateBanner: boolean;
   toastMessage: string | null;
   showToast: (msg: string) => void;
@@ -109,6 +114,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [updateCheck, setUpdateCheck] = useState<UpdateCheckResult | null>(null);
   const [checkingUpdate, setCheckingUpdate] = useState(false);
   const [updatingData, setUpdatingData] = useState(false);
+  const [downloadingApk, setDownloadingApk] = useState(false);
+  const [downloadProgress, setDownloadProgress] = useState<ApkDownloadProgress | null>(null);
+  const [pendingApkFile, setPendingApkFile] = useState<string | null>(null);
   const [bannerForcedVisible, setBannerForcedVisible] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
@@ -293,7 +301,18 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     if (getRuntimePlatform() !== 'web') {
       CapApp.addListener('appStateChange', ({ isActive }) => {
         if (isActive) {
-          void triggerCheckUpdate(false);
+          if (pendingApkFile) {
+            void retryInstallDownloadedApk(pendingApkFile)
+              .then((r) => {
+                if (r.status === 'installing') {
+                  setPendingApkFile(null);
+                  showToast('正在调起系统安装...');
+                }
+              })
+              .catch(() => {});
+          } else {
+            void triggerCheckUpdate(false);
+          }
         }
       }).then((h) => {
         capListenerHandle = h;
@@ -305,7 +324,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       window.clearInterval(interval);
       if (capListenerHandle) void capListenerHandle.remove();
     };
-  }, [ready, settings.autoCheckUpdate, triggerCheckUpdate]);
+  }, [ready, settings.autoCheckUpdate, triggerCheckUpdate, pendingApkFile, showToast]);
 
   const showTopUpdateBanner = useMemo(() => {
     if (!updateCheck?.manifest) return false;
@@ -348,20 +367,51 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       }
     }
 
-    // 2. 如果有 App 客户端安装包更新，跳转下载 APK / iOS 更新链接
+    // 2. 如果有 App 客户端安装包更新
     if (updateCheck.hasAppUpdate) {
+      // 若之前已下载完成，等待系统开启“安装未知应用”权限后用户再点一次，直接续装免重下！
+      if (pendingApkFile) {
+        try {
+          const r = await retryInstallDownloadedApk(pendingApkFile);
+          if (r.status === 'installing') {
+            setPendingApkFile(null);
+            showToast('正在调起系统安装...');
+          } else {
+            showToast('请先打开“允许安装未知应用”开关');
+          }
+          return;
+        } catch {
+          setPendingApkFile(null);
+        }
+      }
+
+      setDownloadingApk(true);
+      setDownloadProgress({ progress: 0, downloadedBytes: 0, totalBytes: 0 });
       try {
-        await openAppPackageUpdate(settings.updateServerUrl, manifest);
-        showToast(
-          getRuntimePlatform() === 'ios'
-            ? '已打开 iOS 新版本更新页'
-            : '正在打开新版本安装包下载...'
+        const res = await performAppPackageUpdate(
+          settings.updateServerUrl,
+          manifest,
+          (prog) => setDownloadProgress(prog)
         );
+        if (res.status === 'installing') {
+          setPendingApkFile(null);
+          showToast('下载完成，正在调起安装...');
+        } else if (res.status === 'need_permission') {
+          setPendingApkFile(res.fileName ?? null);
+          showToast('请开启“允许安装未知应用”，返回后自动安装');
+        } else {
+          showToast(
+            getRuntimePlatform() === 'ios' ? '已打开 iOS 更新页' : '已打开下载链接'
+          );
+        }
       } catch (err) {
-        showToast(err instanceof Error ? err.message : '打开更新链接失败');
+        showToast(err instanceof Error ? err.message : '下载更新失败');
+      } finally {
+        setDownloadingApk(false);
+        setDownloadProgress(null);
       }
     }
-  }, [updateCheck, settings.updateServerUrl, showToast]);
+  }, [updateCheck, settings.updateServerUrl, pendingApkFile, showToast]);
 
   const pointsById = useMemo(() => {
     const map = new Map<string, KnowledgePoint>();
@@ -406,6 +456,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       updateCheck,
       checkingUpdate,
       updatingData,
+      downloadingApk,
+      downloadProgress,
+      pendingApkFile,
       showTopUpdateBanner,
       toastMessage,
       showToast,
@@ -432,6 +485,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       updateCheck,
       checkingUpdate,
       updatingData,
+      downloadingApk,
+      downloadProgress,
+      pendingApkFile,
       showTopUpdateBanner,
       toastMessage,
       showToast,

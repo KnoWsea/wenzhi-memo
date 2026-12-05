@@ -1,10 +1,32 @@
-import { Capacitor } from '@capacitor/core';
+import { Capacitor, registerPlugin, type PluginListenerHandle } from '@capacitor/core';
 import { Browser } from '@capacitor/browser';
 import type { KnowledgeBank, UpdateCheckResult, VersionManifest } from '../types';
 
-export const CURRENT_APP_VERSION = '1.0.2';
-export const CURRENT_VERSION_CODE = 102;
+export const CURRENT_APP_VERSION = '1.0.3';
+export const CURRENT_VERSION_CODE = 103;
 export const DEFAULT_GITHUB_REPO = 'KnoWsea/wenzhi-memo';
+
+export interface ApkDownloadProgress {
+  progress: number;
+  downloadedBytes: number;
+  totalBytes: number;
+}
+
+export interface ApkInstallResult {
+  status: 'installing' | 'need_permission';
+  filePath?: string;
+}
+
+interface ApkUpdaterPlugin {
+  downloadAndInstall(options: { url: string; fileName?: string }): Promise<ApkInstallResult>;
+  installDownloaded(options: { fileName?: string }): Promise<ApkInstallResult>;
+  addListener(
+    eventName: 'downloadProgress',
+    listenerFunc: (data: ApkDownloadProgress) => void
+  ): Promise<PluginListenerHandle>;
+}
+
+const ApkUpdater = registerPlugin<ApkUpdaterPlugin>('ApkUpdater');
 
 export function getRuntimePlatform(): 'android' | 'ios' | 'web' {
   const p = Capacitor.getPlatform();
@@ -16,9 +38,6 @@ export function normalizeSource(raw: string): string {
   return raw.trim().replace(/\/+$/, '');
 }
 
-/**
- * 判断输入是否是 GitHub 仓库简写（例如 KnoWsea/wenzhi-memo）
- */
 function parseGithubRepo(source: string): { owner: string; repo: string } | null {
   const cleaned = normalizeSource(source)
     .replace(/^https?:\/\/github\.com\//i, '')
@@ -28,11 +47,6 @@ function parseGithubRepo(source: string): { owner: string; repo: string } | null
   return { owner: m[1], repo: m[2] };
 }
 
-/**
- * 生成按国内可达性与速度排序的更新清单探测地址列表：
- * - 若为 GitHub 仓库（默认 KnoWsea/wenzhi-memo）：依次尝试 GitHub Pages -> jsDelivr CDN -> GitHub Raw
- * - 若为自定义 URL（如局域网服务）：依次尝试 /api/version -> /version.json
- */
 function buildVersionCandidateUrls(source: string, ts: number): string[] {
   const gh = parseGithubRepo(source);
   if (gh) {
@@ -162,10 +176,14 @@ export async function fetchRemoteKnowledgeBank(
   throw new Error(`题库更新失败（${lastErr}）`);
 }
 
-export async function openAppPackageUpdate(
+/**
+ * Android 原生应用内下载 APK 并直接调起系统安装；iOS / Web 跳转对应更新链接。
+ */
+export async function performAppPackageUpdate(
   source: string,
-  manifest: VersionManifest
-): Promise<void> {
+  manifest: VersionManifest,
+  onProgress?: (p: ApkDownloadProgress) => void
+): Promise<{ status: 'installing' | 'need_permission' | 'opened_browser'; fileName?: string }> {
   const platform = getRuntimePlatform();
   const rawUrl = platform === 'ios' ? manifest.iosDownloadUrl : manifest.androidDownloadUrl;
   const targetUrl = resolvePackageUrl(source || DEFAULT_GITHUB_REPO, rawUrl);
@@ -173,11 +191,32 @@ export async function openAppPackageUpdate(
     throw new Error('未配置下载链接');
   }
 
+  if (platform === 'android' && Capacitor.isPluginAvailable('ApkUpdater')) {
+    const fileName = `laodiudiu-v${manifest.appVersion}.apk`;
+    let listener: PluginListenerHandle | null = null;
+    try {
+      if (onProgress) {
+        listener = await ApkUpdater.addListener('downloadProgress', onProgress);
+      }
+      const res = await ApkUpdater.downloadAndInstall({ url: targetUrl, fileName });
+      return { status: res.status, fileName };
+    } finally {
+      if (listener) {
+        await listener.remove();
+      }
+    }
+  }
+
   if (platform === 'android' || platform === 'ios') {
     await Browser.open({ url: targetUrl });
   } else {
     window.open(targetUrl, '_blank', 'noopener,noreferrer');
   }
+  return { status: 'opened_browser' };
+}
+
+export async function retryInstallDownloadedApk(fileName: string): Promise<ApkInstallResult> {
+  return ApkUpdater.installDownloaded({ fileName });
 }
 
 export function getUpdateKey(manifest: VersionManifest): string {
