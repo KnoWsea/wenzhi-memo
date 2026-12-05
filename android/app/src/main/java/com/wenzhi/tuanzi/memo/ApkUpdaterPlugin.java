@@ -1,112 +1,194 @@
 package com.wenzhi.tuanzi.memo;
 
+import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.net.Uri;
 import android.os.Build;
 import android.provider.Settings;
 import androidx.core.content.FileProvider;
+import com.getcapacitor.JSArray;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
+import com.getcapacitor.plugin.WebView;
 import java.io.BufferedInputStream;
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.CompletionService;
+import java.util.concurrent.ExecutorCompletionService;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipInputStream;
+import org.json.JSONException;
 
 @CapacitorPlugin(name = "ApkUpdater")
 public class ApkUpdaterPlugin extends Plugin {
 
-    private static final ExecutorService EXECUTOR = Executors.newSingleThreadExecutor();
-    private volatile boolean isDownloading = false;
+    private static final ExecutorService DOWNLOAD_EXECUTOR = Executors.newSingleThreadExecutor();
+    private volatile boolean isBusy = false;
 
-    private File getTargetApkFile(String fileName) {
+    private File getUpdatesDir() {
         File dir = new File(getContext().getFilesDir(), "updates");
         if (!dir.exists()) {
             //noinspection ResultOfMethodCallIgnored
             dir.mkdirs();
         }
+        return dir;
+    }
+
+    private File getTargetApkFile(String fileName) {
         String safeName = (fileName == null || fileName.trim().isEmpty())
             ? "laodiudiu-update.apk"
             : fileName.replaceAll("[^a-zA-Z0-9._-]", "_");
-        return new File(dir, safeName);
+        return new File(getUpdatesDir(), safeName);
     }
 
-    @PluginMethod
-    public void downloadAndInstall(PluginCall call) {
-        String downloadUrl = call.getString("url");
-        String fileName = call.getString("fileName", "laodiudiu-update.apk");
-
-        if (downloadUrl == null || downloadUrl.trim().isEmpty()) {
-            call.reject("缺少安装包下载地址");
-            return;
+    private List<String> extractUrls(PluginCall call) {
+        List<String> list = new ArrayList<>();
+        JSArray arr = call.getArray("urls");
+        if (arr != null) {
+            for (int i = 0; i < arr.length(); i++) {
+                try {
+                    String u = arr.getString(i);
+                    if (u != null && !u.trim().isEmpty() && !list.contains(u.trim())) {
+                        list.add(u.trim());
+                    }
+                } catch (JSONException ignored) {}
+            }
         }
-        if (isDownloading) {
-            call.reject("正在下载安装包，请稍候");
-            return;
+        String single = call.getString("url");
+        if (single != null && !single.trim().isEmpty() && !list.contains(single.trim())) {
+            list.add(single.trim());
         }
+        return list;
+    }
 
-        isDownloading = true;
-        EXECUTOR.execute(() -> {
-            HttpURLConnection conn = null;
-            try {
-                String currentUrl = downloadUrl.trim();
-                int redirects = 0;
-                while (redirects < 6) {
-                    URL url = new URL(currentUrl);
-                    conn = (HttpURLConnection) url.openConnection();
-                    conn.setInstanceFollowRedirects(false);
-                    conn.setConnectTimeout(15000);
-                    conn.setReadTimeout(30000);
-                    conn.setRequestProperty("User-Agent", "LaodiudiuMemo-Android/1.0");
-                    conn.connect();
-
+    /**
+     * 并行测速多条镜像线路（限时 2.8 秒），优先选出当前手机网络响应最快的节点，其余作为按序兜底！
+     */
+    private List<String> rankUrlsBySpeed(List<String> candidates) {
+        if (candidates.size() <= 1) return candidates;
+        ExecutorService probePool = Executors.newFixedThreadPool(Math.min(candidates.size(), 5));
+        CompletionService<String> cs = new ExecutorCompletionService<>(probePool);
+        for (String candidate : candidates) {
+            cs.submit(() -> {
+                HttpURLConnection conn = null;
+                try {
+                    conn = openConnectionFollowRedirects(candidate, "HEAD", 2800, 2800);
                     int code = conn.getResponseCode();
-                    if (code == HttpURLConnection.HTTP_MOVED_PERM
-                        || code == HttpURLConnection.HTTP_MOVED_TEMP
-                        || code == HttpURLConnection.HTTP_SEE_OTHER
-                        || code == 307
-                        || code == 308) {
-                        String loc = conn.getHeaderField("Location");
-                        conn.disconnect();
-                        if (loc == null || loc.isEmpty()) {
-                            throw new Exception("重定向地址为空");
-                        }
-                        currentUrl = new URL(url, loc).toString();
-                        redirects++;
-                        continue;
+                    if (code >= 200 && code < 300) {
+                        return candidate;
                     }
-                    if (code < 200 || code >= 300) {
-                        throw new Exception("下载失败 (HTTP " + code + ")");
-                    }
-                    break;
+                } catch (Exception ignored) {
+                } finally {
+                    if (conn != null) conn.disconnect();
                 }
+                return null;
+            });
+        }
 
-                if (conn == null) {
-                    throw new Exception("无法建立网络连接");
+        List<String> ranked = new ArrayList<>();
+        try {
+            long deadline = System.currentTimeMillis() + 2600;
+            for (int i = 0; i < candidates.size(); i++) {
+                long remain = deadline - System.currentTimeMillis();
+                if (remain <= 0) break;
+                Future<String> f = cs.poll(remain, TimeUnit.MILLISECONDS);
+                if (f == null) break;
+                String winner = f.get();
+                if (winner != null && !ranked.contains(winner)) {
+                    ranked.add(winner);
+                    if (ranked.size() >= 2) break; // 找到前2个最快可用节点立即开下，省等待时间
                 }
+            }
+        } catch (Exception ignored) {
+        } finally {
+            probePool.shutdownNow();
+        }
 
-                long totalBytes = conn.getContentLengthLong();
-                File targetFile = getTargetApkFile(fileName);
-                File partFile = new File(targetFile.getAbsolutePath() + ".part");
+        for (String c : candidates) {
+            if (!ranked.contains(c)) ranked.add(c);
+        }
+        return ranked;
+    }
+
+    private HttpURLConnection openConnectionFollowRedirects(
+        String startUrl,
+        String method,
+        int connectTimeoutMs,
+        int readTimeoutMs
+    ) throws Exception {
+        String currentUrl = startUrl;
+        for (int redirects = 0; redirects < 6; redirects++) {
+            URL url = new URL(currentUrl);
+            HttpURLConnection conn = (HttpURLConnection) url.openConnection();
+            conn.setRequestMethod(method);
+            conn.setInstanceFollowRedirects(false);
+            conn.setConnectTimeout(connectTimeoutMs);
+            conn.setReadTimeout(readTimeoutMs);
+            conn.setRequestProperty("User-Agent", "LaodiudiuMemo-Android/1.0");
+            conn.setRequestProperty("Accept-Encoding", "identity");
+            conn.connect();
+
+            int code = conn.getResponseCode();
+            if (code == HttpURLConnection.HTTP_MOVED_PERM
+                || code == HttpURLConnection.HTTP_MOVED_TEMP
+                || code == HttpURLConnection.HTTP_SEE_OTHER
+                || code == 307
+                || code == 308) {
+                String loc = conn.getHeaderField("Location");
+                conn.disconnect();
+                if (loc == null || loc.isEmpty()) {
+                    throw new Exception("重定向地址为空");
+                }
+                currentUrl = new URL(url, loc).toString();
+                continue;
+            }
+            return conn;
+        }
+        throw new Exception("重定向次数过多");
+    }
+
+    private void downloadFileFromMirrors(List<String> urls, File targetFile, String stage) throws Exception {
+        List<String> ordered = rankUrlsBySpeed(urls);
+        Exception lastErr = new Exception("所有下载线路均失败");
+
+        for (String url : ordered) {
+            HttpURLConnection conn = null;
+            File partFile = new File(targetFile.getAbsolutePath() + ".part");
+            try {
                 if (partFile.exists()) {
                     //noinspection ResultOfMethodCallIgnored
                     partFile.delete();
                 }
+                conn = openConnectionFollowRedirects(url, "GET", 10000, 20000);
+                int code = conn.getResponseCode();
+                if (code < 200 || code >= 300) {
+                    throw new Exception("HTTP " + code);
+                }
 
-                try (InputStream in = new BufferedInputStream(conn.getInputStream());
+                long totalBytes = conn.getContentLengthLong();
+                long startMs = System.currentTimeMillis();
+                long lastEmitMs = 0;
+                long downloaded = 0;
+
+                try (InputStream in = new BufferedInputStream(conn.getInputStream(), 65536);
                      FileOutputStream out = new FileOutputStream(partFile)) {
-                    byte[] buffer = new byte[16384];
-                    long downloaded = 0;
-                    long lastEmitMs = 0;
+                    byte[] buffer = new byte[65536];
                     int read;
-
                     while ((read = in.read(buffer)) != -1) {
                         out.write(buffer, 0, read);
                         downloaded += read;
@@ -114,30 +196,138 @@ public class ApkUpdaterPlugin extends Plugin {
                         long now = System.currentTimeMillis();
                         if (now - lastEmitMs >= 120) {
                             lastEmitMs = now;
-                            emitProgress(downloaded, totalBytes);
+                            long elapsedMs = Math.max(1, now - startMs);
+                            long speedBps = (downloaded * 1000L) / elapsedMs;
+                            emitProgress(downloaded, totalBytes, speedBps, stage);
                         }
                     }
                     out.flush();
-                    emitProgress(downloaded, totalBytes > 0 ? totalBytes : downloaded);
+                    long elapsedMs = Math.max(1, System.currentTimeMillis() - startMs);
+                    long speedBps = (downloaded * 1000L) / elapsedMs;
+                    emitProgress(downloaded, totalBytes > 0 ? totalBytes : downloaded, speedBps, stage);
                 }
 
+                if (downloaded < 1024) {
+                    throw new Exception("下载文件异常偏小");
+                }
                 if (targetFile.exists()) {
                     //noinspection ResultOfMethodCallIgnored
                     targetFile.delete();
                 }
                 if (!partFile.renameTo(targetFile)) {
-                    throw new Exception("保存安装包失败");
+                    throw new Exception("保存更新包失败");
                 }
+                return;
+            } catch (Exception e) {
+                lastErr = e;
+            } finally {
+                if (conn != null) conn.disconnect();
+            }
+        }
+        throw lastErr;
+    }
 
+    @PluginMethod
+    public void downloadAndInstall(PluginCall call) {
+        List<String> urls = extractUrls(call);
+        String fileName = call.getString("fileName", "laodiudiu-update.apk");
+
+        if (urls.isEmpty()) {
+            call.reject("缺少安装包下载地址");
+            return;
+        }
+        if (isBusy) {
+            call.reject("正在下载更新，请稍候");
+            return;
+        }
+
+        isBusy = true;
+        DOWNLOAD_EXECUTOR.execute(() -> {
+            try {
+                File targetFile = getTargetApkFile(fileName);
+                downloadFileFromMirrors(urls, targetFile, "apk");
                 JSObject result = triggerSystemInstall(targetFile);
                 call.resolve(result);
             } catch (Exception e) {
                 call.reject("下载安装包失败：" + e.getMessage());
             } finally {
-                if (conn != null) {
-                    conn.disconnect();
+                isBusy = false;
+            }
+        });
+    }
+
+    /**
+     * 极速前端 OTA 热更新：下载 ~200KB bundle.zip -> 解压校验 -> 持久化切换 Capacitor WebView 根目录并重载！
+     */
+    @PluginMethod
+    public void downloadAndApplyWebBundle(PluginCall call) {
+        List<String> urls = extractUrls(call);
+        String bundleVersion = call.getString("bundleVersion", "");
+
+        if (urls.isEmpty() || bundleVersion == null || bundleVersion.trim().isEmpty()) {
+            call.reject("缺少热更新包地址或版本号");
+            return;
+        }
+        if (isBusy) {
+            call.reject("正在更新中，请稍候");
+            return;
+        }
+
+        isBusy = true;
+        String safeVer = bundleVersion.replaceAll("[^a-zA-Z0-9._-]", "_");
+        DOWNLOAD_EXECUTOR.execute(() -> {
+            try {
+                File otaRoot = new File(getContext().getFilesDir(), "ota");
+                if (!otaRoot.exists()) {
+                    //noinspection ResultOfMethodCallIgnored
+                    otaRoot.mkdirs();
                 }
-                isDownloading = false;
+                File zipFile = new File(otaRoot, "bundle-" + safeVer + ".zip");
+                downloadFileFromMirrors(urls, zipFile, "ota");
+
+                File extractDir = new File(otaRoot, "b_" + safeVer);
+                deleteRecursive(extractDir);
+                //noinspection ResultOfMethodCallIgnored
+                extractDir.mkdirs();
+                unzipSafely(zipFile, extractDir);
+                //noinspection ResultOfMethodCallIgnored
+                zipFile.delete();
+
+                File indexHtml = new File(extractDir, "index.html");
+                if (!indexHtml.exists() || indexHtml.length() == 0) {
+                    deleteRecursive(extractDir);
+                    throw new Exception("热更新包校验失败（缺少 index.html）");
+                }
+
+                // 清理旧版 OTA 目录节省空间
+                File[] children = otaRoot.listFiles();
+                if (children != null) {
+                    for (File child : children) {
+                        if (child.isDirectory() && !child.getName().equals(extractDir.getName())) {
+                            deleteRecursive(child);
+                        }
+                    }
+                }
+
+                String newBasePath = extractDir.getAbsolutePath();
+                SharedPreferences prefs = getContext().getSharedPreferences(
+                    WebView.WEBVIEW_PREFS_NAME,
+                    Activity.MODE_PRIVATE
+                );
+                prefs.edit().putString(WebView.CAP_SERVER_PATH, newBasePath).apply();
+
+                JSObject res = new JSObject();
+                res.put("status", "applied");
+                res.put("bundleVersion", bundleVersion);
+                res.put("path", newBasePath);
+                call.resolve(res);
+
+                // 切主线程热重载 WebView 到最新前端资源包
+                getActivity().runOnUiThread(() -> getBridge().setServerBasePath(newBasePath));
+            } catch (Exception e) {
+                call.reject("热更新失败：" + e.getMessage());
+            } finally {
+                isBusy = false;
             }
         });
     }
@@ -158,12 +348,58 @@ public class ApkUpdaterPlugin extends Plugin {
         }
     }
 
-    private void emitProgress(long downloaded, long total) {
+    private void unzipSafely(File zipFile, File destDir) throws Exception {
+        String canonicalDest = destDir.getCanonicalPath() + File.separator;
+        byte[] buffer = new byte[32768];
+        try (ZipInputStream zis = new ZipInputStream(new BufferedInputStream(new FileInputStream(zipFile)))) {
+            ZipEntry entry;
+            while ((entry = zis.getNextEntry()) != null) {
+                File outFile = new File(destDir, entry.getName());
+                String canonicalOut = outFile.getCanonicalPath();
+                if (!canonicalOut.startsWith(canonicalDest)) {
+                    throw new SecurityException("非法压缩包路径：" + entry.getName());
+                }
+                if (entry.isDirectory()) {
+                    //noinspection ResultOfMethodCallIgnored
+                    outFile.mkdirs();
+                } else {
+                    File parent = outFile.getParentFile();
+                    if (parent != null && !parent.exists()) {
+                        //noinspection ResultOfMethodCallIgnored
+                        parent.mkdirs();
+                    }
+                    try (FileOutputStream fos = new FileOutputStream(outFile)) {
+                        int len;
+                        while ((len = zis.read(buffer)) > 0) {
+                            fos.write(buffer, 0, len);
+                        }
+                    }
+                }
+                zis.closeEntry();
+            }
+        }
+    }
+
+    private void deleteRecursive(File target) {
+        if (target == null || !target.exists()) return;
+        if (target.isDirectory()) {
+            File[] files = target.listFiles();
+            if (files != null) {
+                for (File f : files) deleteRecursive(f);
+            }
+        }
+        //noinspection ResultOfMethodCallIgnored
+        target.delete();
+    }
+
+    private void emitProgress(long downloaded, long total, long speedBps, String stage) {
         int pct = total > 0 ? (int) Math.min(100, Math.round((downloaded * 100.0) / total)) : -1;
         JSObject data = new JSObject();
         data.put("progress", pct);
         data.put("downloadedBytes", downloaded);
         data.put("totalBytes", total);
+        data.put("speedBytesPerSec", speedBps);
+        data.put("stage", stage);
         notifyListeners("downloadProgress", data);
     }
 

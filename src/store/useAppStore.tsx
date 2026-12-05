@@ -20,6 +20,7 @@ import {
   getRuntimePlatform,
   getUpdateKey,
   performAppPackageUpdate,
+  performWebBundleOtaUpdate,
   retryInstallDownloadedApk,
   type ApkDownloadProgress,
 } from '../engine/updateService';
@@ -290,7 +291,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       try {
         const res = await checkServerUpdate(settings.updateServerUrl, bank.dataVersion);
         setUpdateCheck(res);
-        if (res.hasAppUpdate || res.hasDataUpdate) {
+        if (res.hasAppUpdate || res.hasBundleUpdate || res.hasDataUpdate) {
           if (manual) {
             setBannerForcedVisible(true);
           }
@@ -351,7 +352,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const showTopUpdateBanner = useMemo(() => {
     if (!updateCheck?.manifest) return false;
-    if (!updateCheck.hasAppUpdate && !updateCheck.hasDataUpdate) return false;
+    if (!updateCheck.hasAppUpdate && !updateCheck.hasBundleUpdate && !updateCheck.hasDataUpdate) {
+      return false;
+    }
     if (updateCheck.manifest.forceUpdate) return true;
     if (bannerForcedVisible) return true;
     const key = getUpdateKey(updateCheck.manifest);
@@ -369,7 +372,25 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     const manifest = updateCheck?.manifest;
     if (!manifest) return;
 
-    // 1. 如果有题库数据更新，先原地热更新资料库（Android & iOS 均秒级生效！）
+    // 1. 优先：~200KB 极速前端热更新（秒级生效，免重新装包！）
+    if (updateCheck.hasBundleUpdate && !updateCheck.hasAppUpdate) {
+      setDownloadingApk(true);
+      setDownloadProgress({ progress: 0, downloadedBytes: 0, totalBytes: 0, stage: 'ota' });
+      try {
+        await performWebBundleOtaUpdate(settings.updateServerUrl, manifest, (prog) =>
+          setDownloadProgress(prog)
+        );
+        showToast('热更新完成，正在刷新...');
+      } catch (err) {
+        showToast(err instanceof Error ? err.message : '热更新失败');
+      } finally {
+        setDownloadingApk(false);
+        setDownloadProgress(null);
+      }
+      return;
+    }
+
+    // 2. 纯题库数据热更新
     if (updateCheck.hasDataUpdate) {
       setUpdatingData(true);
       try {

@@ -1,10 +1,22 @@
 import React from 'react';
-import { Download, Loader2, X } from 'lucide-react';
+import { Download, Loader2, Sparkles, X } from 'lucide-react';
 import { useAppStore } from '../store/useAppStore';
 import { Mascot } from './Mascot';
 
+function formatSpeed(bps?: number): string {
+  if (!bps || bps <= 0) return '';
+  if (bps >= 1024 * 1024) return `${(bps / (1024 * 1024)).toFixed(1)} MB/s`;
+  return `${Math.round(bps / 1024)} KB/s`;
+}
+
+function formatSize(bytes?: number): string {
+  if (!bytes || bytes <= 0) return '';
+  if (bytes >= 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(1)}M`;
+  return `${Math.round(bytes / 1024)}K`;
+}
+
 /**
- * 极简可爱顶部更新弹窗（支持 Android 应用内下载进度条 + 直接调起系统安装）
+ * 极简可爱顶部更新弹窗（支持 ~200KB 极速热更新 + 多节点加速 APK 下载进度与实时网速）
  */
 export const UpdateTopBanner: React.FC = () => {
   const {
@@ -20,14 +32,25 @@ export const UpdateTopBanner: React.FC = () => {
 
   if (!showTopUpdateBanner || !updateCheck?.manifest) return null;
 
-  const { manifest, hasAppUpdate, hasDataUpdate } = updateCheck;
-  const tag = hasAppUpdate ? `v${manifest.appVersion}` : `题库 ${manifest.dataVersion}`;
+  const { manifest, hasAppUpdate, hasBundleUpdate, hasDataUpdate } = updateCheck;
+  const tag = hasAppUpdate
+    ? `v${manifest.appVersion}`
+    : hasBundleUpdate
+      ? `极速热更 ${manifest.bundleVersion}`
+      : `题库 ${manifest.dataVersion}`;
+
   const pct = downloadProgress && downloadProgress.progress >= 0 ? downloadProgress.progress : null;
   const busy = updatingData || downloadingApk;
 
   let subtitle = manifest.releaseNotes?.[0] || manifest.releaseTitle || '有新版本可更新';
   if (downloadingApk) {
-    subtitle = pct !== null ? `下载安装包中 ${pct}%` : '下载安装包中...';
+    const label = downloadProgress?.stage === 'ota' ? '极速热更中' : '加速下载中';
+    const spd = formatSpeed(downloadProgress?.speedBytesPerSec);
+    const sz =
+      downloadProgress?.downloadedBytes && downloadProgress?.totalBytes
+        ? `${formatSize(downloadProgress.downloadedBytes)}/${formatSize(downloadProgress.totalBytes)}`
+        : '';
+    subtitle = [label, pct !== null ? `${pct}%` : '', sz, spd].filter(Boolean).join(' · ');
   } else if (pendingApkFile) {
     subtitle = '安装包已就绪，点右侧安装';
   }
@@ -38,9 +61,11 @@ export const UpdateTopBanner: React.FC = () => {
       : '下载中'
     : pendingApkFile
       ? '安装'
-      : hasDataUpdate && !hasAppUpdate
-        ? '同步'
-        : '更新';
+      : hasBundleUpdate
+        ? '秒更'
+        : hasDataUpdate && !hasAppUpdate
+          ? '同步'
+          : '更新';
 
   return (
     <div
@@ -73,6 +98,8 @@ export const UpdateTopBanner: React.FC = () => {
             >
               {busy ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : hasBundleUpdate ? (
+                <Sparkles className="h-3.5 w-3.5" />
               ) : (
                 <Download className="h-3.5 w-3.5" />
               )}
@@ -91,12 +118,11 @@ export const UpdateTopBanner: React.FC = () => {
           </div>
         </div>
 
-        {/* 应用内下载实时进度条 */}
         {downloadingApk && (
           <div className="h-1.5 w-full bg-[var(--primary-soft)]">
             <div
               className="h-full bg-[var(--primary)] transition-all duration-150"
-              style={{ width: `${pct !== null ? Math.max(4, pct) : 35}%` }}
+              style={{ width: `${pct !== null ? Math.max(5, pct) : 35}%` }}
             />
           </div>
         )}

@@ -3,32 +3,40 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>老丢丢背诵 · 更新分发页</title>
+  <title>老丢丢背诵 · Android &amp; iOS 安装页</title>
+  <link rel="apple-touch-icon" sizes="180x180" href="./app/apple-touch-icon.png" />
   <style>
     body { margin:0; font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif; background:#FFF9F2; color:#433226; display:flex; align-items:center; justify-content:center; min-height:100vh; padding:20px; box-sizing:border-box; }
-    .card { background:#fff; border:1.5px solid #F1E3D5; border-radius:24px; padding:28px 24px; max-width:380px; width:100%; text-align:center; box-shadow:0 8px 24px rgba(139,94,60,0.08); }
-    h1 { margin:0 0 8px; font-size:20px; }
-    .pill { display:inline-block; background:#FFF0F3; color:#D94B63; border-radius:99px; padding:4px 12px; font-size:12px; font-weight:700; margin-bottom:14px; }
-    ul { text-align:left; font-size:13px; color:#6E5949; padding-left:18px; line-height:1.7; margin:12px 0 20px; }
-    a.btn { display:block; background:#F2667D; color:#fff; text-decoration:none; font-weight:800; padding:13px; border-radius:16px; box-shadow:0 4px 0 #D94B63; margin-bottom:10px; font-size:14px; }
+    .card { background:#fff; border:1.5px solid #F1E3D5; border-radius:24px; padding:28px 22px; max-width:390px; width:100%; text-align:center; box-shadow:0 8px 24px rgba(139,94,60,0.08); }
+    .logo { width:72px; height:72px; border-radius:18px; margin-bottom:10px; }
+    h1 { margin:0 0 6px; font-size:21px; }
+    .pill { display:inline-block; background:#FFF0F3; color:#D94B63; border-radius:99px; padding:4px 12px; font-size:12px; font-weight:700; margin-bottom:16px; }
+    a.btn { display:block; background:#F2667D; color:#fff; text-decoration:none; font-weight:800; padding:13px; border-radius:16px; box-shadow:0 4px 0 #D94B63; margin-bottom:12px; font-size:14px; }
+    a.btn-ios { background:#34B37E; box-shadow:0 4px 0 #238F62; }
+    .tip { font-size:12px; color:#836C5B; line-height:1.6; background:#FFF9F2; border:1px solid #F1E3D5; border-radius:14px; padding:10px 12px; text-align:left; margin:8px 0 14px; }
     a.sub { color:#836C5B; font-size:12px; text-decoration:none; }
   </style>
 </head>
 <body>
   <div class="card">
+    <img class="logo" src="./app/apple-touch-icon.png" alt="老丢丢背诵" />
     <h1>老丢丢背诵</h1>
     <div id="ver" class="pill">加载版本中...</div>
-    <ul id="notes"></ul>
-    <a id="apkBtn" class="btn" href="https://github.com/KnoWsea/wenzhi-memo/releases/latest/download/wenzhi-memo-latest.apk">下载最新 Android APK</a>
-    <a class="sub" href="https://github.com/KnoWsea/wenzhi-memo/releases">查看全部版本 (Android / iOS) →</a>
+
+    <a class="btn btn-ios" href="./app/">iPhone / iPad 立即使用（全屏桌面版）</a>
+    <div class="tip">
+      <strong>苹果手机安装为桌面 App：</strong><br />
+      用 <strong>Safari</strong> 点上方绿色按钮打开 → 点底部「分享」图标 → 选择「添加到主屏幕」，即可离线全屏使用且永久自动更新。
+    </div>
+
+    <a id="apkBtn" class="btn" href="https://gh-proxy.com/https://github.com/KnoWsea/wenzhi-memo/releases/download/v1.0.5/wenzhi-memo-v1.0.5.apk">Android 下载最新 APK（国内加速）</a>
+    <a class="sub" href="https://github.com/KnoWsea/wenzhi-memo/releases">备用下载 / 全部版本 →</a>
   </div>
   <script>
     fetch('./version.json?t=' + Date.now()).then(r => r.json()).then(d => {
-      document.getElementById('ver').textContent = 'App v' + d.appVersion + ' · 题库 ' + d.dataVersion;
+      document.getElementById('ver').textContent = 'v' + d.appVersion + ' · 题库 ' + d.dataVersion;
       if (d.androidDownloadUrl) document.getElementById('apkBtn').href = d.androidDownloadUrl;
-      const ul = document.getElementById('notes');
-      (d.releaseNotes || []).forEach(n => { const li = document.createElement('li'); li.textContent = n; ul.appendChild(li); });
-    });
+    }).catch(() => {});
   </script>
 </body>
 </html>

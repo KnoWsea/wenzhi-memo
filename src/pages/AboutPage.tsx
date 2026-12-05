@@ -33,7 +33,9 @@ export const AboutPage: React.FC = () => {
   const [showAdvanced, setShowAdvanced] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
 
-  const hasNewVersion = Boolean(updateCheck?.hasAppUpdate || updateCheck?.hasDataUpdate);
+  const hasNewVersion = Boolean(
+    updateCheck?.hasAppUpdate || updateCheck?.hasBundleUpdate || updateCheck?.hasDataUpdate
+  );
 
   const handleSaveSource = () => {
     const cleaned = serverDraft.trim().replace(/\/+$/, '') || DEFAULT_GITHUB_REPO;

@@ -2,14 +2,17 @@ import { Capacitor, registerPlugin, type PluginListenerHandle } from '@capacitor
 import { Browser } from '@capacitor/browser';
 import type { KnowledgeBank, UpdateCheckResult, VersionManifest } from '../types';
 
-export const CURRENT_APP_VERSION = '1.0.4';
-export const CURRENT_VERSION_CODE = 104;
+export const CURRENT_APP_VERSION = '1.0.5';
+export const CURRENT_VERSION_CODE = 105;
+export const CURRENT_BUNDLE_VERSION = '1.0.5';
 export const DEFAULT_GITHUB_REPO = 'KnoWsea/wenzhi-memo';
 
 export interface ApkDownloadProgress {
   progress: number;
   downloadedBytes: number;
   totalBytes: number;
+  speedBytesPerSec?: number;
+  stage?: 'apk' | 'ota';
 }
 
 export interface ApkInstallResult {
@@ -17,8 +20,23 @@ export interface ApkInstallResult {
   filePath?: string;
 }
 
+export interface WebBundleApplyResult {
+  status: 'applied';
+  bundleVersion: string;
+  path?: string;
+}
+
 interface ApkUpdaterPlugin {
-  downloadAndInstall(options: { url: string; fileName?: string }): Promise<ApkInstallResult>;
+  downloadAndInstall(options: {
+    url?: string;
+    urls?: string[];
+    fileName?: string;
+  }): Promise<ApkInstallResult>;
+  downloadAndApplyWebBundle(options: {
+    url?: string;
+    urls?: string[];
+    bundleVersion: string;
+  }): Promise<WebBundleApplyResult>;
   installDownloaded(options: { fileName?: string }): Promise<ApkInstallResult>;
   addListener(
     eventName: 'downloadProgress',
@@ -53,7 +71,8 @@ function buildVersionCandidateUrls(source: string, ts: number): string[] {
     const ownerLower = gh.owner.toLowerCase();
     return [
       `https://${ownerLower}.github.io/${gh.repo}/version.json?t=${ts}`,
-      `https://cdn.jsdelivr.net/gh/${gh.owner}/${gh.repo}@main/docs/version.json?t=${ts}`,
+      `https://fastly.jsdelivr.net/gh/${gh.owner}/${gh.repo}@main/docs/version.json?t=${ts}`,
+      `https://gcore.jsdelivr.net/gh/${gh.owner}/${gh.repo}@main/docs/version.json?t=${ts}`,
       `https://raw.githubusercontent.com/${gh.owner}/${gh.repo}/main/docs/version.json?t=${ts}`,
     ];
   }
@@ -74,14 +93,72 @@ function buildDataCandidateUrls(source: string, dataUrl: string, ts: number): st
     const rel = (dataUrl || 'knowledge-bank.json').replace(/^\/+/, '');
     const ownerLower = gh.owner.toLowerCase();
     return [
+      `https://fastly.jsdelivr.net/gh/${gh.owner}/${gh.repo}@main/docs/${rel}?t=${ts}`,
+      `https://gcore.jsdelivr.net/gh/${gh.owner}/${gh.repo}@main/docs/${rel}?t=${ts}`,
       `https://${ownerLower}.github.io/${gh.repo}/${rel}?t=${ts}`,
-      `https://cdn.jsdelivr.net/gh/${gh.owner}/${gh.repo}@main/docs/${rel}?t=${ts}`,
       `https://raw.githubusercontent.com/${gh.owner}/${gh.repo}/main/docs/${rel}?t=${ts}`,
     ];
   }
   const base = normalizeSource(source);
   const path = dataUrl.startsWith('/') ? dataUrl : `/${dataUrl || 'knowledge-bank.json'}`;
   return [`${base}${path}?t=${ts}`];
+}
+
+/**
+ * 构造 APK 多国内加速节点列表，交由原生并行测速挑最快的下载！
+ */
+function buildApkMirrorUrls(source: string, manifest: VersionManifest): string[] {
+  const list: string[] = [];
+  const add = (u?: string) => {
+    if (u && u.trim() && !list.includes(u.trim())) list.push(u.trim());
+  };
+
+  if (Array.isArray(manifest.androidDownloadUrls)) {
+    manifest.androidDownloadUrls.forEach(add);
+  }
+  if (manifest.androidDownloadUrl) {
+    add(resolvePackageUrl(source, manifest.androidDownloadUrl));
+  }
+
+  const gh = parseGithubRepo(source || DEFAULT_GITHUB_REPO);
+  if (gh && manifest.appVersion) {
+    const tag = `v${manifest.appVersion}`;
+    const fname = `wenzhi-memo-${tag}.apk`;
+    const ghReleaseDirect = `https://github.com/${gh.owner}/${gh.repo}/releases/download/${tag}/${fname}`;
+    add(`https://gh-proxy.com/${ghReleaseDirect}`);
+    add(`https://ghfast.top/${ghReleaseDirect}`);
+    add(`https://fastly.jsdelivr.net/gh/${gh.owner}/${gh.repo}@main/docs/releases/${fname}`);
+    add(`https://gcore.jsdelivr.net/gh/${gh.owner}/${gh.repo}@main/docs/releases/${fname}`);
+    add(`https://${gh.owner.toLowerCase()}.github.io/${gh.repo}/releases/${fname}`);
+  }
+  return list;
+}
+
+/**
+ * 构造 ~200KB OTA 前端热更新包多加速镜像列表
+ */
+function buildOtaBundleMirrorUrls(source: string, manifest: VersionManifest): string[] {
+  const list: string[] = [];
+  const add = (u?: string) => {
+    if (u && u.trim() && !list.includes(u.trim())) list.push(u.trim());
+  };
+
+  if (Array.isArray(manifest.bundleUrls)) {
+    manifest.bundleUrls.forEach(add);
+  }
+
+  const rel = (manifest.bundleUrl || (manifest.bundleVersion ? `ota/bundle-v${manifest.bundleVersion}.zip` : ''))
+    .replace(/^\/+/, '');
+  const gh = parseGithubRepo(source || DEFAULT_GITHUB_REPO);
+  if (gh && rel) {
+    add(`https://fastly.jsdelivr.net/gh/${gh.owner}/${gh.repo}@main/docs/${rel}`);
+    add(`https://gcore.jsdelivr.net/gh/${gh.owner}/${gh.repo}@main/docs/${rel}`);
+    add(`https://${gh.owner.toLowerCase()}.github.io/${gh.repo}/${rel}`);
+    add(`https://gh-proxy.com/https://raw.githubusercontent.com/${gh.owner}/${gh.repo}/main/docs/${rel}`);
+  } else if (rel) {
+    add(resolvePackageUrl(source, rel));
+  }
+  return list;
 }
 
 export function resolvePackageUrl(source: string, rawUrl: string): string {
@@ -126,11 +203,22 @@ export async function checkServerUpdate(
         continue;
       }
 
-      const hasAppUpdate = data.versionCode > CURRENT_VERSION_CODE;
-      const hasDataUpdate = Boolean(data.dataVersion && data.dataVersion !== currentDataVersion);
+      const platform = getRuntimePlatform();
+      // Web/iOS PWA 通过前端热更新或刷新直接更新，不需要下 APK
+      const hasAppUpdate = platform !== 'web' && data.versionCode > CURRENT_VERSION_CODE;
+      const hasBundleUpdate = Boolean(
+        !hasAppUpdate &&
+          data.bundleVersion &&
+          data.bundleVersion !== CURRENT_BUNDLE_VERSION &&
+          (data.bundleUrl || (data.bundleUrls && data.bundleUrls.length > 0) || platform === 'web')
+      );
+      const hasDataUpdate = Boolean(
+        !hasBundleUpdate && data.dataVersion && data.dataVersion !== currentDataVersion
+      );
 
       return {
         hasAppUpdate,
+        hasBundleUpdate,
         hasDataUpdate,
         manifest: data,
         checkedAt,
@@ -142,6 +230,7 @@ export async function checkServerUpdate(
 
   return {
     hasAppUpdate: false,
+    hasBundleUpdate: false,
     hasDataUpdate: false,
     manifest: null,
     checkedAt,
@@ -177,7 +266,51 @@ export async function fetchRemoteKnowledgeBank(
 }
 
 /**
- * Android 原生应用内下载 APK 并直接调起系统安装；iOS / Web 跳转对应更新链接。
+ * ~200KB 极速前端热更新：
+ * - Android 原生：下载 zip -> 解压 -> 切换 WebView 根目录并秒级重载
+ * - iOS PWA / Web：清除缓存并直接刷新加载最新页面
+ */
+export async function performWebBundleOtaUpdate(
+  source: string,
+  manifest: VersionManifest,
+  onProgress?: (p: ApkDownloadProgress) => void
+): Promise<'applied' | 'reloaded'> {
+  const platform = getRuntimePlatform();
+  if (platform === 'android' && Capacitor.isPluginAvailable('ApkUpdater')) {
+    const urls = buildOtaBundleMirrorUrls(source, manifest);
+    if (urls.length === 0 || !manifest.bundleVersion) {
+      throw new Error('缺少热更新资源包地址');
+    }
+    let listener: PluginListenerHandle | null = null;
+    try {
+      if (onProgress) {
+        listener = await ApkUpdater.addListener('downloadProgress', onProgress);
+      }
+      await ApkUpdater.downloadAndApplyWebBundle({
+        urls,
+        bundleVersion: manifest.bundleVersion,
+      });
+      return 'applied';
+    } finally {
+      if (listener) await listener.remove();
+    }
+  }
+
+  // Web / iOS PWA：清空 Service Worker 缓存并强刷载入最新页面
+  if ('caches' in window) {
+    const keys = await caches.keys();
+    await Promise.all(keys.map((k) => caches.delete(k)));
+  }
+  if ('serviceWorker' in navigator) {
+    const regs = await navigator.serviceWorker.getRegistrations();
+    await Promise.all(regs.map((r) => r.update().catch(() => {})));
+  }
+  window.location.reload();
+  return 'reloaded';
+}
+
+/**
+ * Android 原生多节点加速下载 APK 并直接调起系统安装；iOS / Web 跳转对应更新链接。
  */
 export async function performAppPackageUpdate(
   source: string,
@@ -185,20 +318,17 @@ export async function performAppPackageUpdate(
   onProgress?: (p: ApkDownloadProgress) => void
 ): Promise<{ status: 'installing' | 'need_permission' | 'opened_browser'; fileName?: string }> {
   const platform = getRuntimePlatform();
-  const rawUrl = platform === 'ios' ? manifest.iosDownloadUrl : manifest.androidDownloadUrl;
-  const targetUrl = resolvePackageUrl(source || DEFAULT_GITHUB_REPO, rawUrl);
-  if (!targetUrl) {
-    throw new Error('未配置下载链接');
-  }
 
   if (platform === 'android' && Capacitor.isPluginAvailable('ApkUpdater')) {
+    const urls = buildApkMirrorUrls(source, manifest);
+    if (urls.length === 0) throw new Error('未配置下载地址');
     const fileName = `laodiudiu-v${manifest.appVersion}.apk`;
     let listener: PluginListenerHandle | null = null;
     try {
       if (onProgress) {
         listener = await ApkUpdater.addListener('downloadProgress', onProgress);
       }
-      const res = await ApkUpdater.downloadAndInstall({ url: targetUrl, fileName });
+      const res = await ApkUpdater.downloadAndInstall({ urls, fileName });
       return { status: res.status, fileName };
     } finally {
       if (listener) {
@@ -206,6 +336,10 @@ export async function performAppPackageUpdate(
       }
     }
   }
+
+  const rawUrl = platform === 'ios' ? manifest.iosDownloadUrl : manifest.androidDownloadUrl;
+  const targetUrl = resolvePackageUrl(source || DEFAULT_GITHUB_REPO, rawUrl);
+  if (!targetUrl) throw new Error('未配置下载链接');
 
   if (platform === 'android' || platform === 'ios') {
     await Browser.open({ url: targetUrl });
@@ -220,5 +354,5 @@ export async function retryInstallDownloadedApk(fileName: string): Promise<ApkIn
 }
 
 export function getUpdateKey(manifest: VersionManifest): string {
-  return `${manifest.versionCode}@${manifest.dataVersion}`;
+  return `${manifest.versionCode}@${manifest.bundleVersion || ''}@${manifest.dataVersion}`;
 }

@@ -66,18 +66,24 @@ export interface DailyStats {
 export interface VersionManifest {
   appVersion: string;
   versionCode: number;
+  /** 前端资源包热更新版本（仅变动界面/交互/题库时递增，无需重新安装 APK！） */
+  bundleVersion?: string;
+  bundleUrl?: string;
+  bundleUrls?: string[];
   dataVersion: string;
   updatedAt: string;
   releaseTitle: string;
   releaseNotes: string[];
   forceUpdate: boolean;
   androidDownloadUrl: string;
+  androidDownloadUrls?: string[];
   iosDownloadUrl: string;
   dataUrl: string;
 }
 
 export interface UpdateCheckResult {
   hasAppUpdate: boolean;
+  hasBundleUpdate: boolean;
   hasDataUpdate: boolean;
   manifest: VersionManifest | null;
   checkedAt: number;

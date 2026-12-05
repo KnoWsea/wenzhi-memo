@@ -1,15 +1,31 @@
 {
-  "appVersion": "1.0.4",
-  "versionCode": 104,
+  "appVersion": "1.0.5",
+  "versionCode": 105,
+  "bundleVersion": "1.0.5",
+  "bundleUrl": "ota/bundle-v1.0.5.zip",
+  "bundleUrls": [
+    "https://fastly.jsdelivr.net/gh/KnoWsea/wenzhi-memo@main/docs/ota/bundle-v1.0.5.zip",
+    "https://gcore.jsdelivr.net/gh/KnoWsea/wenzhi-memo@main/docs/ota/bundle-v1.0.5.zip",
+    "https://knowsea.github.io/wenzhi-memo/ota/bundle-v1.0.5.zip",
+    "https://gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.5.zip"
+  ],
   "dataVersion": "2026.12.05.1",
-  "updatedAt": "2026-12-05T16:42:00+08:00",
-  "releaseTitle": "新增 4 套可爱主题配色",
+  "updatedAt": "2026-12-05T16:54:00+08:00",
+  "releaseTitle": "国内多线路加速 + 1秒热更新引擎",
   "releaseNotes": [
-    "「关于」页新增草莓 / 抹茶 / 海盐 / 芋泥 4 套主题随心切换",
-    "状态栏与全站按钮/导航配色实时联动，双端同步"
+    "安卓升级多国内加速节点自动测速下载并显示实时网速",
+    "内置 ~200KB 极速前端热更新引擎，后续改界面免重装秒生效",
+    "同步上线 iPhone 专属免装全屏版"
   ],
   "forceUpdate": false,
-  "androidDownloadUrl": "https://knowsea.github.io/wenzhi-memo/releases/wenzhi-memo-v1.0.4.apk",
-  "iosDownloadUrl": "https://github.com/KnoWsea/wenzhi-memo/releases/latest",
+  "androidDownloadUrl": "https://gh-proxy.com/https://github.com/KnoWsea/wenzhi-memo/releases/download/v1.0.5/wenzhi-memo-v1.0.5.apk",
+  "androidDownloadUrls": [
+    "https://gh-proxy.com/https://github.com/KnoWsea/wenzhi-memo/releases/download/v1.0.5/wenzhi-memo-v1.0.5.apk",
+    "https://ghfast.top/https://github.com/KnoWsea/wenzhi-memo/releases/download/v1.0.5/wenzhi-memo-v1.0.5.apk",
+    "https://fastly.jsdelivr.net/gh/KnoWsea/wenzhi-memo@main/docs/releases/wenzhi-memo-v1.0.5.apk",
+    "https://gcore.jsdelivr.net/gh/KnoWsea/wenzhi-memo@main/docs/releases/wenzhi-memo-v1.0.5.apk",
+    "https://knowsea.github.io/wenzhi-memo/releases/wenzhi-memo-v1.0.5.apk"
+  ],
+  "iosDownloadUrl": "https://knowsea.github.io/wenzhi-memo/app/",
   "dataUrl": "knowledge-bank.json"
 }

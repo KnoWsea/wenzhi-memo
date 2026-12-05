@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { AppProvider, useAppStore } from './store/useAppStore';
 import { UpdateTopBanner } from './components/UpdateTopBanner';
+import { IosInstallTip } from './components/IosInstallTip';
 import { BottomNav, type TabKey } from './components/BottomNav';
 import { HomePage, type PracticeLaunchConfig } from './pages/HomePage';
 import { PracticePage } from './pages/PracticePage';
@@ -16,7 +17,9 @@ const MainShell: React.FC = () => {
   const [practiceConfig, setPracticeConfig] = useState<PracticeLaunchConfig | null>(null);
 
   const dueCount = useMemo(() => buildReviewSchedule(ebbinghaus).dueList.length, [ebbinghaus]);
-  const hasUpdateDot = Boolean(updateCheck?.hasAppUpdate || updateCheck?.hasDataUpdate);
+  const hasUpdateDot = Boolean(
+    updateCheck?.hasAppUpdate || updateCheck?.hasBundleUpdate || updateCheck?.hasDataUpdate
+  );
 
   if (!ready) {
     return (
@@ -69,6 +72,7 @@ const MainShell: React.FC = () => {
             {activeTab === 'about' && <AboutPage />}
           </main>
 
+          <IosInstallTip />
           <BottomNav
             activeTab={activeTab}
             onChange={setActiveTab}
