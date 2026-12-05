@@ -309,9 +309,9 @@ export const PracticePage: React.FC<PracticePageProps> = ({ config, onExit, onGo
         </button>
 
         <div className="flex items-center gap-2 flex-1 justify-center">
-          <div className="h-2 w-28 overflow-hidden rounded-full bg-[#F1E3D5]">
+          <div className="h-2 w-28 overflow-hidden rounded-full bg-[var(--border-soft)]">
             <div
-              className="h-full rounded-full bg-[#F2667D] transition-all duration-300"
+              className="h-full rounded-full bg-[var(--primary)] transition-all duration-300"
               style={{ width: `${Math.round(((index + 1) / queue.length) * 100)}%` }}
             />
           </div>
@@ -345,7 +345,7 @@ export const PracticePage: React.FC<PracticePageProps> = ({ config, onExit, onGo
                 setFocusedBlank(0);
               }}
               className={`rounded-lg px-2.5 py-1 text-[11px] font-bold cursor-pointer ${
-                settings.practiceMode === m.key ? 'bg-[#F2667D] text-white' : 'text-[#836C5B]'
+                settings.practiceMode === m.key ? 'bg-[var(--primary)] text-white' : 'text-[#836C5B]'
               }`}
             >
               {m.label}
@@ -360,7 +360,7 @@ export const PracticePage: React.FC<PracticePageProps> = ({ config, onExit, onGo
               type="button"
               onClick={() => updateSettings({ clozeDensity: d.key })}
               className={`rounded-lg px-2.5 py-1 text-[11px] font-bold cursor-pointer ${
-                settings.clozeDensity === d.key ? 'bg-[#FFF0F3] text-[#D94B63]' : 'text-[#836C5B]'
+                settings.clozeDensity === d.key ? 'bg-[var(--primary-soft)] text-[var(--primary-dark)]' : 'text-[#836C5B]'
               }`}
             >
               {d.label}
@@ -459,10 +459,10 @@ export const PracticePage: React.FC<PracticePageProps> = ({ config, onExit, onGo
                   onClick={() => (userVal ? handleClearBlank(bIdx) : setFocusedBlank(bIdx))}
                   className={`mx-1 inline-flex min-w-[3.4em] items-center justify-center rounded-xl border-2 px-2.5 py-0.5 text-[15px] font-extrabold transition-all cursor-pointer align-baseline ${
                     userVal
-                      ? 'border-[#F2667D] bg-[#FFF0F3] text-[#D94B63]'
+                      ? 'border-[var(--primary)] bg-[var(--primary-soft)] text-[var(--primary-dark)]'
                       : isFocused
                         ? 'border-[#F59E3F] bg-[#FFF6E8] text-[#C8761A] ring-2 ring-[#F59E3F]/20'
-                        : 'border-dashed border-[#DFC8B4] bg-[#FFF9F2] text-[#B49A86]'
+                        : 'border-dashed border-[var(--border-soft)] bg-[var(--bg-cream)] text-[#B49A86]'
                   }`}
                 >
                   {userVal || numBadge}

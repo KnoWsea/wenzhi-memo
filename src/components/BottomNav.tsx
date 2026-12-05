@@ -35,7 +35,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
 
   return (
     <nav
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-[#F1E3D5] bg-white/95 backdrop-blur-md safe-bottom"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-[var(--border-soft)] bg-white/95 backdrop-blur-md safe-bottom"
       aria-label="主导航"
     >
       <div className="mx-auto flex max-w-md items-center justify-around px-2 pt-2 pb-1">
@@ -48,8 +48,8 @@ export const BottomNav: React.FC<BottomNavProps> = ({
               onClick={() => onChange(tab.key)}
               className={`relative flex min-h-[48px] min-w-[68px] flex-col items-center justify-center gap-0.5 rounded-2xl px-3 py-1.5 transition-all cursor-pointer ${
                 active
-                  ? 'bg-[#FFF0F3] text-[#F2667D] font-bold'
-                  : 'text-[#836C5B] hover:bg-[#FFF9F2] font-medium'
+                  ? 'bg-[var(--primary-soft)] text-[var(--primary)] font-bold'
+                  : 'text-[#836C5B] hover:bg-[var(--bg-cream)] font-medium'
               }`}
             >
               <div className="relative">
@@ -60,7 +60,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                   </span>
                 )}
                 {tab.dot && (
-                  <span className="absolute -right-1 -top-0.5 h-2.5 w-2.5 rounded-full bg-[#F2667D] ring-2 ring-white" />
+                  <span className="absolute -right-1 -top-0.5 h-2.5 w-2.5 rounded-full bg-[var(--primary)] ring-2 ring-white" />
                 )}
               </div>
               <span className="text-[11px] leading-tight">{tab.label}</span>

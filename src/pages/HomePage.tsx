@@ -81,12 +81,12 @@ export const HomePage: React.FC<HomePageProps> = ({ onStartPractice, onGoReview 
         <div className="min-w-0 flex-1 space-y-2">
           <h1 className="text-xl font-extrabold tracking-tight text-[#433226]">老丢丢背诵</h1>
           <div className="flex flex-wrap items-center gap-2 text-xs font-bold text-[#836C5B] tabular-nums">
-            <span className="inline-flex items-center gap-1 rounded-full bg-[#FFF9F2] border border-[#F1E3D5] px-2.5 py-0.5">
-              <Target className="h-3.5 w-3.5 text-[#F2667D]" />
+            <span className="inline-flex items-center gap-1 rounded-full bg-[var(--bg-cream)] border border-[var(--border-soft)] px-2.5 py-0.5">
+              <Target className="h-3.5 w-3.5 text-[var(--primary)]" />
               {todayStats.practicedCount}
               {accuracy !== null ? ` · ${accuracy}%` : ''}
             </span>
-            <span className="inline-flex items-center gap-1 rounded-full bg-[#FFF9F2] border border-[#F1E3D5] px-2.5 py-0.5">
+            <span className="inline-flex items-center gap-1 rounded-full bg-[var(--bg-cream)] border border-[var(--border-soft)] px-2.5 py-0.5">
               <Flame className="h-3.5 w-3.5 text-[#F59E3F]" />
               {streakDays}天
             </span>
@@ -132,8 +132,8 @@ export const HomePage: React.FC<HomePageProps> = ({ onStartPractice, onGoReview 
               onClick={() => updateSettings({ practiceMode: m.key })}
               className={`rounded-2xl border-2 py-2 text-xs font-extrabold transition-all cursor-pointer ${
                 settings.practiceMode === m.key
-                  ? 'border-[#F2667D] bg-[#FFF0F3] text-[#D94B63]'
-                  : 'border-[#F1E3D5] bg-[#FFF9F2] text-[#836C5B]'
+                  ? 'border-[var(--primary)] bg-[var(--primary-soft)] text-[var(--primary-dark)]'
+                  : 'border-[var(--border-soft)] bg-[var(--bg-cream)] text-[#836C5B]'
               }`}
             >
               {m.label}

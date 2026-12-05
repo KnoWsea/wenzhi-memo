@@ -1,7 +1,9 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { App as CapApp } from '@capacitor/app';
 import { Preferences } from '@capacitor/preferences';
+import { StatusBar } from '@capacitor/status-bar';
 import bundledBankJson from '../data/knowledge-bank.json';
+import { getThemeOption } from '../data/themes';
 import type {
   AppSettings,
   DailyStats,
@@ -39,6 +41,7 @@ function getTodayKey(): string {
 const DEFAULT_SETTINGS: AppSettings = {
   practiceMode: 'pick',
   clozeDensity: 'standard',
+  theme: 'strawberry',
   updateServerUrl: DEFAULT_GITHUB_REPO,
   autoCheckUpdate: true,
   dismissedUpdateKey: '',
@@ -183,6 +186,26 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       active = false;
     };
   }, []);
+
+  // 应用当前主题 CSS 变量 + 原生状态栏背景色
+  useEffect(() => {
+    const theme = getThemeOption(settings.theme);
+    const root = document.documentElement;
+    root.style.setProperty('--bg-cream', theme.bgCream);
+    root.style.setProperty('--primary', theme.primary);
+    root.style.setProperty('--primary-dark', theme.primaryDark);
+    root.style.setProperty('--primary-soft', theme.primarySoft);
+    root.style.setProperty('--border-soft', theme.borderSoft);
+    root.style.setProperty('--btn-soft-shadow', theme.btnSoftShadow);
+    root.style.setProperty('--dot-color', theme.dotColor);
+
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', theme.bgCream);
+
+    if (getRuntimePlatform() === 'android') {
+      void StatusBar.setBackgroundColor({ color: theme.bgCream }).catch(() => {});
+    }
+  }, [settings.theme]);
 
   const updateSettings = useCallback((patch: Partial<AppSettings>) => {
     setSettings((prev) => {

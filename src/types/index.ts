@@ -39,6 +39,7 @@ export interface KnowledgeBank {
 
 export type PracticeMode = 'pick' | 'type' | 'reveal';
 export type ClozeDensity = 'light' | 'standard' | 'hard';
+export type ThemeId = 'strawberry' | 'matcha' | 'seasalt' | 'taro';
 
 export interface EbbinghausRecord {
   pointId: string;
@@ -86,7 +87,8 @@ export interface UpdateCheckResult {
 export interface AppSettings {
   practiceMode: PracticeMode;
   clozeDensity: ClozeDensity;
-  /** 服务端更新检查地址，例如 http://192.168.1.100:3456 */
+  theme: ThemeId;
+  /** 服务端更新检查地址，例如 KnoWsea/wenzhi-memo */
   updateServerUrl: string;
   autoCheckUpdate: boolean;
   /** 记录已点击“暂不更新”的版本 key，避免反复打扰 */

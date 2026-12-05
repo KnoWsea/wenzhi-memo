@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import {
+  Check,
   CheckCircle2,
   ChevronDown,
   ChevronUp,
@@ -12,6 +13,7 @@ import {
   CURRENT_APP_VERSION,
   DEFAULT_GITHUB_REPO,
 } from '../engine/updateService';
+import { THEMES } from '../data/themes';
 import { Mascot } from '../components/Mascot';
 import type { ClozeDensity, PracticeMode } from '../types';
 
@@ -49,7 +51,7 @@ export const AboutPage: React.FC = () => {
       <header className="mochi-card p-5 text-center space-y-2.5">
         <Mascot mood={hasNewVersion ? 'update' : 'happy'} size={76} className="mx-auto" />
         <h1 className="text-lg font-extrabold text-[#433226]">老丢丢背诵</h1>
-        <div className="inline-flex items-center gap-2 rounded-full bg-[#FFF9F2] border border-[#F1E3D5] px-3 py-1 text-xs font-bold text-[#836C5B] tabular-nums">
+        <div className="inline-flex items-center gap-2 rounded-full bg-[var(--bg-cream)] border border-[var(--border-soft)] px-3 py-1 text-xs font-bold text-[#836C5B] tabular-nums">
           <span>v{CURRENT_APP_VERSION}</span>
           <span>·</span>
           <span>题库 {bank.dataVersion}</span>
@@ -95,11 +97,41 @@ export const AboutPage: React.FC = () => {
         )}
       </header>
 
-      {/* 偏好设置（极简胶囊） */}
+      {/* 主题切换卡片 */}
+      <section className="mochi-card p-4 space-y-2.5">
+        <div className="text-xs font-extrabold text-[#433226]">主题配色</div>
+        <div className="grid grid-cols-4 gap-2">
+          {THEMES.map((t) => {
+            const active = (settings.theme || 'strawberry') === t.id;
+            return (
+              <button
+                key={t.id}
+                type="button"
+                onClick={() => updateSettings({ theme: t.id })}
+                className={`flex flex-col items-center gap-1.5 rounded-2xl border-2 py-2.5 px-1 transition-all cursor-pointer active:scale-95 ${
+                  active
+                    ? 'border-[var(--primary)] bg-[var(--primary-soft)]'
+                    : 'border-[var(--border-soft)] bg-[var(--bg-cream)]'
+                }`}
+              >
+                <span
+                  className="flex h-7 w-7 items-center justify-center rounded-full text-white shadow-xs"
+                  style={{ backgroundColor: t.swatch }}
+                >
+                  {active && <Check className="h-4 w-4" strokeWidth={3} />}
+                </span>
+                <span className="text-xs font-extrabold text-[#433226]">{t.name}</span>
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* 偏好设置 */}
       <section className="mochi-card p-4 space-y-3">
         <div className="flex items-center justify-between gap-2">
           <span className="text-xs font-extrabold text-[#433226]">答题方式</span>
-          <div className="inline-flex rounded-xl border border-[#F1E3D5] bg-[#FFF9F2] p-0.5">
+          <div className="inline-flex rounded-xl border border-[var(--border-soft)] bg-[var(--bg-cream)] p-0.5">
             {(
               [
                 ['pick', '点选'],
@@ -112,7 +144,7 @@ export const AboutPage: React.FC = () => {
                 type="button"
                 onClick={() => updateSettings({ practiceMode: k })}
                 className={`rounded-lg px-3 py-1.5 text-xs font-bold cursor-pointer ${
-                  settings.practiceMode === k ? 'bg-[#F2667D] text-white' : 'text-[#836C5B]'
+                  settings.practiceMode === k ? 'bg-[var(--primary)] text-white' : 'text-[#836C5B]'
                 }`}
               >
                 {label}
@@ -123,7 +155,7 @@ export const AboutPage: React.FC = () => {
 
         <div className="flex items-center justify-between gap-2">
           <span className="text-xs font-extrabold text-[#433226]">挖空数量</span>
-          <div className="inline-flex rounded-xl border border-[#F1E3D5] bg-[#FFF9F2] p-0.5">
+          <div className="inline-flex rounded-xl border border-[var(--border-soft)] bg-[var(--bg-cream)] p-0.5">
             {(
               [
                 ['light', '轻度'],
@@ -146,7 +178,7 @@ export const AboutPage: React.FC = () => {
         </div>
       </section>
 
-      {/* 折叠高级项：GitHub 更新源 + 清空记录 */}
+      {/* 折叠高级项 */}
       <section className="mochi-card p-4">
         <button
           type="button"
@@ -158,7 +190,7 @@ export const AboutPage: React.FC = () => {
         </button>
 
         {showAdvanced && (
-          <div className="mt-3 pt-3 border-t border-[#F4E9DE] space-y-3">
+          <div className="mt-3 pt-3 border-t border-[var(--border-soft)] space-y-3">
             <div className="space-y-1.5">
               <div className="text-[11px] font-bold text-[#836C5B]">GitHub 更新仓库 / 地址</div>
               <div className="flex gap-2">
@@ -167,12 +199,12 @@ export const AboutPage: React.FC = () => {
                   value={serverDraft}
                   onChange={(e) => setServerDraft(e.target.value)}
                   placeholder={DEFAULT_GITHUB_REPO}
-                  className="flex-1 min-w-0 rounded-xl border border-[#F1E3D5] bg-[#FFF9F2] px-3 py-2 text-xs font-semibold text-[#433226] outline-none focus:border-[#F2667D]"
+                  className="flex-1 min-w-0 rounded-xl border border-[var(--border-soft)] bg-[var(--bg-cream)] px-3 py-2 text-xs font-semibold text-[#433226] outline-none focus:border-[var(--primary)]"
                 />
                 <button
                   type="button"
                   onClick={handleSaveSource}
-                  className="mochi-btn-soft shrink-0 px-3 py-2 text-xs font-extrabold text-[#D94B63]"
+                  className="mochi-btn-soft shrink-0 px-3 py-2 text-xs font-extrabold text-[var(--primary-dark)]"
                 >
                   保存
                 </button>
@@ -185,7 +217,7 @@ export const AboutPage: React.FC = () => {
                 type="checkbox"
                 checked={settings.autoCheckUpdate}
                 onChange={(e) => updateSettings({ autoCheckUpdate: e.target.checked })}
-                className="h-4 w-4 accent-[#F2667D] cursor-pointer"
+                className="h-4 w-4 accent-[var(--primary)] cursor-pointer"
               />
             </label>
 

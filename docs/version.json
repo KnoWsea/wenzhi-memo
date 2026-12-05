@@ -1,15 +1,15 @@
 {
-  "appVersion": "1.0.3",
-  "versionCode": 103,
+  "appVersion": "1.0.4",
+  "versionCode": 104,
   "dataVersion": "2026.12.05.1",
-  "updatedAt": "2026-12-05T16:36:00+08:00",
-  "releaseTitle": "支持应用内直接下载并安装更新",
+  "updatedAt": "2026-12-05T16:42:00+08:00",
+  "releaseTitle": "新增 4 套可爱主题配色",
   "releaseNotes": [
-    "安卓端升级为应用内静默下载 + 实时进度条 + 直接调起安装",
-    "不再跳转外部浏览器下载，支持权限开启后自动续装"
+    "「关于」页新增草莓 / 抹茶 / 海盐 / 芋泥 4 套主题随心切换",
+    "状态栏与全站按钮/导航配色实时联动，双端同步"
   ],
   "forceUpdate": false,
-  "androidDownloadUrl": "https://knowsea.github.io/wenzhi-memo/releases/wenzhi-memo-v1.0.3.apk",
+  "androidDownloadUrl": "https://knowsea.github.io/wenzhi-memo/releases/wenzhi-memo-v1.0.4.apk",
   "iosDownloadUrl": "https://github.com/KnoWsea/wenzhi-memo/releases/latest",
   "dataUrl": "knowledge-bank.json"
 }

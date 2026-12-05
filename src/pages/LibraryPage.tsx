@@ -126,8 +126,8 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({ onStartPractice }) => 
               }}
               className={`shrink-0 rounded-xl px-3 py-1.5 text-xs font-bold cursor-pointer ${
                 selectedChapter === ch
-                  ? 'bg-[#F2667D] text-white'
-                  : 'bg-[#FFF9F2] text-[#836C5B] border border-[#F1E3D5]'
+                  ? 'bg-[var(--primary)] text-white'
+                  : 'bg-[var(--bg-cream)] text-[#836C5B] border border-[var(--border-soft)]'
               }`}
             >
               {ch.replace(/^第[一二三]章\s*/, '')}
@@ -170,7 +170,7 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({ onStartPractice }) => 
                 .map((x) => x.id);
               onStartPractice({ title: '专项挖空', pointIds: ids });
             }}
-            className="inline-flex items-center gap-1 rounded-xl bg-[#F2667D] px-3 py-1.5 text-xs font-extrabold text-white cursor-pointer active:scale-95"
+            className="inline-flex items-center gap-1 rounded-xl bg-[var(--primary)] px-3 py-1.5 text-xs font-extrabold text-white cursor-pointer active:scale-95"
           >
             <Play className="h-3.5 w-3.5 fill-current" />
             随机练
@@ -198,7 +198,7 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({ onStartPractice }) => 
                 <button
                   type="button"
                   onClick={() => onStartPractice({ title: item.topic, pointIds: [item.id] })}
-                  className="shrink-0 rounded-xl bg-[#FFF0F3] px-2.5 py-1 text-[11px] font-extrabold text-[#D94B63] cursor-pointer active:scale-95"
+                  className="shrink-0 rounded-xl bg-[var(--primary-soft)] px-2.5 py-1 text-[11px] font-extrabold text-[var(--primary-dark)] cursor-pointer active:scale-95"
                 >
                   练
                 </button>

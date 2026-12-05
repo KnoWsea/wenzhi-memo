@@ -2,8 +2,8 @@ import { Capacitor, registerPlugin, type PluginListenerHandle } from '@capacitor
 import { Browser } from '@capacitor/browser';
 import type { KnowledgeBank, UpdateCheckResult, VersionManifest } from '../types';
 
-export const CURRENT_APP_VERSION = '1.0.3';
-export const CURRENT_VERSION_CODE = 103;
+export const CURRENT_APP_VERSION = '1.0.4';
+export const CURRENT_VERSION_CODE = 104;
 export const DEFAULT_GITHUB_REPO = 'KnoWsea/wenzhi-memo';
 
 export interface ApkDownloadProgress {

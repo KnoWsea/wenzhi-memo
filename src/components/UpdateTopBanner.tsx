@@ -48,13 +48,13 @@ export const UpdateTopBanner: React.FC = () => {
       role="dialog"
       aria-label="版本更新提醒"
     >
-      <div className="pointer-events-auto w-full max-w-md animate-slide-down-pop overflow-hidden rounded-[22px] border-2 border-[#F8B8C4] bg-white/96 backdrop-blur-md shadow-[0_12px_30px_rgba(242,102,125,0.2)]">
+      <div className="pointer-events-auto w-full max-w-md animate-slide-down-pop overflow-hidden rounded-[22px] border-2 border-[var(--primary)] bg-white/96 backdrop-blur-md shadow-[0_12px_30px_rgba(67,50,38,0.16)]">
         <div className="px-3.5 py-3 flex items-center gap-2.5">
           <Mascot mood="update" size={44} className="shrink-0" />
 
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-1.5">
-              <span className="rounded-full bg-[#FFF0F3] px-2 py-0.5 text-[11px] font-extrabold text-[#E54865]">
+              <span className="rounded-full bg-[var(--primary-soft)] px-2 py-0.5 text-[11px] font-extrabold text-[var(--primary-dark)]">
                 {tag}
               </span>
               <span className="text-xs font-extrabold text-[#433226] truncate">
@@ -93,9 +93,9 @@ export const UpdateTopBanner: React.FC = () => {
 
         {/* 应用内下载实时进度条 */}
         {downloadingApk && (
-          <div className="h-1.5 w-full bg-[#FFF0F3]">
+          <div className="h-1.5 w-full bg-[var(--primary-soft)]">
             <div
-              className="h-full bg-[#F2667D] transition-all duration-150"
+              className="h-full bg-[var(--primary)] transition-all duration-150"
               style={{ width: `${pct !== null ? Math.max(4, pct) : 35}%` }}
             />
           </div>
