@@ -1,21 +1,21 @@
 {
-  "appVersion": "1.0.11",
+  "appVersion": "1.0.12",
   "versionCode": 105,
-  "bundleVersion": "1.0.11",
-  "bundleUrl": "ota/bundle-v1.0.11.zip",
+  "bundleVersion": "1.0.12",
+  "bundleUrl": "ota/bundle-v1.0.12.zip",
   "bundleUrls": [
-    "https://fastly.jsdelivr.net/gh/KnoWsea/wenzhi-memo@main/docs/ota/bundle-v1.0.11.zip",
-    "https://gcore.jsdelivr.net/gh/KnoWsea/wenzhi-memo@main/docs/ota/bundle-v1.0.11.zip",
-    "https://knowsea.github.io/wenzhi-memo/ota/bundle-v1.0.11.zip",
-    "https://gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.11.zip"
+    "https://fastly.jsdelivr.net/gh/KnoWsea/wenzhi-memo@main/docs/ota/bundle-v1.0.12.zip",
+    "https://gcore.jsdelivr.net/gh/KnoWsea/wenzhi-memo@main/docs/ota/bundle-v1.0.12.zip",
+    "https://knowsea.github.io/wenzhi-memo/ota/bundle-v1.0.12.zip",
+    "https://gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.12.zip"
   ],
   "dataVersion": "2026.12.05.4",
-  "updatedAt": "2026-12-05T21:40:00+08:00",
-  "releaseTitle": "全面升级旧三模块干扰项至真题难度",
+  "updatedAt": "2026-12-05T21:42:00+08:00",
+  "releaseTitle": "优化点选逐个撤回体验 & 升级真题难度干扰项",
   "releaseNotes": [
-    "重做前三个模块全部 1,700 个挖空位的干扰项，按军队文职真题标准拉齐同词性、同领域与一字之差强混淆难度",
-    "优化点选词条池轮询均衡算法，每个挖空位均匹配专属同类干扰词",
-    "微调个别题库条目细节，原有背诵进度与错题记录不受影响"
+    "修复点选模式右下角「撤回」会整题清空的问题，改为按填入顺序逐个撤回上一空",
+    "支持直接再点一次已选词条或已填空位，精准单独撤回对应空位",
+    "旧三模块全部 1,700 个挖空位干扰项同步拉齐真题难度"
   ],
   "forceUpdate": false,
   "androidDownloadUrl": "https://gh-proxy.com/https://github.com/KnoWsea/wenzhi-memo/releases/download/v1.0.5/wenzhi-memo-v1.0.5.apk",

@@ -34,6 +34,7 @@ interface CardSnapshot {
   density: ClozeDensity;
   exercise: GeneratedClozeExercise;
   answers: Record<number, string>;
+  fillOrder: number[];
   focusedBlank: number;
   revealedBlanks: Record<number, boolean>;
   submitted: boolean;
@@ -60,6 +61,7 @@ export const PracticePage: React.FC<PracticePageProps> = ({ config, onExit, onGo
   const [rerollTick, setRerollTick] = useState(0);
 
   const [answers, setAnswers] = useState<Record<number, string>>({});
+  const [fillOrder, setFillOrder] = useState<number[]>([]);
   const [focusedBlank, setFocusedBlank] = useState<number>(0);
   const [revealedBlanks, setRevealedBlanks] = useState<Record<number, boolean>>({});
   const [submitted, setSubmitted] = useState(false);
@@ -102,6 +104,7 @@ export const PracticePage: React.FC<PracticePageProps> = ({ config, onExit, onGo
       density: settings.clozeDensity,
       exercise,
       answers,
+      fillOrder,
       focusedBlank,
       revealedBlanks,
       submitted,
@@ -116,6 +119,7 @@ export const PracticePage: React.FC<PracticePageProps> = ({ config, onExit, onGo
     index,
     settings.clozeDensity,
     answers,
+    fillOrder,
     focusedBlank,
     revealedBlanks,
     submitted,
@@ -136,6 +140,7 @@ export const PracticePage: React.FC<PracticePageProps> = ({ config, onExit, onGo
     if (cached && cached.pointId === currentPoint.id && cached.density === settings.clozeDensity) {
       setExercise(cached.exercise);
       setAnswers(cached.answers);
+      setFillOrder(cached.fillOrder ?? []);
       setFocusedBlank(cached.focusedBlank);
       setRevealedBlanks(cached.revealedBlanks);
       setSubmitted(cached.submitted);
@@ -151,6 +156,7 @@ export const PracticePage: React.FC<PracticePageProps> = ({ config, onExit, onGo
     delete historyRef.current[index];
     setExercise(nextEx);
     setAnswers({});
+    setFillOrder([]);
     setFocusedBlank(0);
     setRevealedBlanks({});
     setSubmitted(false);
@@ -176,6 +182,7 @@ export const PracticePage: React.FC<PracticePageProps> = ({ config, onExit, onGo
 
     const nextAnswers = { ...answers, [targetIdx]: chipText };
     setAnswers(nextAnswers);
+    setFillOrder((prev) => [...prev.filter((i) => i !== targetIdx), targetIdx]);
 
     const nextEmpty =
       exercise.activeBlanks.find((b) => b.blankIndex > targetIdx && !nextAnswers[b.blankIndex]) ??
@@ -192,7 +199,42 @@ export const PracticePage: React.FC<PracticePageProps> = ({ config, onExit, onGo
       delete next[blankIdx];
       return next;
     });
+    setFillOrder((prev) => prev.filter((i) => i !== blankIdx));
     setFocusedBlank(blankIdx);
+  };
+
+  const handleUndoLastBlank = () => {
+    if (submitted) return;
+    const filledKeys = Object.keys(answers)
+      .map(Number)
+      .filter((k) => Boolean(answers[k]));
+    if (filledKeys.length === 0) return;
+
+    // 优先撤回最近填入的那一个空位（一个个撤回，而不是整题全清）
+    const orderedValid = fillOrder.filter((k) => Boolean(answers[k]));
+    const targetIdx =
+      orderedValid.length > 0
+        ? orderedValid[orderedValid.length - 1]
+        : Math.max(...filledKeys);
+    handleClearBlank(targetIdx);
+  };
+
+  const handleToggleChip = (chipText: string) => {
+    if (submitted || !exercise) return;
+    // 若该词条已填入某个空位，再次点击直接撤回这一空
+    const orderedMatches = [...fillOrder]
+      .reverse()
+      .find((idx) => answers[idx] === chipText);
+    if (orderedMatches !== undefined) {
+      handleClearBlank(orderedMatches);
+      return;
+    }
+    const fallbackMatch = Object.entries(answers).find(([, v]) => v === chipText);
+    if (fallbackMatch) {
+      handleClearBlank(Number(fallbackMatch[0]));
+      return;
+    }
+    handleSelectChip(chipText);
   };
 
   const finalizeAttempt = (outcome: ReviewOutcome, missedWords: string[]) => {
@@ -427,6 +469,7 @@ export const PracticePage: React.FC<PracticePageProps> = ({ config, onExit, onGo
               onClick={() => {
                 updateSettings({ practiceMode: m.key });
                 setAnswers({});
+                setFillOrder([]);
                 setRevealedBlanks({});
                 setSubmitted(false);
                 setFocusedBlank(0);
@@ -558,7 +601,7 @@ export const PracticePage: React.FC<PracticePageProps> = ({ config, onExit, onGo
             })}
           </div>
 
-          {/* 点选词条池（无多余说明句） */}
+          {/* 点选词条池（支持再点已选词条单独撤回 + 右下角逐个撤回） */}
           {!submitted && settings.practiceMode === 'pick' && (
             <div className="pt-3 border-t border-[#F4E9DE] flex flex-wrap items-center gap-2">
               {exercise.optionChips.map((chip, cIdx) => {
@@ -567,11 +610,11 @@ export const PracticePage: React.FC<PracticePageProps> = ({ config, onExit, onGo
                   <button
                     key={`${chip}-${cIdx}`}
                     type="button"
-                    disabled={used}
-                    onClick={() => handleSelectChip(chip)}
+                    onClick={() => handleToggleChip(chip)}
+                    title={used ? '点击撤回该词条' : undefined}
                     className={`min-h-[40px] md:min-h-[44px] rounded-2xl border-2 px-3.5 md:px-4 py-1.5 md:py-2 text-sm md:text-base font-bold transition-all cursor-pointer ${
                       used
-                        ? 'border-[#EFE4D8] bg-[#FAF4ED] text-[#C2B0A0] line-through cursor-not-allowed'
+                        ? 'border-[#EFE4D8] bg-[#FAF4ED] text-[#C2B0A0] line-through hover:border-[#FAD2DB] hover:text-[#D94B63]'
                         : 'border-[#F1E3D5] bg-[#FFFDF9] text-[#433226] shadow-[0_3px_0_#EAD9C8] hover:border-[#F2667D] active:translate-y-0.5'
                     }`}
                   >
@@ -582,14 +625,13 @@ export const PracticePage: React.FC<PracticePageProps> = ({ config, onExit, onGo
               {Object.keys(answers).length > 0 && (
                 <button
                   type="button"
-                  onClick={() => {
-                    setAnswers({});
-                    setFocusedBlank(0);
-                  }}
-                  className="ml-auto flex h-9 w-9 items-center justify-center rounded-xl text-[#A08A78] hover:bg-[#FFF0F3] hover:text-[#D94B63] cursor-pointer"
-                  aria-label="清空"
+                  onClick={handleUndoLastBlank}
+                  className="ml-auto flex h-9 items-center gap-1 rounded-xl px-2.5 text-xs font-bold text-[#A08A78] hover:bg-[#FFF0F3] hover:text-[#D94B63] cursor-pointer"
+                  aria-label="撤回上一空"
+                  title="撤回刚选的一空"
                 >
-                  <RotateCcw className="h-4 w-4" />
+                  <RotateCcw className="h-3.5 w-3.5" />
+                  撤回
                 </button>
               )}
             </div>
