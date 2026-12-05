@@ -143,14 +143,16 @@ export function generateClozeExercise(
     segments.push({ type: 'text', text: point.content.slice(cursor) });
   }
 
-  // 构造点选模式词条池：所有正确答案 + 每个空位精选 2~3 个易混干扰词（去重）
+  // 构造点选模式词条池：所有正确答案 + 对每个当前挖空位按轮询均衡配齐同类真题干扰项（避免第1个空占满全部干扰位）
   const correctWords = activeBlanks.map((b) => b.span.text);
   const chipSet = new Set<string>(correctWords);
-  const targetPoolSize = Math.min(8, Math.max(4, correctWords.length + 3));
+  const targetPoolSize = Math.min(8, Math.max(4, correctWords.length + Math.max(3, activeBlanks.length * 2)));
 
-  for (const ab of activeBlanks) {
-    for (const d of shuffleArray(ab.span.distractors || [])) {
+  const perBlankQueues = activeBlanks.map((ab) => shuffleArray(ab.span.distractors || []));
+  for (let round = 0; round < 3 && chipSet.size < targetPoolSize; round++) {
+    for (const q of perBlankQueues) {
       if (chipSet.size >= targetPoolSize) break;
+      const d = q[round];
       if (d && !chipSet.has(d)) {
         chipSet.add(d);
       }

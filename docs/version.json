@@ -1,19 +1,21 @@
 {
-  "appVersion": "1.0.10",
+  "appVersion": "1.0.11",
   "versionCode": 105,
-  "bundleVersion": "1.0.10",
-  "bundleUrl": "ota/bundle-v1.0.10.zip",
+  "bundleVersion": "1.0.11",
+  "bundleUrl": "ota/bundle-v1.0.11.zip",
   "bundleUrls": [
-    "https://fastly.jsdelivr.net/gh/KnoWsea/wenzhi-memo@main/docs/ota/bundle-v1.0.10.zip",
-    "https://gcore.jsdelivr.net/gh/KnoWsea/wenzhi-memo@main/docs/ota/bundle-v1.0.10.zip",
-    "https://knowsea.github.io/wenzhi-memo/ota/bundle-v1.0.10.zip",
-    "https://gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.10.zip"
+    "https://fastly.jsdelivr.net/gh/KnoWsea/wenzhi-memo@main/docs/ota/bundle-v1.0.11.zip",
+    "https://gcore.jsdelivr.net/gh/KnoWsea/wenzhi-memo@main/docs/ota/bundle-v1.0.11.zip",
+    "https://knowsea.github.io/wenzhi-memo/ota/bundle-v1.0.11.zip",
+    "https://gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.11.zip"
   ],
-  "dataVersion": "2026.12.05.3",
-  "updatedAt": "2026-12-05T21:21:30+08:00",
-  "releaseTitle": "新增第四维度「考前预测与时政热点」68条",
+  "dataVersion": "2026.12.05.4",
+  "updatedAt": "2026-12-05T21:40:00+08:00",
+  "releaseTitle": "全面升级旧三模块干扰项至真题难度",
   "releaseNotes": [
-    "结合2024—2026三年公共知识前60题真题规律，新增2026年度核心时政、国防航天、新法盲区、逢五逢十党史与兵书典籍共68条高频预测考点"
+    "重做前三个模块全部 1,700 个挖空位的干扰项，按军队文职真题标准拉齐同词性、同领域与一字之差强混淆难度",
+    "优化点选词条池轮询均衡算法，每个挖空位均匹配专属同类干扰词",
+    "微调个别题库条目细节，原有背诵进度与错题记录不受影响"
   ],
   "forceUpdate": false,
   "androidDownloadUrl": "https://gh-proxy.com/https://github.com/KnoWsea/wenzhi-memo/releases/download/v1.0.5/wenzhi-memo-v1.0.5.apk",
