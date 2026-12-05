@@ -1,0 +1,673 @@
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import {
+  ArrowLeft,
+  Check,
+  CheckCircle2,
+  Eye,
+  Lightbulb,
+  RefreshCw,
+  RotateCcw,
+  XCircle,
+} from 'lucide-react';
+import { useAppStore } from '../store/useAppStore';
+import {
+  generateClozeExercise,
+  isBlankAnswerCorrect,
+  type GeneratedClozeExercise,
+} from '../engine/clozeEngine';
+import { EBBINGHAUS_STAGES, type ReviewOutcome } from '../engine/ebbinghaus';
+import { Mascot } from '../components/Mascot';
+import type { ClozeDensity, PracticeMode } from '../types';
+import type { PracticeLaunchConfig } from './HomePage';
+
+interface PracticePageProps {
+  config: PracticeLaunchConfig;
+  onExit: () => void;
+  onGoReview: () => void;
+}
+
+const CIRCLED_NUMS = ['①', '②', '③', '④', '⑤', '⑥'];
+
+export const PracticePage: React.FC<PracticePageProps> = ({ config, onExit, onGoReview }) => {
+  const {
+    bank,
+    pointsById,
+    ebbinghaus,
+    settings,
+    lastMasks,
+    updateSettings,
+    recordAttempt,
+    rememberMask,
+  } = useAppStore();
+
+  const [queue] = useState<string[]>(() => config.pointIds.filter((id) => pointsById.has(id)));
+  const [index, setIndex] = useState(0);
+  const [rerollTick, setRerollTick] = useState(0);
+
+  const [answers, setAnswers] = useState<Record<number, string>>({});
+  const [focusedBlank, setFocusedBlank] = useState<number>(0);
+  const [revealedBlanks, setRevealedBlanks] = useState<Record<number, boolean>>({});
+  const [submitted, setSubmitted] = useState(false);
+  const [lastOutcome, setLastOutcome] = useState<ReviewOutcome | null>(null);
+  const [blankResults, setBlankResults] = useState<Record<number, boolean>>({});
+  const [ebbinghausHint, setEbbinghausHint] = useState<string>('');
+  const [showTip, setShowTip] = useState(false);
+
+  const [sessionCorrect, setSessionCorrect] = useState(0);
+  const [sessionWrong, setSessionWrong] = useState(0);
+  const [finished, setFinished] = useState(false);
+
+  const currentPoint = queue[index] ? pointsById.get(queue[index]) : undefined;
+
+  const topicWordPool = useMemo(() => {
+    if (!currentPoint) return [];
+    return bank.items
+      .filter((x) => x.topic === currentPoint.topic && x.id !== currentPoint.id)
+      .flatMap((x) => x.blanks.map((b) => b.text));
+  }, [bank.items, currentPoint]);
+
+  const [exercise, setExercise] = useState<GeneratedClozeExercise | null>(null);
+
+  const buildFreshExercise = useCallback(
+    (pointId: string, density: ClozeDensity, prevSig?: string) => {
+      const pt = pointsById.get(pointId);
+      if (!pt) return null;
+      return generateClozeExercise(pt, density, prevSig, topicWordPool);
+    },
+    [pointsById, topicWordPool]
+  );
+
+  useEffect(() => {
+    if (!currentPoint) return;
+    const prevSig = exercise?.point.id === currentPoint.id ? exercise.signature : lastMasks[currentPoint.id];
+    const nextEx = buildFreshExercise(currentPoint.id, settings.clozeDensity, prevSig);
+    setExercise(nextEx);
+    setAnswers({});
+    setFocusedBlank(0);
+    setRevealedBlanks({});
+    setSubmitted(false);
+    setLastOutcome(null);
+    setBlankResults({});
+    setEbbinghausHint('');
+    setShowTip(false);
+    if (nextEx) {
+      rememberMask(currentPoint.id, nextEx.signature);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentPoint?.id, settings.clozeDensity, rerollTick]);
+
+  const handleSelectChip = (chipText: string) => {
+    if (submitted || !exercise) return;
+    if (exercise.activeBlanks.length === 0) return;
+
+    let targetIdx = focusedBlank;
+    if (answers[targetIdx]) {
+      const firstEmpty = exercise.activeBlanks.find((b) => !answers[b.blankIndex]);
+      if (firstEmpty) targetIdx = firstEmpty.blankIndex;
+    }
+
+    const nextAnswers = { ...answers, [targetIdx]: chipText };
+    setAnswers(nextAnswers);
+
+    const nextEmpty =
+      exercise.activeBlanks.find((b) => b.blankIndex > targetIdx && !nextAnswers[b.blankIndex]) ??
+      exercise.activeBlanks.find((b) => !nextAnswers[b.blankIndex]);
+    if (nextEmpty) {
+      setFocusedBlank(nextEmpty.blankIndex);
+    }
+  };
+
+  const handleClearBlank = (blankIdx: number) => {
+    if (submitted) return;
+    setAnswers((prev) => {
+      const next = { ...prev };
+      delete next[blankIdx];
+      return next;
+    });
+    setFocusedBlank(blankIdx);
+  };
+
+  const finalizeAttempt = (outcome: ReviewOutcome, missedWords: string[]) => {
+    if (!currentPoint) return;
+    const prevRec = ebbinghaus[currentPoint.id];
+    recordAttempt(currentPoint.id, outcome, missedWords, Boolean(config.isReviewSession));
+    setSubmitted(true);
+    setLastOutcome(outcome);
+
+    if (outcome === 'correct') {
+      setSessionCorrect((c) => c + 1);
+      if (prevRec && !prevRec.mastered) {
+        const nextStage = prevRec.stage + 1;
+        setEbbinghausHint(
+          nextStage >= EBBINGHAUS_STAGES.length
+            ? '已牢记'
+            : `下轮 ${EBBINGHAUS_STAGES[nextStage].shortLabel}后`
+        );
+      } else {
+        setEbbinghausHint('');
+      }
+    } else if (outcome === 'fuzzy') {
+      setSessionWrong((w) => w + 1);
+      const nextStage = prevRec ? Math.max(0, prevRec.stage - 1) : 1;
+      setEbbinghausHint(`${EBBINGHAUS_STAGES[nextStage].shortLabel}后复`);
+    } else {
+      setSessionWrong((w) => w + 1);
+      setEbbinghausHint('已入错题 · 5分钟后复');
+    }
+  };
+
+  const handleSubmitPickOrType = () => {
+    if (!exercise || submitted) return;
+    const results: Record<number, boolean> = {};
+    const missed: string[] = [];
+    let allCorrect = true;
+
+    for (const ab of exercise.activeBlanks) {
+      const userVal = answers[ab.blankIndex] ?? '';
+      const ok =
+        settings.practiceMode === 'pick'
+          ? userVal === ab.span.text
+          : isBlankAnswerCorrect(userVal, ab.span.text);
+      results[ab.blankIndex] = ok;
+      if (!ok) {
+        allCorrect = false;
+        missed.push(ab.span.text);
+      }
+    }
+    setBlankResults(results);
+    finalizeAttempt(allCorrect ? 'correct' : 'wrong', missed);
+  };
+
+  const handleGiveUpAndShow = () => {
+    if (!exercise || submitted) return;
+    const results: Record<number, boolean> = {};
+    const missed: string[] = [];
+    for (const ab of exercise.activeBlanks) {
+      results[ab.blankIndex] = false;
+      missed.push(ab.span.text);
+    }
+    setBlankResults(results);
+    finalizeAttempt('wrong', missed);
+  };
+
+  const handleNextCard = () => {
+    if (index + 1 >= queue.length) {
+      setFinished(true);
+    } else {
+      setIndex((i) => i + 1);
+    }
+  };
+
+  const handleHintFirstChar = () => {
+    if (!exercise || submitted) return;
+    const target = exercise.activeBlanks[focusedBlank];
+    if (!target) return;
+    const hintPrefix = target.span.text.slice(0, Math.min(2, Math.ceil(target.span.text.length / 2)));
+    setAnswers((prev) => ({ ...prev, [focusedBlank]: hintPrefix }));
+  };
+
+  if (queue.length === 0) {
+    return (
+      <div className="mx-auto max-w-md px-4 pt-16 text-center space-y-4">
+        <Mascot mood="happy" size={76} className="mx-auto" />
+        <button type="button" onClick={onExit} className="mochi-btn-primary px-6 py-3 text-sm font-bold">
+          返回
+        </button>
+      </div>
+    );
+  }
+
+  if (finished) {
+    const totalDone = sessionCorrect + sessionWrong;
+    const acc = totalDone > 0 ? Math.round((sessionCorrect / totalDone) * 100) : 100;
+    return (
+      <div className="mx-auto max-w-md px-4 pt-12 pb-20 text-center">
+        <div className="mochi-card p-6 space-y-5">
+          <Mascot mood={acc >= 70 ? 'celebrate' : 'study'} size={92} className="mx-auto animate-float-gentle" />
+          <h2 className="text-xl font-extrabold text-[#433226]">本轮完成</h2>
+
+          <div className="grid grid-cols-3 gap-2">
+            <div className="rounded-2xl bg-[#FFF9F2] border border-[#F1E3D5] p-3">
+              <div className="text-[11px] text-[#836C5B]">题数</div>
+              <div className="text-xl font-extrabold text-[#433226] tabular-nums">{totalDone}</div>
+            </div>
+            <div className="rounded-2xl bg-[#E9FBF2] border border-[#BDECD5] p-3">
+              <div className="text-[11px] text-[#259164]">正确率</div>
+              <div className="text-xl font-extrabold text-[#259164] tabular-nums">{acc}%</div>
+            </div>
+            <div className="rounded-2xl bg-[#FFF0F3] border border-[#FAD2DB] p-3">
+              <div className="text-[11px] text-[#D94B63]">错题</div>
+              <div className="text-xl font-extrabold text-[#D94B63] tabular-nums">{sessionWrong}</div>
+            </div>
+          </div>
+
+          <div className="flex flex-col gap-2.5">
+            <button
+              type="button"
+              onClick={() => {
+                setIndex(0);
+                setSessionCorrect(0);
+                setSessionWrong(0);
+                setFinished(false);
+                setRerollTick((t) => t + 1);
+              }}
+              className="mochi-btn-primary w-full py-3.5 text-sm font-extrabold flex items-center justify-center gap-1.5"
+            >
+              <RefreshCw className="h-4 w-4" />
+              换空再练
+            </button>
+            {sessionWrong > 0 && (
+              <button
+                type="button"
+                onClick={onGoReview}
+                className="mochi-btn-soft w-full py-3 text-sm font-bold text-[#4F92F5]"
+              >
+                看遗忘曲线
+              </button>
+            )}
+            <button type="button" onClick={onExit} className="py-2 text-xs font-bold text-[#836C5B] cursor-pointer">
+              返回首页
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const allFilled =
+    exercise !== null &&
+    exercise.activeBlanks.every((b) => Boolean((answers[b.blankIndex] ?? '').trim()));
+
+  const usedChipCounts = Object.values(answers).reduce<Record<string, number>>((acc, w) => {
+    if (w) acc[w] = (acc[w] ?? 0) + 1;
+    return acc;
+  }, {});
+
+  const modes: Array<{ key: PracticeMode; label: string }> = [
+    { key: 'pick', label: '点选' },
+    { key: 'type', label: '默写' },
+    { key: 'reveal', label: '自测' },
+  ];
+
+  const densities: Array<{ key: ClozeDensity; label: string }> = [
+    { key: 'light', label: '轻' },
+    { key: 'standard', label: '标' },
+    { key: 'hard', label: '多' },
+  ];
+
+  return (
+    <div className="mx-auto max-w-md px-4 pt-3 pb-10 space-y-3.5">
+      {/* 极简顶栏 */}
+      <div className="flex items-center justify-between gap-2">
+        <button
+          type="button"
+          onClick={onExit}
+          className="flex h-10 w-10 items-center justify-center rounded-2xl border border-[#F1E3D5] bg-white text-[#433226] cursor-pointer active:scale-95"
+          aria-label="返回"
+        >
+          <ArrowLeft className="h-5 w-5" />
+        </button>
+
+        <div className="flex items-center gap-2 flex-1 justify-center">
+          <div className="h-2 w-28 overflow-hidden rounded-full bg-[#F1E3D5]">
+            <div
+              className="h-full rounded-full bg-[#F2667D] transition-all duration-300"
+              style={{ width: `${Math.round(((index + 1) / queue.length) * 100)}%` }}
+            />
+          </div>
+          <span className="text-xs font-extrabold text-[#836C5B] tabular-nums">
+            {index + 1}/{queue.length}
+          </span>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setRerollTick((t) => t + 1)}
+          className="flex h-10 items-center gap-1 rounded-2xl border border-[#F7DFB8] bg-[#FFF6E8] px-3 text-xs font-extrabold text-[#C8761A] cursor-pointer active:scale-95"
+        >
+          <RefreshCw className="h-3.5 w-3.5" />
+          换空
+        </button>
+      </div>
+
+      {/* 极简模式与密度切条 */}
+      <div className="flex items-center justify-between">
+        <div className="inline-flex rounded-xl border border-[#F1E3D5] bg-white p-0.5">
+          {modes.map((m) => (
+            <button
+              key={m.key}
+              type="button"
+              onClick={() => {
+                updateSettings({ practiceMode: m.key });
+                setAnswers({});
+                setRevealedBlanks({});
+                setSubmitted(false);
+                setFocusedBlank(0);
+              }}
+              className={`rounded-lg px-2.5 py-1 text-[11px] font-bold cursor-pointer ${
+                settings.practiceMode === m.key ? 'bg-[#F2667D] text-white' : 'text-[#836C5B]'
+              }`}
+            >
+              {m.label}
+            </button>
+          ))}
+        </div>
+
+        <div className="inline-flex rounded-xl border border-[#F1E3D5] bg-white p-0.5">
+          {densities.map((d) => (
+            <button
+              key={d.key}
+              type="button"
+              onClick={() => updateSettings({ clozeDensity: d.key })}
+              className={`rounded-lg px-2.5 py-1 text-[11px] font-bold cursor-pointer ${
+                settings.clozeDensity === d.key ? 'bg-[#FFF0F3] text-[#D94B63]' : 'text-[#836C5B]'
+              }`}
+            >
+              {d.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* 知识点主体卡片 */}
+      {exercise && currentPoint && (
+        <article className="mochi-card p-5 space-y-4">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-bold text-[#C8761A] bg-[#FFF6E8] rounded-lg px-2.5 py-0.5 truncate">
+              {currentPoint.topic}
+            </span>
+            <span className="text-[11px] font-semibold text-[#B49A86] shrink-0">P.{currentPoint.page}</span>
+          </div>
+
+          {/* 知识点正文 + 极简空位 */}
+          <div className="text-[17.5px] leading-[2.08] text-[#433226] font-medium tracking-wide break-words">
+            {exercise.segments.map((seg, segIdx) => {
+              if (seg.type === 'text') {
+                return <span key={segIdx}>{seg.text}</span>;
+              }
+
+              const bIdx = seg.blankIndex;
+              const expected = seg.span.text;
+              const userVal = answers[bIdx] ?? '';
+              const isFocused = focusedBlank === bIdx && !submitted;
+              const numBadge = CIRCLED_NUMS[bIdx] ?? `${bIdx + 1}`;
+
+              if (submitted) {
+                const ok = blankResults[bIdx] ?? lastOutcome === 'correct';
+                return (
+                  <span key={segIdx} className="inline-flex flex-wrap items-baseline gap-1 mx-0.5 align-baseline">
+                    <span
+                      className={`inline-flex items-center rounded-xl px-2.5 py-0.5 text-[15px] font-extrabold border ${
+                        ok
+                          ? 'bg-[#E9FBF2] border-[#34B37E] text-[#1D7F57]'
+                          : 'bg-[#FFF0F3] border-[#E54865] text-[#D13352] line-through'
+                      }`}
+                    >
+                      {ok ? expected : userVal || '未填'}
+                    </span>
+                    {!ok && (
+                      <span className="inline-flex items-center rounded-xl bg-[#E9FBF2] px-2.5 py-0.5 text-[15px] font-extrabold text-[#1D7F57]">
+                        {expected}
+                      </span>
+                    )}
+                  </span>
+                );
+              }
+
+              if (settings.practiceMode === 'reveal') {
+                const revealed = Boolean(revealedBlanks[bIdx]);
+                return (
+                  <button
+                    key={segIdx}
+                    type="button"
+                    onClick={() => setRevealedBlanks((prev) => ({ ...prev, [bIdx]: !prev[bIdx] }))}
+                    className={`mx-1 inline-flex items-center gap-1 rounded-xl border-2 px-2.5 py-0.5 text-[15px] font-extrabold cursor-pointer align-baseline ${
+                      revealed
+                        ? 'border-[#34B37E] bg-[#E9FBF2] text-[#1D7F57]'
+                        : 'border-dashed border-[#F2667D] bg-[#FFF0F3] text-[#D94B63]'
+                    }`}
+                  >
+                    {revealed ? expected : <Eye className="h-4 w-4" />}
+                  </button>
+                );
+              }
+
+              if (settings.practiceMode === 'type') {
+                const widthCh = Math.max(4.5, Math.min(14, expected.length + 1.5));
+                return (
+                  <input
+                    key={segIdx}
+                    type="text"
+                    value={userVal}
+                    onFocus={() => setFocusedBlank(bIdx)}
+                    onChange={(e) => setAnswers((prev) => ({ ...prev, [bIdx]: e.target.value }))}
+                    placeholder={numBadge}
+                    style={{ width: `${widthCh}em` }}
+                    className={`mx-1 inline-block rounded-xl border-2 px-2 py-0.5 text-center text-[15px] font-bold text-[#433226] outline-none align-baseline ${
+                      isFocused
+                        ? 'border-[#F59E3F] bg-[#FFF6E8] ring-2 ring-[#F59E3F]/20'
+                        : 'border-[#E7D4C0] bg-[#FFFDF9]'
+                    }`}
+                  />
+                );
+              }
+
+              return (
+                <button
+                  key={segIdx}
+                  type="button"
+                  onClick={() => (userVal ? handleClearBlank(bIdx) : setFocusedBlank(bIdx))}
+                  className={`mx-1 inline-flex min-w-[3.4em] items-center justify-center rounded-xl border-2 px-2.5 py-0.5 text-[15px] font-extrabold transition-all cursor-pointer align-baseline ${
+                    userVal
+                      ? 'border-[#F2667D] bg-[#FFF0F3] text-[#D94B63]'
+                      : isFocused
+                        ? 'border-[#F59E3F] bg-[#FFF6E8] text-[#C8761A] ring-2 ring-[#F59E3F]/20'
+                        : 'border-dashed border-[#DFC8B4] bg-[#FFF9F2] text-[#B49A86]'
+                  }`}
+                >
+                  {userVal || numBadge}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* 点选词条池（无多余说明句） */}
+          {!submitted && settings.practiceMode === 'pick' && (
+            <div className="pt-3 border-t border-[#F4E9DE] flex flex-wrap items-center gap-2">
+              {exercise.optionChips.map((chip, cIdx) => {
+                const used = (usedChipCounts[chip] ?? 0) > 0;
+                return (
+                  <button
+                    key={`${chip}-${cIdx}`}
+                    type="button"
+                    disabled={used}
+                    onClick={() => handleSelectChip(chip)}
+                    className={`min-h-[40px] rounded-2xl border-2 px-3.5 py-1.5 text-sm font-bold transition-all cursor-pointer ${
+                      used
+                        ? 'border-[#EFE4D8] bg-[#FAF4ED] text-[#C2B0A0] line-through cursor-not-allowed'
+                        : 'border-[#F1E3D5] bg-[#FFFDF9] text-[#433226] shadow-[0_3px_0_#EAD9C8] hover:border-[#F2667D] active:translate-y-0.5'
+                    }`}
+                  >
+                    {chip}
+                  </button>
+                );
+              })}
+              {Object.keys(answers).length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAnswers({});
+                    setFocusedBlank(0);
+                  }}
+                  className="ml-auto flex h-9 w-9 items-center justify-center rounded-xl text-[#A08A78] hover:bg-[#FFF0F3] hover:text-[#D94B63] cursor-pointer"
+                  aria-label="清空"
+                >
+                  <RotateCcw className="h-4 w-4" />
+                </button>
+              )}
+            </div>
+          )}
+
+          {/* 默写模式仅保留首字提示按钮 */}
+          {!submitted && settings.practiceMode === 'type' && (
+            <div className="flex justify-end pt-1">
+              <button
+                type="button"
+                onClick={handleHintFirstChar}
+                className="inline-flex items-center gap-1 rounded-xl bg-[#FFF6E8] px-3 py-1.5 text-xs font-bold text-[#C8761A] cursor-pointer"
+              >
+                <Lightbulb className="h-3.5 w-3.5" />
+                提示
+              </button>
+            </div>
+          )}
+
+          {/* 提交后一行极简反馈（考点提示按需点击展开） */}
+          {submitted && (
+            <div
+              className={`rounded-2xl border px-3.5 py-2.5 space-y-2 ${
+                lastOutcome === 'correct'
+                  ? 'border-[#BDECD5] bg-[#E9FBF2]'
+                  : 'border-[#FAD2DB] bg-[#FFF0F3]'
+              }`}
+            >
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2 min-w-0">
+                  <Mascot mood={lastOutcome === 'correct' ? 'celebrate' : 'oops'} size={38} className="shrink-0" />
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-1 text-sm font-extrabold">
+                      {lastOutcome === 'correct' ? (
+                        <>
+                          <CheckCircle2 className="h-4 w-4 text-[#259164]" />
+                          <span className="text-[#1D7F57]">答对啦</span>
+                        </>
+                      ) : (
+                        <>
+                          <XCircle className="h-4 w-4 text-[#D13352]" />
+                          <span className="text-[#D13352]">
+                            {lastOutcome === 'fuzzy' ? '已标记模糊' : '记错啦'}
+                          </span>
+                        </>
+                      )}
+                    </div>
+                    {ebbinghausHint && (
+                      <div className="text-[11px] font-bold text-[#6E5949]">{ebbinghausHint}</div>
+                    )}
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setShowTip((v) => !v)}
+                  className="shrink-0 inline-flex items-center gap-1 rounded-xl bg-white/85 px-2.5 py-1 text-[11px] font-bold text-[#C8761A] cursor-pointer"
+                >
+                  <Lightbulb className="h-3 w-3" />
+                  {showTip ? '收起' : '考点'}
+                </button>
+              </div>
+
+              {showTip && (
+                <div className="rounded-xl bg-white/85 px-3 py-2 text-xs text-[#6E5949] leading-relaxed">
+                  {currentPoint.examTip}
+                </div>
+              )}
+            </div>
+          )}
+        </article>
+      )}
+
+      {/* 底部主操作 */}
+      {exercise && !submitted && settings.practiceMode !== 'reveal' && (
+        <div className="flex items-center gap-2.5">
+          <button
+            type="button"
+            onClick={handleGiveUpAndShow}
+            className="mochi-btn-soft px-4 py-3.5 text-sm font-bold text-[#836C5B]"
+          >
+            看答案
+          </button>
+          <button
+            type="button"
+            disabled={!allFilled}
+            onClick={handleSubmitPickOrType}
+            className="mochi-btn-primary flex-1 py-3.5 text-sm font-extrabold flex items-center justify-center gap-1.5 disabled:opacity-45 disabled:cursor-not-allowed"
+          >
+            <Check className="h-4 w-4" />
+            提交
+          </button>
+        </div>
+      )}
+
+      {exercise && !submitted && settings.practiceMode === 'reveal' && (
+        <div className="space-y-2.5">
+          <button
+            type="button"
+            onClick={() => {
+              const allShown: Record<number, boolean> = {};
+              exercise.activeBlanks.forEach((b) => {
+                allShown[b.blankIndex] = true;
+              });
+              setRevealedBlanks(allShown);
+            }}
+            className="mochi-btn-soft w-full py-2.5 text-xs font-extrabold text-[#C8761A]"
+          >
+            全部揭晓
+          </button>
+          <div className="grid grid-cols-3 gap-2">
+            <button
+              type="button"
+              onClick={() =>
+                finalizeAttempt(
+                  'wrong',
+                  exercise.activeBlanks.map((b) => b.span.text)
+                )
+              }
+              className="rounded-2xl border-2 border-[#FAD2DB] bg-[#FFF0F3] py-3 text-xs font-extrabold text-[#D13352] cursor-pointer active:scale-95"
+            >
+              忘了
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                finalizeAttempt(
+                  'fuzzy',
+                  exercise.activeBlanks.map((b) => b.span.text)
+                )
+              }
+              className="rounded-2xl border-2 border-[#F7DFB8] bg-[#FFF6E8] py-3 text-xs font-extrabold text-[#C8761A] cursor-pointer active:scale-95"
+            >
+              模糊
+            </button>
+            <button
+              type="button"
+              onClick={() => finalizeAttempt('correct', [])}
+              className="mochi-btn-success py-3 text-xs font-extrabold"
+            >
+              记住了
+            </button>
+          </div>
+        </div>
+      )}
+
+      {submitted && (
+        <div className="flex items-center gap-2.5">
+          <button
+            type="button"
+            onClick={() => setRerollTick((t) => t + 1)}
+            className="mochi-btn-soft px-4 py-3.5 text-sm font-bold text-[#C8761A] flex items-center gap-1.5"
+          >
+            <RefreshCw className="h-4 w-4" />
+            换空再练
+          </button>
+          <button
+            type="button"
+            onClick={handleNextCard}
+            className="mochi-btn-primary flex-1 py-3.5 text-sm font-extrabold"
+          >
+            {index + 1 >= queue.length ? '完成' : '下一题'}
+          </button>
+        </div>
+      )}
+    </div>
+  );
+};

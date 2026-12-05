@@ -1,0 +1,160 @@
+@import "tailwindcss";
+
+:root {
+  --bg-cream: #FFF9F2;
+  --bg-card: #FFFFFF;
+  --bg-soft-peach: #FFF3E8;
+  --border-soft: #F1E3D5;
+  --primary: #F2667D;
+  --primary-dark: #D94B63;
+  --primary-soft: #FFF0F3;
+  --accent-honey: #F59E3F;
+  --accent-honey-soft: #FFF6E8;
+  --success: #34B37E;
+  --success-dark: #259164;
+  --success-soft: #E9FBF2;
+  --info: #4F92F5;
+  --info-soft: #EEF5FF;
+  --danger: #E54865;
+  --danger-soft: #FFF0F3;
+  --ink-main: #433226;
+  --ink-muted: #836C5B;
+  --shadow-card: 0 6px 20px rgba(139, 94, 60, 0.07);
+  --shadow-float: 0 12px 30px rgba(139, 94, 60, 0.14);
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg-cream);
+  color: var(--ink-main);
+  font-family: "Nunito", "Fredoka", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+/* 可爱的柔光手账点阵背景纹理 */
+.bg-mochi-dots {
+  background-color: var(--bg-cream);
+  background-image: radial-gradient(rgba(242, 102, 125, 0.11) 1.2px, transparent 1.2px);
+  background-size: 20px 20px;
+}
+
+/* 软糯卡片 */
+.mochi-card {
+  background: var(--bg-card);
+  border: 1.5px solid var(--border-soft);
+  border-radius: 22px;
+  box-shadow: var(--shadow-card);
+}
+
+/* Q弹贴纸感主按钮 */
+.mochi-btn-primary {
+  background: var(--primary);
+  color: #ffffff;
+  border: none;
+  border-radius: 16px;
+  box-shadow: 0 4px 0 var(--primary-dark);
+  transition: transform 140ms ease-out, box-shadow 140ms ease-out, background-color 140ms ease-out;
+  cursor: pointer;
+}
+.mochi-btn-primary:hover {
+  background: #EC5670;
+}
+.mochi-btn-primary:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 var(--primary-dark);
+}
+
+.mochi-btn-success {
+  background: var(--success);
+  color: #ffffff;
+  border: none;
+  border-radius: 16px;
+  box-shadow: 0 4px 0 var(--success-dark);
+  transition: transform 140ms ease-out, box-shadow 140ms ease-out;
+  cursor: pointer;
+}
+.mochi-btn-success:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 var(--success-dark);
+}
+
+.mochi-btn-soft {
+  background: var(--bg-card);
+  color: var(--ink-main);
+  border: 1.5px solid var(--border-soft);
+  border-radius: 14px;
+  box-shadow: 0 3px 0 #EAD9C8;
+  transition: transform 140ms ease-out, box-shadow 140ms ease-out, border-color 140ms ease-out;
+  cursor: pointer;
+}
+.mochi-btn-soft:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #EAD9C8;
+}
+
+/* 顶部更新横幅滑入动画 */
+@keyframes slideDownPop {
+  0% {
+    opacity: 0;
+    transform: translateY(-24px) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-slide-down-pop {
+  animation: slideDownPop 260ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes floatGentle {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+.animate-float-gentle {
+  animation: floatGentle 3.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-slide-down-pop,
+  .animate-float-gentle {
+    animation: none !important;
+  }
+}
+
+.safe-top {
+  padding-top: max(12px, env(safe-area-inset-top));
+}
+
+.safe-bottom {
+  padding-bottom: max(12px, env(safe-area-inset-bottom));
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* 隐藏横向滚动条 */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}

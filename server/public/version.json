@@ -1,0 +1,16 @@
+{
+  "appVersion": "1.0.1",
+  "versionCode": 101,
+  "dataVersion": "2026.12.05.1",
+  "updatedAt": "2026-12-05T16:20:00+08:00",
+  "releaseTitle": "极简可爱版 · GitHub 自动同步",
+  "releaseNotes": [
+    "精简全站界面文字，背诵更专注清爽",
+    "接入 GitHub Pages + jsDelivr 多镜像自动检查更新",
+    "支持题库免重装热更新与 Android/iOS 双端同步"
+  ],
+  "forceUpdate": false,
+  "androidDownloadUrl": "https://github.com/KnoWsea/wenzhi-memo/releases/latest/download/wenzhi-memo-latest.apk",
+  "iosDownloadUrl": "https://github.com/KnoWsea/wenzhi-memo/releases/latest",
+  "dataUrl": "knowledge-bank.json"
+}

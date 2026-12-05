@@ -1,0 +1,456 @@
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { App as CapApp } from '@capacitor/app';
+import { Preferences } from '@capacitor/preferences';
+import bundledBankJson from '../data/knowledge-bank.json';
+import type {
+  AppSettings,
+  DailyStats,
+  EbbinghausRecord,
+  KnowledgeBank,
+  KnowledgePoint,
+  UpdateCheckResult,
+} from '../types';
+import { applyReviewOutcome, type ReviewOutcome } from '../engine/ebbinghaus';
+import {
+  checkServerUpdate,
+  DEFAULT_GITHUB_REPO,
+  fetchRemoteKnowledgeBank,
+  getRuntimePlatform,
+  getUpdateKey,
+  openAppPackageUpdate,
+} from '../engine/updateService';
+
+const STORAGE_KEYS = {
+  EBBINGHAUS: 'wenzhi_ebbinghaus_v1',
+  DAILY_STATS: 'wenzhi_daily_stats_v1',
+  PRACTICED_IDS: 'wenzhi_practiced_ids_v1',
+  SETTINGS: 'wenzhi_settings_v1',
+  REMOTE_BANK: 'wenzhi_remote_bank_v1',
+  LAST_MASKS: 'wenzhi_last_masks_v1',
+};
+
+function getTodayKey(): string {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+const DEFAULT_SETTINGS: AppSettings = {
+  practiceMode: 'pick',
+  clozeDensity: 'standard',
+  updateServerUrl: DEFAULT_GITHUB_REPO,
+  autoCheckUpdate: true,
+  dismissedUpdateKey: '',
+};
+
+async function storageGet(key: string): Promise<string | null> {
+  try {
+    const res = await Preferences.get({ key });
+    if (res.value !== null && res.value !== undefined) return res.value;
+  } catch {
+    // fallback
+  }
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+async function storageSet(key: string, value: string): Promise<void> {
+  try {
+    await Preferences.set({ key, value });
+  } catch {
+    // ignore
+  }
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    // ignore
+  }
+}
+
+interface AppContextValue {
+  ready: boolean;
+  bank: KnowledgeBank;
+  pointsById: Map<string, KnowledgePoint>;
+  ebbinghaus: Record<string, EbbinghausRecord>;
+  practicedIds: string[];
+  dailyStats: Record<string, DailyStats>;
+  todayStats: DailyStats;
+  streakDays: number;
+  settings: AppSettings;
+  lastMasks: Record<string, string>;
+  updateCheck: UpdateCheckResult | null;
+  checkingUpdate: boolean;
+  updatingData: boolean;
+  showTopUpdateBanner: boolean;
+  toastMessage: string | null;
+  showToast: (msg: string) => void;
+  updateSettings: (patch: Partial<AppSettings>) => void;
+  recordAttempt: (pointId: string, outcome: ReviewOutcome, missedWords?: string[], isReviewSession?: boolean) => void;
+  rememberMask: (pointId: string, signature: string) => void;
+  removeWrongItem: (pointId: string) => void;
+  resetAllProgress: () => void;
+  triggerCheckUpdate: (manual?: boolean) => Promise<UpdateCheckResult>;
+  dismissUpdateBanner: () => void;
+  performUpdateNow: () => Promise<void>;
+}
+
+const AppContext = createContext<AppContextValue | null>(null);
+
+export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const [ready, setReady] = useState(false);
+  const [bank, setBank] = useState<KnowledgeBank>(bundledBankJson as unknown as KnowledgeBank);
+  const [ebbinghaus, setEbbinghaus] = useState<Record<string, EbbinghausRecord>>({});
+  const [practicedIds, setPracticedIds] = useState<string[]>([]);
+  const [dailyStats, setDailyStats] = useState<Record<string, DailyStats>>({});
+  const [settings, setSettings] = useState<AppSettings>(DEFAULT_SETTINGS);
+  const [lastMasks, setLastMasks] = useState<Record<string, string>>({});
+  const [updateCheck, setUpdateCheck] = useState<UpdateCheckResult | null>(null);
+  const [checkingUpdate, setCheckingUpdate] = useState(false);
+  const [updatingData, setUpdatingData] = useState(false);
+  const [bannerForcedVisible, setBannerForcedVisible] = useState(false);
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
+
+  const toastTimerRef = useRef<number | null>(null);
+  const showToast = useCallback((msg: string) => {
+    setToastMessage(msg);
+    if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = window.setTimeout(() => setToastMessage(null), 2800);
+  }, []);
+
+  // 启动加载本地持久化数据
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      const [ebRaw, statsRaw, pracRaw, setRaw, bankRaw, masksRaw] = await Promise.all([
+        storageGet(STORAGE_KEYS.EBBINGHAUS),
+        storageGet(STORAGE_KEYS.DAILY_STATS),
+        storageGet(STORAGE_KEYS.PRACTICED_IDS),
+        storageGet(STORAGE_KEYS.SETTINGS),
+        storageGet(STORAGE_KEYS.REMOTE_BANK),
+        storageGet(STORAGE_KEYS.LAST_MASKS),
+      ]);
+      if (!active) return;
+
+      if (ebRaw) {
+        try {
+          setEbbinghaus(JSON.parse(ebRaw));
+        } catch {}
+      }
+      if (statsRaw) {
+        try {
+          setDailyStats(JSON.parse(statsRaw));
+        } catch {}
+      }
+      if (pracRaw) {
+        try {
+          setPracticedIds(JSON.parse(pracRaw));
+        } catch {}
+      }
+      if (setRaw) {
+        try {
+          const parsed = JSON.parse(setRaw) as Partial<AppSettings>;
+          // 将旧版本默认 localhost 地址平滑迁移为 GitHub 同步源
+          if (parsed.updateServerUrl === 'http://127.0.0.1:3456') {
+            parsed.updateServerUrl = DEFAULT_GITHUB_REPO;
+          }
+          setSettings({ ...DEFAULT_SETTINGS, ...parsed });
+        } catch {}
+      }
+      if (bankRaw) {
+        try {
+          const parsed = JSON.parse(bankRaw) as KnowledgeBank;
+          if (parsed?.items?.length > 0) setBank(parsed);
+        } catch {}
+      }
+      if (masksRaw) {
+        try {
+          setLastMasks(JSON.parse(masksRaw));
+        } catch {}
+      }
+      setReady(true);
+    })();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const updateSettings = useCallback((patch: Partial<AppSettings>) => {
+    setSettings((prev) => {
+      const next = { ...prev, ...patch };
+      void storageSet(STORAGE_KEYS.SETTINGS, JSON.stringify(next));
+      return next;
+    });
+  }, []);
+
+  const rememberMask = useCallback((pointId: string, signature: string) => {
+    setLastMasks((prev) => {
+      const next = { ...prev, [pointId]: signature };
+      void storageSet(STORAGE_KEYS.LAST_MASKS, JSON.stringify(next));
+      return next;
+    });
+  }, []);
+
+  const recordAttempt = useCallback(
+    (pointId: string, outcome: ReviewOutcome, missedWords: string[] = [], isReviewSession = false) => {
+      const now = Date.now();
+
+      setEbbinghaus((prev) => {
+        const updated = applyReviewOutcome(prev[pointId], pointId, outcome, missedWords, now);
+        const next = { ...prev };
+        if (updated) {
+          next[pointId] = updated;
+        }
+        void storageSet(STORAGE_KEYS.EBBINGHAUS, JSON.stringify(next));
+        return next;
+      });
+
+      setPracticedIds((prev) => {
+        if (prev.includes(pointId)) return prev;
+        const next = [...prev, pointId];
+        void storageSet(STORAGE_KEYS.PRACTICED_IDS, JSON.stringify(next));
+        return next;
+      });
+
+      const today = getTodayKey();
+      setDailyStats((prev) => {
+        const cur = prev[today] ?? { date: today, practicedCount: 0, correctCount: 0, reviewedCount: 0 };
+        const next: Record<string, DailyStats> = {
+          ...prev,
+          [today]: {
+            date: today,
+            practicedCount: cur.practicedCount + 1,
+            correctCount: cur.correctCount + (outcome === 'correct' ? 1 : 0),
+            reviewedCount: cur.reviewedCount + (isReviewSession ? 1 : 0),
+          },
+        };
+        void storageSet(STORAGE_KEYS.DAILY_STATS, JSON.stringify(next));
+        return next;
+      });
+    },
+    []
+  );
+
+  const removeWrongItem = useCallback((pointId: string) => {
+    setEbbinghaus((prev) => {
+      const next = { ...prev };
+      delete next[pointId];
+      void storageSet(STORAGE_KEYS.EBBINGHAUS, JSON.stringify(next));
+      return next;
+    });
+  }, []);
+
+  const resetAllProgress = useCallback(() => {
+    setEbbinghaus({});
+    setPracticedIds([]);
+    setDailyStats({});
+    setLastMasks({});
+    void storageSet(STORAGE_KEYS.EBBINGHAUS, '{}');
+    void storageSet(STORAGE_KEYS.PRACTICED_IDS, '[]');
+    void storageSet(STORAGE_KEYS.DAILY_STATS, '{}');
+    void storageSet(STORAGE_KEYS.LAST_MASKS, '{}');
+    showToast('学习记录已清空，重新出发加油！');
+  }, [showToast]);
+
+  const triggerCheckUpdate = useCallback(
+    async (manual = false): Promise<UpdateCheckResult> => {
+      setCheckingUpdate(true);
+      try {
+        const res = await checkServerUpdate(settings.updateServerUrl, bank.dataVersion);
+        setUpdateCheck(res);
+        if (res.hasAppUpdate || res.hasDataUpdate) {
+          if (manual) {
+            setBannerForcedVisible(true);
+          }
+        } else if (manual) {
+          if (res.error) {
+            showToast(res.error);
+          } else {
+            showToast('当前已是最新版本和最新题库啦');
+          }
+        }
+        return res;
+      } finally {
+        setCheckingUpdate(false);
+      }
+    },
+    [settings.updateServerUrl, bank.dataVersion, showToast]
+  );
+
+  // 自动检查更新：应用启动 + 每 60 秒轮询 + App 从后台切回前台时立即检查
+  useEffect(() => {
+    if (!ready || !settings.autoCheckUpdate) return;
+    const t0 = window.setTimeout(() => {
+      void triggerCheckUpdate(false);
+    }, 1200);
+
+    const interval = window.setInterval(() => {
+      void triggerCheckUpdate(false);
+    }, 60_000);
+
+    let capListenerHandle: { remove: () => Promise<void> } | null = null;
+    if (getRuntimePlatform() !== 'web') {
+      CapApp.addListener('appStateChange', ({ isActive }) => {
+        if (isActive) {
+          void triggerCheckUpdate(false);
+        }
+      }).then((h) => {
+        capListenerHandle = h;
+      });
+    }
+
+    return () => {
+      window.clearTimeout(t0);
+      window.clearInterval(interval);
+      if (capListenerHandle) void capListenerHandle.remove();
+    };
+  }, [ready, settings.autoCheckUpdate, triggerCheckUpdate]);
+
+  const showTopUpdateBanner = useMemo(() => {
+    if (!updateCheck?.manifest) return false;
+    if (!updateCheck.hasAppUpdate && !updateCheck.hasDataUpdate) return false;
+    if (updateCheck.manifest.forceUpdate) return true;
+    if (bannerForcedVisible) return true;
+    const key = getUpdateKey(updateCheck.manifest);
+    return key !== settings.dismissedUpdateKey;
+  }, [updateCheck, bannerForcedVisible, settings.dismissedUpdateKey]);
+
+  const dismissUpdateBanner = useCallback(() => {
+    setBannerForcedVisible(false);
+    if (updateCheck?.manifest && !updateCheck.manifest.forceUpdate) {
+      updateSettings({ dismissedUpdateKey: getUpdateKey(updateCheck.manifest) });
+    }
+  }, [updateCheck, updateSettings]);
+
+  const performUpdateNow = useCallback(async () => {
+    const manifest = updateCheck?.manifest;
+    if (!manifest) return;
+
+    // 1. 如果有题库数据更新，先原地热更新资料库（Android & iOS 均秒级生效！）
+    if (updateCheck.hasDataUpdate) {
+      setUpdatingData(true);
+      try {
+        const nextBank = await fetchRemoteKnowledgeBank(settings.updateServerUrl, manifest.dataUrl);
+        setBank(nextBank);
+        await storageSet(STORAGE_KEYS.REMOTE_BANK, JSON.stringify(nextBank));
+        showToast(`题库已热更新至 v${nextBank.dataVersion}（共 ${nextBank.items.length} 条考点）`);
+        setUpdateCheck((prev) => (prev ? { ...prev, hasDataUpdate: false } : prev));
+        if (!updateCheck.hasAppUpdate) {
+          setBannerForcedVisible(false);
+          return;
+        }
+      } catch (err) {
+        showToast(err instanceof Error ? err.message : '题库更新失败');
+        return;
+      } finally {
+        setUpdatingData(false);
+      }
+    }
+
+    // 2. 如果有 App 客户端安装包更新，跳转下载 APK / iOS 更新链接
+    if (updateCheck.hasAppUpdate) {
+      try {
+        await openAppPackageUpdate(settings.updateServerUrl, manifest);
+        showToast(
+          getRuntimePlatform() === 'ios'
+            ? '已打开 iOS 新版本更新页'
+            : '正在打开新版本安装包下载...'
+        );
+      } catch (err) {
+        showToast(err instanceof Error ? err.message : '打开更新链接失败');
+      }
+    }
+  }, [updateCheck, settings.updateServerUrl, showToast]);
+
+  const pointsById = useMemo(() => {
+    const map = new Map<string, KnowledgePoint>();
+    for (const item of bank.items) {
+      map.set(item.id, item);
+    }
+    return map;
+  }, [bank]);
+
+  const todayStats = useMemo<DailyStats>(() => {
+    const today = getTodayKey();
+    return dailyStats[today] ?? { date: today, practicedCount: 0, correctCount: 0, reviewedCount: 0 };
+  }, [dailyStats]);
+
+  const streakDays = useMemo(() => {
+    let streak = 0;
+    const d = new Date();
+    for (let i = 0; i < 365; i++) {
+      const k = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      if ((dailyStats[k]?.practicedCount ?? 0) > 0) {
+        streak += 1;
+      } else if (i > 0) {
+        break;
+      }
+      d.setDate(d.getDate() - 1);
+    }
+    return streak;
+  }, [dailyStats]);
+
+  const value = useMemo<AppContextValue>(
+    () => ({
+      ready,
+      bank,
+      pointsById,
+      ebbinghaus,
+      practicedIds,
+      dailyStats,
+      todayStats,
+      streakDays,
+      settings,
+      lastMasks,
+      updateCheck,
+      checkingUpdate,
+      updatingData,
+      showTopUpdateBanner,
+      toastMessage,
+      showToast,
+      updateSettings,
+      recordAttempt,
+      rememberMask,
+      removeWrongItem,
+      resetAllProgress,
+      triggerCheckUpdate,
+      dismissUpdateBanner,
+      performUpdateNow,
+    }),
+    [
+      ready,
+      bank,
+      pointsById,
+      ebbinghaus,
+      practicedIds,
+      dailyStats,
+      todayStats,
+      streakDays,
+      settings,
+      lastMasks,
+      updateCheck,
+      checkingUpdate,
+      updatingData,
+      showTopUpdateBanner,
+      toastMessage,
+      showToast,
+      updateSettings,
+      recordAttempt,
+      rememberMask,
+      removeWrongItem,
+      resetAllProgress,
+      triggerCheckUpdate,
+      dismissUpdateBanner,
+      performUpdateNow,
+    ]
+  );
+
+  return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
+};
+
+export function useAppStore(): AppContextValue {
+  const ctx = useContext(AppContext);
+  if (!ctx) throw new Error('useAppStore must be used inside AppProvider');
+  return ctx;
+}

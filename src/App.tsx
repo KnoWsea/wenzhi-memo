@@ -1,0 +1,92 @@
+import React, { useMemo, useState } from 'react';
+import { AppProvider, useAppStore } from './store/useAppStore';
+import { UpdateTopBanner } from './components/UpdateTopBanner';
+import { BottomNav, type TabKey } from './components/BottomNav';
+import { HomePage, type PracticeLaunchConfig } from './pages/HomePage';
+import { PracticePage } from './pages/PracticePage';
+import { ReviewPage } from './pages/ReviewPage';
+import { LibraryPage } from './pages/LibraryPage';
+import { AboutPage } from './pages/AboutPage';
+import { buildReviewSchedule } from './engine/ebbinghaus';
+import { Mascot } from './components/Mascot';
+
+const MainShell: React.FC = () => {
+  const { ready, ebbinghaus, updateCheck, toastMessage } = useAppStore();
+  const [activeTab, setActiveTab] = useState<TabKey>('home');
+  const [practiceConfig, setPracticeConfig] = useState<PracticeLaunchConfig | null>(null);
+
+  const dueCount = useMemo(() => buildReviewSchedule(ebbinghaus).dueList.length, [ebbinghaus]);
+  const hasUpdateDot = Boolean(updateCheck?.hasAppUpdate || updateCheck?.hasDataUpdate);
+
+  if (!ready) {
+    return (
+      <div className="min-h-screen bg-mochi-dots flex flex-col items-center justify-center gap-3">
+        <Mascot mood="happy" size={84} className="animate-float-gentle" />
+        <div className="text-sm font-extrabold text-[#433226]">小团子正在整理背诵笔记...</div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-mochi-dots safe-top relative">
+      {/* 服务端版本更新顶部可爱弹窗横幅 */}
+      <UpdateTopBanner />
+
+      {/* 轻量底部 Toast */}
+      {toastMessage && (
+        <div className="fixed inset-x-0 bottom-24 z-50 flex justify-center px-4 pointer-events-none">
+          <div className="rounded-2xl bg-[#433226]/92 px-4 py-2.5 text-xs font-bold text-[#FFF9F2] shadow-lg backdrop-blur-sm">
+            {toastMessage}
+          </div>
+        </div>
+      )}
+
+      {/* 页面视图 */}
+      {practiceConfig ? (
+        <PracticePage
+          config={practiceConfig}
+          onExit={() => setPracticeConfig(null)}
+          onGoReview={() => {
+            setPracticeConfig(null);
+            setActiveTab('review');
+          }}
+        />
+      ) : (
+        <>
+          <main>
+            {activeTab === 'home' && (
+              <HomePage
+                onStartPractice={(cfg) => setPracticeConfig(cfg)}
+                onGoReview={() => setActiveTab('review')}
+              />
+            )}
+            {activeTab === 'review' && (
+              <ReviewPage onStartPractice={(cfg) => setPracticeConfig(cfg)} />
+            )}
+            {activeTab === 'library' && (
+              <LibraryPage onStartPractice={(cfg) => setPracticeConfig(cfg)} />
+            )}
+            {activeTab === 'about' && <AboutPage />}
+          </main>
+
+          <BottomNav
+            activeTab={activeTab}
+            onChange={setActiveTab}
+            dueCount={dueCount}
+            hasUpdateDot={hasUpdateDot}
+          />
+        </>
+      )}
+    </div>
+  );
+};
+
+export const App: React.FC = () => {
+  return (
+    <AppProvider>
+      <MainShell />
+    </AppProvider>
+  );
+};
+
+export default App;
