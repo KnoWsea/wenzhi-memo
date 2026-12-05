@@ -11,6 +11,7 @@ import pdfplumber
 
 PDF_PATH = r"C:\Users\admin\AppData\Local\Temp\opencode-antigravity-tT5UJJ\44ac7008-a15d-4335-abca-c5ecfd3f0620-_.pdf"
 OUT_APP_PATH = r"C:\Users\admin\wenzhi-memo\src\data\knowledge-bank.json"
+OUT_DOCS_PATH = r"C:\Users\admin\wenzhi-memo\docs\knowledge-bank.json"
 OUT_SERVER_PATH = r"C:\Users\admin\wenzhi-memo\server\public\knowledge-bank.json"
 
 TYPO_FIXES = [
@@ -540,7 +541,7 @@ CONFUSION_GROUPS = {
         "对立统一规律", "量变质变规律", "否定之否定规律", "唯物辩证法", "矛盾分析法",
         "扬弃", "同一性", "斗争性", "共性", "个性", "主要矛盾", "次要矛盾", "主要方面",
         "必然", "偶然", "内容", "形式", "本质", "现象", "螺旋式上升", "直线式前进",
-        "分析", "综合", "基础", "前提",
+        "分析", "综合", "基础", "前提", "新事物", "旧事物", "和谐", "情感模拟",
     ],
     "marx_epistemology": [
         "实践", "认识", "真理", "谬误", "价值", "客观性", "一元性", "绝对性", "相对性",
@@ -556,6 +557,7 @@ CONFUSION_GROUPS = {
         "具体劳动", "抽象劳动", "私人劳动", "社会劳动", "剩余价值", "使用价值",
         "社会必要劳动时间", "个别劳动时间", "一般等价物", "劳动力", "资本积累", "垄断利润",
         "生产资料私有制", "社会分工", "资本主义的基本矛盾", "国家政权问题", "剥削与被剥削",
+        "社会主义社会生产", "资本主义扩大再生产",
     ],
     "mao_stages": [
         "开始萌芽", "初步形成", "趋于成熟", "继续发展", "新起点", "良好开端", "根本标志",
@@ -567,6 +569,7 @@ CONFUSION_GROUPS = {
         "农村包围城市、武装夺取政权", "无产阶级", "资产阶级", "民族资产阶级", "官僚资产阶级",
         "工农联盟", "人民民主专政", "思想政治工作", "一边倒", "以苏为鉴", "两个务必",
         "立党之本", "执政之基", "力量之源", "新民主主义革命", "社会主义革命",
+        "文化纲领", "经济纲领", "政治纲领", "总路线",
     ],
     "cpc_meetings": [
         "中共一大", "中共二大", "中共三大", "中共四大", "中共六大", "中共七大", "中共八大",
@@ -598,12 +601,17 @@ CONFUSION_GROUPS = {
         "世界一流军队", "建军一百年奋斗目标", "国防和军队现代化", "军民融合", "富国和强军相统一",
         "练兵备战", "新时代使命任务", "有灵魂", "有本事", "有血性", "有品德",
         "铁一般信仰", "铁一般信念", "铁一般纪律", "铁一般担当",
+        "党中央", "中央军委", "中国共产党", "绝对领导", "高度一致",
+        "军事理论", "组织形态", "军事人员", "武器装备",
+        "经常教育", "集中教育", "普及教育", "重点教育", "理论教育", "实践教育",
     ],
     "xi_politics": [
         "政治安全", "社会安全", "高质量发展", "科技自立自强", "全过程人民民主", "团结奋斗",
         "民族团结", "中华民族共同体意识", "全面从严治党", "共同富裕", "分配制度",
         "群众工作", "宗教工作", "统战工作", "十个明确", "十四个坚持", "十三个方面成就",
         "改革开放", "最高裁决者", "最终评判者", "人心向背", "力量对比", "全面建设社会主义现代化国家",
+        "中国特色社会主义", "中国特色社会主义制度", "社会主义现代化强国", "社会主义现代化建设",
+        "社会主义市场经济体制", "全面建设小康社会", "中华文化", "国家工作人员", "中国人民",
     ],
     "dynasties": [
         "石器时代", "旧石器时代", "新石器时代", "夏朝", "商朝", "西周", "东周", "春秋战国",
@@ -648,6 +656,7 @@ CONFUSION_GROUPS = {
         "核心价值观", "为人民服务", "全心全意为人民服务", "公义胜私欲", "诚实守信",
         "爱国奉献", "明礼遵规", "勤劳善良", "宽厚正直", "自强自律",
         "学思并重", "省察克治", "慎独自律", "知行合一", "积善成德", "服务人民、奉献社会",
+        "中华民族", "崇尚精神", "优秀传统",
     ],
     "law_organs": [
         "全国人民代表大会", "全国人大及其常委会", "全国人民代表大会常务委员会",
@@ -802,15 +811,74 @@ def pick_distractors_from_group(text: str, group_key: str, full_content: str, se
     return pool[:3]
 
 
+PROTECTED_HEADS = (
+    "和谐", "和平", "和解", "对立", "对称", "对比", "为人民服务", "社会主义", "资本主义",
+    "上层建筑", "内容", "形式", "中国", "中华", "中央", "中共", "以下", "以上", "以内", "以外",
+    "坚持", "坚决", "建设", "实行", "实事求是",
+)
+PROTECTED_TAILS = ("目的", "求是", "存在", "所在", "外在", "内在", "现在", "和谐", "和平", "作为", "行为", "以为")
+
+COMPOUND_WORDS = (
+    "社会主义", "资本主义", "马克思主义", "共产主义", "爱国主义", "集体主义", "民族主义", "帝国主义",
+    "中国人民解放军", "中国人民武装警察部队", "全国人民代表大会", "习近平新时代中国特色社会主义思想",
+    "现代化", "中国特色", "工作人员", "文职人员", "军事人员", "武装力量", "国家机关", "人民军队",
+    "中国人民", "中国共产党", "党中央", "中央军委", "办公用房", "公务用车", "住房公积金",
+    "情况", "条件", "国家", "军队", "人民", "工作", "人员", "一切", "享受", "传统", "文化",
+    "思想", "政治", "行动", "经济", "社会", "军事", "国防", "武器", "装备", "组织", "形态",
+    "理论", "实践", "历史", "时代", "精神", "价值", "核心", "关键", "基础", "前提", "源泉",
+    "动力", "目的", "本质", "属性", "特征", "规律", "方法", "关系", "矛盾", "统一", "结合",
+    "原则", "基本", "根本", "主要", "重要", "制度", "体系", "建设", "发展", "改革", "开放",
+    "创新", "法律", "规定", "权利", "义务", "职责", "待遇", "政策", "教育", "训练", "经常",
+    "集中", "普及", "重点", "保持", "维护", "坚持", "实行", "贯彻", "落实", "体现", "履行",
+    "享有", "按照", "应当", "必须", "完全", "任何", "时候", "始终", "坚决", "听从", "指挥",
+    "领导", "权威", "和谐", "和平", "事物", "纲领", "模拟", "扩大", "再生产", "强国", "小康",
+    "市场", "体制", "目标", "任务", "方针", "路线", "战略", "安全", "利益", "主权", "领土",
+    "完整", "能力", "水平", "作风", "纪律", "荣誉", "称号", "勋章", "成绩", "突出", "衔接",
+    "缴存", "使用", "贯穿", "标志", "开端", "起点", "区别", "联系", "作用", "意义", "地位",
+    "思想上", "政治上", "行动上", "情况下", "条件下", "基础上", "前提下", "领导下", "指挥下",
+)
+
+
+def breaks_compound_word(content: str, s: int, e: int) -> bool:
+    """检查候选边界 (s, e) 是否从常见固定词/复合词中间腰斩（如 情|况、社会主|义）。"""
+    for w in COMPOUND_WORDS:
+        wlen = len(w)
+        # 检查左边界 s 是否落在词 w 内部
+        search_l = max(0, s - wlen + 1)
+        pos = content.find(w, search_l, min(len(content), s + wlen))
+        while pos != -1 and pos < s:
+            if pos < s < pos + wlen:
+                return True
+            pos = content.find(w, pos + 1, min(len(content), s + wlen))
+        # 检查右边界 e 是否落在词 w 内部
+        search_r = max(0, e - wlen + 1)
+        pos = content.find(w, search_r, min(len(content), e + wlen))
+        while pos != -1 and pos < e:
+            if pos < e < pos + wlen:
+                return True
+            pos = content.find(w, pos + 1, min(len(content), e + wlen))
+    return False
+
+
 def trim_glue(content: str, s: int, e: int):
-    """去掉首尾虚词/标点，保证挖空词本身语义完整不截断。"""
+    """去掉首尾虚词/标点，同时保护“和谐/目的/求是/存在”等完整词，保证挖空词语义完整不截断。"""
     txt = content[s:e]
-    while txt and txt[0] in "和与及是把将对在由向于的、，。；：:（）()【】“” ":
-        s += 1
-        txt = content[s:e]
-    while txt and txt[-1] in "的了着和与及、，。；：:（）()【】“” ":
-        e -= 1
-        txt = content[s:e]
+    while txt:
+        if any(txt.startswith(p) for p in PROTECTED_HEADS):
+            break
+        if txt[0] in "了着和与及是把将对在由向于的就并也都还而则却、，。；：:（）()【】“” ":
+            s += 1
+            txt = content[s:e]
+        else:
+            break
+    while txt:
+        if any(txt.endswith(p) for p in PROTECTED_TAILS):
+            break
+        if txt[-1] in "的了着就并也都还和与及是、，。；：:（）()【】“” ":
+            e -= 1
+            txt = content[s:e]
+        else:
+            break
     return s, e, txt
 
 
@@ -876,7 +944,7 @@ def generate_blanks_for_point(point: dict, point_idx: int):
                     dist = pick_distractors_from_group(txt, "mao_concepts" if point["chapter"].startswith("第一章") else "ethics", content, point_idx)
                 add_candidate(s, e, cat, w, dist)
 
-    # Layer 3: 高频专业词典匹配
+    # Layer 3: 高频专业词典匹配（同时避免把“中国人民解放军”等更长专有名词切出一半）
     for term in SORTED_TERMS:
         if len(candidates) >= 7:
             break
@@ -885,45 +953,74 @@ def generate_blanks_for_point(point: dict, point_idx: int):
             idx = content.find(term, start_pos)
             if idx == -1:
                 break
+            end_idx = idx + len(term)
+            # 若命中位置落在《...》书名内部，或把“中国人民解放军”等长专有名词切开，则跳过
+            in_book = False
+            for bm in re.finditer(r"《[^《》]+》", content):
+                if bm.start() < idx and end_idx < bm.end():
+                    in_book = True
+                    break
+            if in_book or breaks_compound_word(content, idx, end_idx):
+                start_pos = end_idx
+                continue
             cat, weight, gkey = TERM_INDEX[term]
             dist = pick_distractors_from_group(term, gkey, content, point_idx + idx)
-            if add_candidate(idx, idx + len(term), cat, weight, dist):
+            if add_candidate(idx, end_idx, cat, weight, dist):
                 break
-            start_pos = idx + len(term)
+            start_pos = end_idx
 
-    # Layer 4: 绝不截断短语的结构化补全（仅匹配完整子句/顿号项，确保每条至少 2 个候选）
+    # Layer 4: 严格带左/右边界锚点的结构化补全（绝不从词中腰斩！）
+    def add_regex_candidate(s, e, cat, weight):
+        s, e, txt = trim_glue(content, s, e)
+        if not (2 <= len(txt) <= 10):
+            return False
+        if re.match(r"^[①②③④⑤⑥⑦⑧⑨\d]", txt):
+            return False
+        if breaks_compound_word(content, s, e):
+            return False
+        return add_candidate(s, e, cat, weight, build_fallback_distractors(txt, point, point_idx))
+
     if len(candidates) < 3:
-        for m in re.finditer(r"[：:]\s*([^，。；：:、（）()【】]{2,12})(?=[，。；、（）()【】]|$)", content):
+        for m in re.finditer(r"[：:]\s*([^，。；：:、（）()【】]{2,10})(?=[，。；、（）()【】]|$)", content):
             if len(candidates) >= 5:
                 break
-            s, e, txt = trim_glue(content, m.start(1), m.end(1))
-            if 2 <= len(txt) <= 12 and not re.match(r"^[①②③④⑤⑥⑦⑧⑨\d]", txt):
-                add_candidate(s, e, "核心概念", 3, build_fallback_distractors(txt, point, point_idx))
+            add_regex_candidate(m.start(1), m.end(1), "核心概念", 3)
 
     if len(candidates) < 3:
         for m in re.finditer(r"(?:在于|取决于|表现为|核心是|本质是|实质是|标志是|开端是|起点是|实行|分为|属于|奉行|坚持|确立了?|提出了?|不是)\s*([^，。；：:、（）()【】]{2,10})(?=[，。；、（）()的]|$)", content):
             if len(candidates) >= 5:
                 break
-            s, e, txt = trim_glue(content, m.start(1), m.end(1))
-            if 2 <= len(txt) <= 10:
-                add_candidate(s, e, "核心概念", 2, build_fallback_distractors(txt, point, point_idx))
+            add_regex_candidate(m.start(1), m.end(1), "核心概念", 2)
 
-    if len(candidates) < 2:
-        for m in re.finditer(r"([^，。；：:、（）()【】]{2,10})(?=、)", content):
-            if len(candidates) >= 4:
+    # 顿号并列短项：必须同时具备明确的左侧标点/句首边界，严禁对长子句尾部硬截断！
+    if len(candidates) < 3:
+        for m in re.finditer(r"(?:^|[，。；：:、（）()【】“”])\s*([^，。；：:、（）()【】“”]{2,8})(?=、)", content):
+            if len(candidates) >= 5:
                 break
-            s, e, txt = trim_glue(content, m.start(1), m.end(1))
-            if 2 <= len(txt) <= 10 and not re.match(r"^[①②③④⑤⑥⑦⑧⑨\d]", txt):
-                add_candidate(s, e, "核心概念", 2, build_fallback_distractors(txt, point, point_idx))
+            add_regex_candidate(m.start(1), m.end(1), "核心概念", 2)
+        for m in re.finditer(r"、([^，。；：:、（）()【】“”]{2,8})(?=[，。；：:、（）()【】“”]|$)", content):
+            if len(candidates) >= 5:
+                break
+            add_regex_candidate(m.start(1), m.end(1), "核心概念", 2)
 
     if len(candidates) < 2:
-        STOP_WORDS = {"中国", "我国", "人民", "社会", "国家", "世界", "人类", "工作", "问题", "发展", "建设", "制度", "重要", "主要", "基本", "其他", "有关", "规定", "活动", "历史", "过程", "方面", "作用"}
-        for m in re.finditer(r"([\u4e00-\u9fff]{2,6})(?=是|的|为|与|在|不|决定|源于)", content):
+        STOP_WORDS = {"中国", "我国", "人民", "社会", "国家", "世界", "人类", "工作", "问题", "发展", "建设", "制度", "重要", "主要", "基本", "其他", "有关", "规定", "活动", "历史", "过程", "方面", "作用", "时候", "任何", "情况", "以下", "以上"}
+        for m in re.finditer(
+            r"(?:^|[，。；：:、（）()【】“”]|(?:建设|坚持|维护|推进|实现|加强|提高|促进|体现|实行|贯彻|遵守|享有|履行|按照|关于|对于|通过|依靠|作为|成为|在于|属于|源于|决定|的|是|由|为|于|对|将|把|被|和|与|及))([\u4e00-\u9fff]{2,7})(?=是|的|为|与|和|在|不|决定|源于|在于|属于|[，。；：、]|$)",
+            content,
+        ):
             if len(candidates) >= 3:
                 break
             s, e, txt = trim_glue(content, m.start(1), m.end(1))
-            if 2 <= len(txt) <= 6 and txt not in STOP_WORDS:
+            if 2 <= len(txt) <= 7 and txt not in STOP_WORDS and not breaks_compound_word(content, s, e):
                 add_candidate(s, e, "核心概念", 1, build_fallback_distractors(txt, point, point_idx))
+
+    # 最终保底：若仍有极少数极短句 <2 个候选，取完整短子句（标点之间）绝不切碎整词
+    if len(candidates) < 2:
+        for m in re.finditer(r"(?:^|[，。；：:、（）()【】])([^，。；：:、（）()【】]{2,10})(?=[，。；：:、（）()【】]|$)", content):
+            if len(candidates) >= 2:
+                break
+            add_regex_candidate(m.start(1), m.end(1), "核心概念", 1)
 
     if len(candidates) > 6:
         candidates.sort(key=lambda x: (-x["weight"], x["start"]))
@@ -988,42 +1085,58 @@ def build_exam_tip(point: dict, blanks: list) -> str:
 
 
 def main():
-    elements = extract_ordered_elements(PDF_PATH)
-    raw_points = build_raw_knowledge_points(elements)
+    import sys
 
-    items = []
-    for i, p in enumerate(raw_points):
-        blanks = generate_blanks_for_point(p, i)
-        item_id = f"kp-{i+1:04d}"
-        for b in blanks:
-            assert p["content"][b["start"]:b["end"]] == b["text"], f"Offset mismatch in {item_id}"
-        items.append(
-            {
-                "id": item_id,
-                "chapter": p["chapter"],
-                "section": p["section"],
-                "topic": p["topic"],
-                "title": p["title"] or p["topic"],
-                "content": p["content"],
-                "page": p["page"],
-                "blanks": blanks,
-                "examTip": build_exam_tip(p, blanks),
-            }
-        )
+    if "--reblank-existing" in sys.argv:
+        with open(OUT_APP_PATH, "r", encoding="utf-8") as f:
+            bank = json.load(f)
+        items = []
+        for i, it in enumerate(bank["items"]):
+            blanks = generate_blanks_for_point(it, i)
+            for b in blanks:
+                assert it["content"][b["start"]:b["end"]] == b["text"], f"Offset mismatch in {it['id']}"
+            items.append({**it, "blanks": blanks, "examTip": build_exam_tip(it, blanks)})
+        bank["items"] = items
+        bank["totalCount"] = len(items)
+        bank["dataVersion"] = "2026.12.05.2"
+        bank["updatedAt"] = "2026-12-05T21:00:00+08:00"
+    else:
+        elements = extract_ordered_elements(PDF_PATH)
+        raw_points = build_raw_knowledge_points(elements)
+
+        items = []
+        for i, p in enumerate(raw_points):
+            blanks = generate_blanks_for_point(p, i)
+            item_id = f"kp-{i+1:04d}"
+            for b in blanks:
+                assert p["content"][b["start"]:b["end"]] == b["text"], f"Offset mismatch in {item_id}"
+            items.append(
+                {
+                    "id": item_id,
+                    "chapter": p["chapter"],
+                    "section": p["section"],
+                    "topic": p["topic"],
+                    "title": p["title"] or p["topic"],
+                    "content": p["content"],
+                    "page": p["page"],
+                    "blanks": blanks,
+                    "examTip": build_exam_tip(p, blanks),
+                }
+            )
+
+        bank = {
+            "dataVersion": "2026.12.05.2",
+            "sourceTitle": "新大纲·军队文职公共基本知识考前背诵笔记",
+            "updatedAt": "2026-12-05T21:00:00+08:00",
+            "totalCount": len(items),
+            "items": items,
+        }
 
     blanks_counts = defaultdict(int)
     for it in items:
         blanks_counts[len(it["blanks"])] += 1
 
-    bank = {
-        "dataVersion": "2026.12.05.1",
-        "sourceTitle": "新大纲·军队文职公共基本知识考前背诵笔记",
-        "updatedAt": "2026-12-05T15:30:00+08:00",
-        "totalCount": len(items),
-        "items": items,
-    }
-
-    for out_path in (OUT_APP_PATH, OUT_SERVER_PATH):
+    for out_path in (OUT_APP_PATH, OUT_DOCS_PATH, OUT_SERVER_PATH):
         os.makedirs(os.path.dirname(out_path), exist_ok=True)
         with open(out_path, "w", encoding="utf-8") as f:
             json.dump(bank, f, ensure_ascii=False, indent=2)

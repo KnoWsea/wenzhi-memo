@@ -275,14 +275,28 @@ def parse_text_lines(lines: list, default_section: str, default_topic: str) -> l
     return items
 
 
+PROTECTED_HEADS = ("和谐", "和平", "和解", "对立", "对称", "对比", "为人民服务", "社会主义", "资本主义", "上层建筑", "内容", "形式")
+PROTECTED_TAILS = ("目的", "求是", "存在", "所在", "外在", "内在", "现在", "和谐", "和平", "作为", "行为")
+
+
 def trim_glue(content: str, s: int, e: int):
     txt = content[s:e]
-    while txt and txt[0] in "和与及是把将对在由向于的、，。；：:（）()【】“”「」 ":
-        s += 1
-        txt = content[s:e]
-    while txt and txt[-1] in "的了着和与及、，。；：:（）()【】“”「」 ":
-        e -= 1
-        txt = content[s:e]
+    while txt:
+        if any(txt.startswith(p) for p in PROTECTED_HEADS):
+            break
+        if txt[0] in "和与及是把将对在由向于的就并也都还而则却、，。；：:（）()【】“”「」 ":
+            s += 1
+            txt = content[s:e]
+        else:
+            break
+    while txt:
+        if any(txt.endswith(p) for p in PROTECTED_TAILS):
+            break
+        if txt[-1] in "的了着就并也都还和与及是、，。；：:（）()【】“”「」 ":
+            e -= 1
+            txt = content[s:e]
+        else:
+            break
     return s, e, txt
 
 
@@ -345,18 +359,27 @@ def extract_candidate_blanks_raw(item: dict) -> list:
         if 2 <= len(txt) <= 12:
             add(s, e, "核心概念", 2)
 
-    # 6. 顿号并列考点
+    # 6. 顿号并列短项：必须具备明确的左侧/右侧标点边界，绝不对长子句尾部硬截断
     if len(candidates) < 3:
-        for m in re.finditer(r"([^，。；：:、（）()【】]{2,10})(?=、)", content):
+        for m in re.finditer(r"(?:^|[，。；：:、（）()【】“”])\s*([^，。；：:、（）()【】“”]{2,8})(?=、)", content):
             if len(candidates) >= 5:
                 break
             s, e, txt = trim_glue(content, m.start(1), m.end(1))
-            if 2 <= len(txt) <= 10:
+            if 2 <= len(txt) <= 8:
+                add(s, e, "核心概念", 2)
+        for m in re.finditer(r"、([^，。；：:、（）()【】“”]{2,8})(?=[，。；：:、（）()【】“”]|$)", content):
+            if len(candidates) >= 5:
+                break
+            s, e, txt = trim_glue(content, m.start(1), m.end(1))
+            if 2 <= len(txt) <= 8:
                 add(s, e, "核心概念", 2)
 
-    # 7. 兜底提取主语/宾语实词，确保 >= 2 个候选词位支持多次随机换空
+    # 7. 兜底提取主语/宾语实词（严格带左边界锚点，避免从词中间腰斩）
     if len(candidates) < 2:
-        for m in re.finditer(r"([\u4e00-\u9fffA-Za-z0-9]{2,8})(?=是|的|为|与|在|不|决定|可|能|有)", content):
+        for m in re.finditer(
+            r"(?:^|[，。；：:、（）()【】“”]|(?:的|是|由|为|于|对|将|把|被|和|与|及|坚持|维护|推进|实现|实行|贯彻))([\u4e00-\u9fffA-Za-z0-9]{2,7})(?=是|的|为|与|和|在|不|决定|可|能|有|[，。；：、]|$)",
+            content,
+        ):
             if len(candidates) >= 3:
                 break
             s, e, txt = trim_glue(content, m.start(1), m.end(1))

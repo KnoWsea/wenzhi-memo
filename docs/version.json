@@ -1,20 +1,20 @@
 {
-  "appVersion": "1.0.8",
+  "appVersion": "1.0.9",
   "versionCode": 105,
-  "bundleVersion": "1.0.8",
-  "bundleUrl": "ota/bundle-v1.0.8.zip",
+  "bundleVersion": "1.0.9",
+  "bundleUrl": "ota/bundle-v1.0.9.zip",
   "bundleUrls": [
-    "https://fastly.jsdelivr.net/gh/KnoWsea/wenzhi-memo@main/docs/ota/bundle-v1.0.8.zip",
-    "https://gcore.jsdelivr.net/gh/KnoWsea/wenzhi-memo@main/docs/ota/bundle-v1.0.8.zip",
-    "https://knowsea.github.io/wenzhi-memo/ota/bundle-v1.0.8.zip",
-    "https://gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.8.zip"
+    "https://fastly.jsdelivr.net/gh/KnoWsea/wenzhi-memo@main/docs/ota/bundle-v1.0.9.zip",
+    "https://gcore.jsdelivr.net/gh/KnoWsea/wenzhi-memo@main/docs/ota/bundle-v1.0.9.zip",
+    "https://knowsea.github.io/wenzhi-memo/ota/bundle-v1.0.9.zip",
+    "https://gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.9.zip"
   ],
-  "dataVersion": "2026.12.05.1",
-  "updatedAt": "2026-12-05T18:25:00+08:00",
-  "releaseTitle": "答题页新增「上一题」完整回看",
+  "dataVersion": "2026.12.05.2",
+  "updatedAt": "2026-12-05T21:02:00+08:00",
+  "releaseTitle": "修复挖空断词问题，全量优化 530 条题库词界",
   "releaseNotes": [
-    "答题页（含点选/默写/自测及本轮完成页）新增「上一题」按钮，随时回去复盘刚答过的题目",
-    "回看上一题时完整保留当时挖空、作答对错与考点提示，不会重洗题目也不会重复计分"
+    "修复长子句按顿号/虚词提取时可能把「情况」「社会主义」「资本主义」等完整词语劈开的问题",
+    "全量重洗 530 条（1,700 个）考点挖空，强化专有名词完整边界保护，已背进度与错题记录不受影响"
   ],
   "forceUpdate": false,
   "androidDownloadUrl": "https://gh-proxy.com/https://github.com/KnoWsea/wenzhi-memo/releases/download/v1.0.5/wenzhi-memo-v1.0.5.apk",
