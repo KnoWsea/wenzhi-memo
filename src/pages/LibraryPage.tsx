@@ -130,7 +130,7 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({ onStartPractice }) => 
                   : 'bg-[var(--bg-cream)] text-[#836C5B] border border-[var(--border-soft)]'
               }`}
             >
-              {ch.replace(/^第[一二三]章\s*/, '')}
+              {ch.replace(/^第[一二三四五六七八九十百\d]+章\s*/, '')}
             </button>
           ))}
         </div>

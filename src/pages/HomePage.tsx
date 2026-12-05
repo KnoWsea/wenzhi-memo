@@ -16,8 +16,22 @@ interface HomePageProps {
   onGoReview: () => void;
 }
 
-const CHAPTER_BARS = ['bg-[#F2667D]', 'bg-[#F59E3F]', 'bg-[#34B37E]'];
-const CHAPTER_DOTS = ['bg-[#FFF0F3] text-[#D94B63]', 'bg-[#FFF6E8] text-[#C8761A]', 'bg-[#E9FBF2] text-[#259164]'];
+const CHAPTER_BARS = [
+  'bg-[#F2667D]',
+  'bg-[#F59E3F]',
+  'bg-[#34B37E]',
+  'bg-[#4F92F5]',
+  'bg-[#8E6CEF]',
+  'bg-[#F47B60]',
+];
+const CHAPTER_DOTS = [
+  'bg-[#FFF0F3] text-[#D94B63]',
+  'bg-[#FFF6E8] text-[#C8761A]',
+  'bg-[#E9FBF2] text-[#259164]',
+  'bg-[#EEF5FF] text-[#3272D4]',
+  'bg-[#F3EEFF] text-[#6E4BD1]',
+  'bg-[#FFF1EC] text-[#D45538]',
+];
 
 export const HomePage: React.FC<HomePageProps> = ({ onStartPractice, onGoReview }) => {
   const { bank, ebbinghaus, practicedIds, todayStats, streakDays, settings, updateSettings } =
@@ -32,7 +46,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onStartPractice, onGoReview 
       if (!entry) {
         entry = {
           name: item.chapter,
-          shortName: item.chapter.replace(/^第[一二三]章\s*/, ''),
+          shortName: item.chapter.replace(/^第[一二三四五六七八九十百\d]+章\s*/, ''),
           ids: [],
         };
         map.set(item.chapter, entry);
