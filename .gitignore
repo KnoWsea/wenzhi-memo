@@ -1,6 +1,6 @@
 node_modules/
 dist/
-releases/
+/releases/
 android/local.properties
 android/.gradle/
 android/build/

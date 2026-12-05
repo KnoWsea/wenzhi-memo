@@ -22,7 +22,7 @@ const MainShell: React.FC = () => {
     return (
       <div className="min-h-screen bg-mochi-dots flex flex-col items-center justify-center gap-3">
         <Mascot mood="happy" size={84} className="animate-float-gentle" />
-        <div className="text-sm font-extrabold text-[#433226]">小团子正在整理背诵笔记...</div>
+        <div className="text-sm font-extrabold text-[#433226]">老丢丢正在整理背诵笔记...</div>
       </div>
     );
   }

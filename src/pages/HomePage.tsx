@@ -79,7 +79,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onStartPractice, onGoReview 
       {/* 极简问候 + 团子 + 一行小指标 */}
       <header className="mochi-card px-4 py-3.5 flex items-center justify-between gap-3">
         <div className="min-w-0 flex-1 space-y-2">
-          <h1 className="text-xl font-extrabold tracking-tight text-[#433226]">小团子背诵</h1>
+          <h1 className="text-xl font-extrabold tracking-tight text-[#433226]">老丢丢背诵</h1>
           <div className="flex flex-wrap items-center gap-2 text-xs font-bold text-[#836C5B] tabular-nums">
             <span className="inline-flex items-center gap-1 rounded-full bg-[#FFF9F2] border border-[#F1E3D5] px-2.5 py-0.5">
               <Target className="h-3.5 w-3.5 text-[#F2667D]" />

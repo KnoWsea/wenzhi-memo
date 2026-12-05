@@ -48,7 +48,7 @@ export const AboutPage: React.FC = () => {
       {/* 极简品牌与版本 */}
       <header className="mochi-card p-5 text-center space-y-2.5">
         <Mascot mood={hasNewVersion ? 'update' : 'happy'} size={76} className="mx-auto" />
-        <h1 className="text-lg font-extrabold text-[#433226]">小团子背诵</h1>
+        <h1 className="text-lg font-extrabold text-[#433226]">老丢丢背诵</h1>
         <div className="inline-flex items-center gap-2 rounded-full bg-[#FFF9F2] border border-[#F1E3D5] px-3 py-1 text-xs font-bold text-[#836C5B] tabular-nums">
           <span>v{CURRENT_APP_VERSION}</span>
           <span>·</span>

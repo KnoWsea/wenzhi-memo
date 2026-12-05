@@ -2,8 +2,8 @@ import { Capacitor } from '@capacitor/core';
 import { Browser } from '@capacitor/browser';
 import type { KnowledgeBank, UpdateCheckResult, VersionManifest } from '../types';
 
-export const CURRENT_APP_VERSION = '1.0.1';
-export const CURRENT_VERSION_CODE = 101;
+export const CURRENT_APP_VERSION = '1.0.2';
+export const CURRENT_VERSION_CODE = 102;
 export const DEFAULT_GITHUB_REPO = 'KnoWsea/wenzhi-memo';
 
 export function getRuntimePlatform(): 'android' | 'ios' | 'web' {

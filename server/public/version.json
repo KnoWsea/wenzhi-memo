@@ -1,16 +1,15 @@
 {
-  "appVersion": "1.0.1",
-  "versionCode": 101,
+  "appVersion": "1.0.2",
+  "versionCode": 102,
   "dataVersion": "2026.12.05.1",
-  "updatedAt": "2026-12-05T16:20:00+08:00",
-  "releaseTitle": "极简可爱版 · GitHub 自动同步",
+  "updatedAt": "2026-12-05T16:30:00+08:00",
+  "releaseTitle": "更名为「老丢丢背诵」",
   "releaseNotes": [
-    "精简全站界面文字，背诵更专注清爽",
-    "接入 GitHub Pages + jsDelivr 多镜像自动检查更新",
-    "支持题库免重装热更新与 Android/iOS 双端同步"
+    "应用正式更名为「老丢丢背诵」",
+    "同步更新 Android 与 iOS 双端"
   ],
   "forceUpdate": false,
-  "androidDownloadUrl": "https://github.com/KnoWsea/wenzhi-memo/releases/latest/download/wenzhi-memo-latest.apk",
+  "androidDownloadUrl": "https://knowsea.github.io/wenzhi-memo/releases/wenzhi-memo-v1.0.2.apk",
   "iosDownloadUrl": "https://github.com/KnoWsea/wenzhi-memo/releases/latest",
   "dataUrl": "knowledge-bank.json"
 }
