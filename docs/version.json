@@ -1,20 +1,19 @@
 {
-  "appVersion": "1.0.9",
+  "appVersion": "1.0.10",
   "versionCode": 105,
-  "bundleVersion": "1.0.9",
-  "bundleUrl": "ota/bundle-v1.0.9.zip",
+  "bundleVersion": "1.0.10",
+  "bundleUrl": "ota/bundle-v1.0.10.zip",
   "bundleUrls": [
-    "https://fastly.jsdelivr.net/gh/KnoWsea/wenzhi-memo@main/docs/ota/bundle-v1.0.9.zip",
-    "https://gcore.jsdelivr.net/gh/KnoWsea/wenzhi-memo@main/docs/ota/bundle-v1.0.9.zip",
-    "https://knowsea.github.io/wenzhi-memo/ota/bundle-v1.0.9.zip",
-    "https://gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.9.zip"
+    "https://fastly.jsdelivr.net/gh/KnoWsea/wenzhi-memo@main/docs/ota/bundle-v1.0.10.zip",
+    "https://gcore.jsdelivr.net/gh/KnoWsea/wenzhi-memo@main/docs/ota/bundle-v1.0.10.zip",
+    "https://knowsea.github.io/wenzhi-memo/ota/bundle-v1.0.10.zip",
+    "https://gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.10.zip"
   ],
-  "dataVersion": "2026.12.05.2",
-  "updatedAt": "2026-12-05T21:02:00+08:00",
-  "releaseTitle": "修复挖空断词问题，全量优化 530 条题库词界",
+  "dataVersion": "2026.12.05.3",
+  "updatedAt": "2026-12-05T21:21:30+08:00",
+  "releaseTitle": "新增第四维度「考前预测与时政热点」68条",
   "releaseNotes": [
-    "修复长子句按顿号/虚词提取时可能把「情况」「社会主义」「资本主义」等完整词语劈开的问题",
-    "全量重洗 530 条（1,700 个）考点挖空，强化专有名词完整边界保护，已背进度与错题记录不受影响"
+    "结合2024—2026三年公共知识前60题真题规律，新增2026年度核心时政、国防航天、新法盲区、逢五逢十党史与兵书典籍共68条高频预测考点"
   ],
   "forceUpdate": false,
   "androidDownloadUrl": "https://gh-proxy.com/https://github.com/KnoWsea/wenzhi-memo/releases/download/v1.0.5/wenzhi-memo-v1.0.5.apk",

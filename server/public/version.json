@@ -1,21 +1,19 @@
 {
-  "appVersion": "1.0.6",
+  "appVersion": "1.0.10",
   "versionCode": 105,
-  "bundleVersion": "1.0.6",
-  "bundleUrl": "ota/bundle-v1.0.6.zip",
+  "bundleVersion": "1.0.10",
+  "bundleUrl": "ota/bundle-v1.0.10.zip",
   "bundleUrls": [
-    "https://fastly.jsdelivr.net/gh/KnoWsea/wenzhi-memo@main/docs/ota/bundle-v1.0.6.zip",
-    "https://gcore.jsdelivr.net/gh/KnoWsea/wenzhi-memo@main/docs/ota/bundle-v1.0.6.zip",
-    "https://knowsea.github.io/wenzhi-memo/ota/bundle-v1.0.6.zip",
-    "https://gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.6.zip"
+    "https://fastly.jsdelivr.net/gh/KnoWsea/wenzhi-memo@main/docs/ota/bundle-v1.0.10.zip",
+    "https://gcore.jsdelivr.net/gh/KnoWsea/wenzhi-memo@main/docs/ota/bundle-v1.0.10.zip",
+    "https://knowsea.github.io/wenzhi-memo/ota/bundle-v1.0.10.zip",
+    "https://gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.10.zip"
   ],
-  "dataVersion": "2026.12.05.1",
-  "updatedAt": "2026-12-05T17:15:00+08:00",
-  "releaseTitle": "适配 iPad / 平板宽屏排版",
+  "dataVersion": "2026.12.05.3",
+  "updatedAt": "2026-12-05T21:21:30+08:00",
+  "releaseTitle": "新增第四维度「考前预测与时政热点」68条",
   "releaseNotes": [
-    "iPad 横屏与竖屏自动切换左侧悬浮导航栏与多栏卡片布局",
-    "增大平板端背诵正文与挖空词块字号，看题更舒适",
-    "优化 iOS 切回前台即时检测更新（1秒极速热更）"
+    "结合2024—2026三年公共知识前60题真题规律，新增2026年度核心时政、国防航天、新法盲区、逢五逢十党史与兵书典籍共68条高频预测考点"
   ],
   "forceUpdate": false,
   "androidDownloadUrl": "https://gh-proxy.com/https://github.com/KnoWsea/wenzhi-memo/releases/download/v1.0.5/wenzhi-memo-v1.0.5.apk",
