@@ -6,13 +6,28 @@ import bundledBankJson from '../data/knowledge-bank.json';
 import { getThemeOption } from '../data/themes';
 import type {
   AppSettings,
+  AuthSession,
   DailyStats,
   EbbinghausRecord,
   KnowledgeBank,
   KnowledgePoint,
+  SyncConfig,
+  SyncStatus,
   UpdateCheckResult,
+  UserProgressPayload,
 } from '../types';
 import { applyReviewOutcome, type ReviewOutcome } from '../engine/ebbinghaus';
+import {
+  DEFAULT_SYNC_REPO,
+  extractSyncConfigFromLocation,
+  hasMeaningfulProgress,
+  loginCloudAccount,
+  mergeUserProgress,
+  parseSyncInput,
+  registerCloudAccount,
+  syncUserProgressWithCloud,
+  verifySyncConfig,
+} from '../engine/syncService';
 import {
   checkServerUpdate,
   DEFAULT_GITHUB_REPO,
@@ -32,6 +47,26 @@ const STORAGE_KEYS = {
   SETTINGS: 'wenzhi_settings_v1',
   REMOTE_BANK: 'wenzhi_remote_bank_v1',
   LAST_MASKS: 'wenzhi_last_masks_v1',
+  SYNC_CONFIG: 'wenzhi_sync_config_v1',
+  AUTH_SESSION: 'wenzhi_auth_session_v1',
+  PROGRESS_OWNER: 'wenzhi_progress_owner_v1',
+  PROGRESS_META: 'wenzhi_progress_meta_v1',
+  USER_CACHE_PREFIX: 'wenzhi_user_cache_v1_',
+};
+
+const DEBOUNCE_SYNC_MS = 20_000;
+const PERIODIC_SYNC_MS = 150_000;
+
+interface ProgressMeta {
+  deletedWrongAt: Record<string, number>;
+  resetAt: number;
+  updatedAt: number;
+}
+
+const EMPTY_META: ProgressMeta = {
+  deletedWrongAt: {},
+  resetAt: 0,
+  updatedAt: 0,
 };
 
 function getTodayKey(): string {
@@ -75,6 +110,19 @@ async function storageSet(key: string, value: string): Promise<void> {
   }
 }
 
+async function storageRemove(key: string): Promise<void> {
+  try {
+    await Preferences.remove({ key });
+  } catch {
+    // ignore
+  }
+  try {
+    localStorage.removeItem(key);
+  } catch {
+    // ignore
+  }
+}
+
 interface AppContextValue {
   ready: boolean;
   bank: KnowledgeBank;
@@ -86,6 +134,19 @@ interface AppContextValue {
   streakDays: number;
   settings: AppSettings;
   lastMasks: Record<string, string>;
+  // 账号与云同步
+  syncConfig: SyncConfig | null;
+  authSession: AuthSession | null;
+  syncStatus: SyncStatus;
+  syncError: string | null;
+  hasUnsyncedChanges: boolean;
+  lastSyncedAt: number | null;
+  saveSyncConfig: (rawInput: string, fallbackRepo?: string) => Promise<SyncConfig>;
+  loginAccount: (username: string, password: string, rawSyncInput?: string) => Promise<void>;
+  registerAccount: (username: string, password: string, rawSyncInput?: string) => Promise<void>;
+  logoutAccount: () => Promise<void>;
+  syncNow: (manual?: boolean) => Promise<boolean>;
+  // 更新检查
   updateCheck: UpdateCheckResult | null;
   checkingUpdate: boolean;
   updatingData: boolean;
@@ -115,6 +176,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [dailyStats, setDailyStats] = useState<Record<string, DailyStats>>({});
   const [settings, setSettings] = useState<AppSettings>(DEFAULT_SETTINGS);
   const [lastMasks, setLastMasks] = useState<Record<string, string>>({});
+  const [progressMeta, setProgressMeta] = useState<ProgressMeta>(EMPTY_META);
+
+  // 账号 & 云同步状态
+  const [syncConfig, setSyncConfig] = useState<SyncConfig | null>(null);
+  const [authSession, setAuthSession] = useState<AuthSession | null>(null);
+  const [syncStatus, setSyncStatus] = useState<SyncStatus>('idle');
+  const [syncError, setSyncError] = useState<string | null>(null);
+  const [hasUnsyncedChanges, setHasUnsyncedChanges] = useState(false);
+
   const [updateCheck, setUpdateCheck] = useState<UpdateCheckResult | null>(null);
   const [checkingUpdate, setCheckingUpdate] = useState(false);
   const [updatingData, setUpdatingData] = useState(false);
@@ -124,6 +194,29 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [bannerForcedVisible, setBannerForcedVisible] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
+  // 最新值 Ref，保证后台定时同步/切后台同步永远读到最新状态
+  const ebbinghausRef = useRef(ebbinghaus);
+  const practicedIdsRef = useRef(practicedIds);
+  const dailyStatsRef = useRef(dailyStats);
+  const settingsRef = useRef(settings);
+  const lastMasksRef = useRef(lastMasks);
+  const progressMetaRef = useRef(progressMeta);
+  const syncConfigRef = useRef(syncConfig);
+  const authSessionRef = useRef(authSession);
+  const progressOwnerRef = useRef<string>('');
+  const dirtyRef = useRef(false);
+  const syncInFlightRef = useRef(false);
+  const debounceSyncTimerRef = useRef<number | null>(null);
+
+  ebbinghausRef.current = ebbinghaus;
+  practicedIdsRef.current = practicedIds;
+  dailyStatsRef.current = dailyStats;
+  settingsRef.current = settings;
+  lastMasksRef.current = lastMasks;
+  progressMetaRef.current = progressMeta;
+  syncConfigRef.current = syncConfig;
+  authSessionRef.current = authSession;
+
   const toastTimerRef = useRef<number | null>(null);
   const showToast = useCallback((msg: string) => {
     setToastMessage(msg);
@@ -131,43 +224,127 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     toastTimerRef.current = window.setTimeout(() => setToastMessage(null), 2800);
   }, []);
 
-  // 启动加载本地持久化数据
+  const buildLocalProgressPayload = useCallback((): UserProgressPayload => {
+    const s = settingsRef.current;
+    const meta = progressMetaRef.current;
+    return {
+      ebbinghaus: ebbinghausRef.current,
+      practicedIds: practicedIdsRef.current,
+      dailyStats: dailyStatsRef.current,
+      lastMasks: lastMasksRef.current,
+      preferences: {
+        practiceMode: s.practiceMode,
+        clozeDensity: s.clozeDensity,
+        theme: s.theme,
+      },
+      deletedWrongAt: meta.deletedWrongAt || {},
+      resetAt: meta.resetAt || 0,
+      updatedAt: meta.updatedAt || 0,
+    };
+  }, []);
+
+  const applyProgressPayload = useCallback(
+    async (payload: UserProgressPayload, ownerKey: string) => {
+      const nextMeta: ProgressMeta = {
+        deletedWrongAt: payload.deletedWrongAt || {},
+        resetAt: payload.resetAt || 0,
+        updatedAt: payload.updatedAt || Date.now(),
+      };
+      const nextSettings: AppSettings = {
+        ...settingsRef.current,
+        practiceMode: payload.preferences?.practiceMode || settingsRef.current.practiceMode,
+        clozeDensity: payload.preferences?.clozeDensity || settingsRef.current.clozeDensity,
+        theme: payload.preferences?.theme || settingsRef.current.theme,
+      };
+
+      ebbinghausRef.current = payload.ebbinghaus || {};
+      practicedIdsRef.current = payload.practicedIds || [];
+      dailyStatsRef.current = payload.dailyStats || {};
+      lastMasksRef.current = payload.lastMasks || {};
+      progressMetaRef.current = nextMeta;
+      settingsRef.current = nextSettings;
+      progressOwnerRef.current = ownerKey;
+
+      setEbbinghaus(ebbinghausRef.current);
+      setPracticedIds(practicedIdsRef.current);
+      setDailyStats(dailyStatsRef.current);
+      setLastMasks(lastMasksRef.current);
+      setProgressMeta(nextMeta);
+      setSettings(nextSettings);
+
+      await Promise.all([
+        storageSet(STORAGE_KEYS.EBBINGHAUS, JSON.stringify(ebbinghausRef.current)),
+        storageSet(STORAGE_KEYS.PRACTICED_IDS, JSON.stringify(practicedIdsRef.current)),
+        storageSet(STORAGE_KEYS.DAILY_STATS, JSON.stringify(dailyStatsRef.current)),
+        storageSet(STORAGE_KEYS.LAST_MASKS, JSON.stringify(lastMasksRef.current)),
+        storageSet(STORAGE_KEYS.PROGRESS_META, JSON.stringify(nextMeta)),
+        storageSet(STORAGE_KEYS.SETTINGS, JSON.stringify(nextSettings)),
+        storageSet(STORAGE_KEYS.PROGRESS_OWNER, ownerKey),
+      ]);
+    },
+    []
+  );
+
+  // 启动加载本地持久化数据（含记住的上次登录账号 & 专属链接自动导入同步口令）
   useEffect(() => {
     let active = true;
     (async () => {
-      const [ebRaw, statsRaw, pracRaw, setRaw, bankRaw, masksRaw] = await Promise.all([
+      const urlSyncConfig = extractSyncConfigFromLocation();
+      const [
+        ebRaw,
+        statsRaw,
+        pracRaw,
+        setRaw,
+        bankRaw,
+        masksRaw,
+        syncCfgRaw,
+        sessionRaw,
+        ownerRaw,
+        metaRaw,
+      ] = await Promise.all([
         storageGet(STORAGE_KEYS.EBBINGHAUS),
         storageGet(STORAGE_KEYS.DAILY_STATS),
         storageGet(STORAGE_KEYS.PRACTICED_IDS),
         storageGet(STORAGE_KEYS.SETTINGS),
         storageGet(STORAGE_KEYS.REMOTE_BANK),
         storageGet(STORAGE_KEYS.LAST_MASKS),
+        storageGet(STORAGE_KEYS.SYNC_CONFIG),
+        storageGet(STORAGE_KEYS.AUTH_SESSION),
+        storageGet(STORAGE_KEYS.PROGRESS_OWNER),
+        storageGet(STORAGE_KEYS.PROGRESS_META),
       ]);
       if (!active) return;
 
       if (ebRaw) {
         try {
-          setEbbinghaus(JSON.parse(ebRaw));
+          const v = JSON.parse(ebRaw);
+          ebbinghausRef.current = v;
+          setEbbinghaus(v);
         } catch {}
       }
       if (statsRaw) {
         try {
-          setDailyStats(JSON.parse(statsRaw));
+          const v = JSON.parse(statsRaw);
+          dailyStatsRef.current = v;
+          setDailyStats(v);
         } catch {}
       }
       if (pracRaw) {
         try {
-          setPracticedIds(JSON.parse(pracRaw));
+          const v = JSON.parse(pracRaw);
+          practicedIdsRef.current = v;
+          setPracticedIds(v);
         } catch {}
       }
       if (setRaw) {
         try {
           const parsed = JSON.parse(setRaw) as Partial<AppSettings>;
-          // 将旧版本默认 localhost 地址平滑迁移为 GitHub 同步源
           if (parsed.updateServerUrl === 'http://127.0.0.1:3456') {
             parsed.updateServerUrl = DEFAULT_GITHUB_REPO;
           }
-          setSettings({ ...DEFAULT_SETTINGS, ...parsed });
+          const mergedSet = { ...DEFAULT_SETTINGS, ...parsed };
+          settingsRef.current = mergedSet;
+          setSettings(mergedSet);
         } catch {}
       }
       if (bankRaw) {
@@ -178,15 +355,68 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       }
       if (masksRaw) {
         try {
-          setLastMasks(JSON.parse(masksRaw));
+          const v = JSON.parse(masksRaw);
+          lastMasksRef.current = v;
+          setLastMasks(v);
         } catch {}
       }
+      if (metaRaw) {
+        try {
+          const v = { ...EMPTY_META, ...JSON.parse(metaRaw) } as ProgressMeta;
+          progressMetaRef.current = v;
+          setProgressMeta(v);
+        } catch {}
+      }
+      progressOwnerRef.current = ownerRaw || '';
+
+      let effectiveSyncCfg: SyncConfig | null = null;
+      if (urlSyncConfig) {
+        effectiveSyncCfg = urlSyncConfig;
+        await storageSet(STORAGE_KEYS.SYNC_CONFIG, JSON.stringify(urlSyncConfig));
+      } else if (syncCfgRaw) {
+        try {
+          const parsed = JSON.parse(syncCfgRaw) as SyncConfig;
+          if (parsed?.token) effectiveSyncCfg = parsed;
+        } catch {}
+      }
+      syncConfigRef.current = effectiveSyncCfg;
+      setSyncConfig(effectiveSyncCfg);
+
+      if (sessionRaw) {
+        try {
+          const parsed = JSON.parse(sessionRaw) as AuthSession;
+          if (parsed?.usernameKey && parsed?.passwordHash) {
+            authSessionRef.current = parsed;
+            setAuthSession(parsed);
+            if (!progressOwnerRef.current) {
+              progressOwnerRef.current = parsed.usernameKey;
+              void storageSet(STORAGE_KEYS.PROGRESS_OWNER, parsed.usernameKey);
+            }
+          }
+        } catch {}
+      }
+
       setReady(true);
+      if (urlSyncConfig) {
+        showToast('已自动绑定云同步口令');
+      }
     })();
+
+    const onHashChange = () => {
+      const cfg = extractSyncConfigFromLocation();
+      if (!cfg) return;
+      syncConfigRef.current = cfg;
+      setSyncConfig(cfg);
+      void storageSet(STORAGE_KEYS.SYNC_CONFIG, JSON.stringify(cfg));
+      showToast('已自动绑定云同步口令');
+    };
+    window.addEventListener('hashchange', onHashChange);
+
     return () => {
       active = false;
+      window.removeEventListener('hashchange', onHashChange);
     };
-  }, []);
+  }, [showToast]);
 
   // 应用当前主题 CSS 变量 + 原生状态栏背景色
   useEffect(() => {
@@ -208,17 +438,371 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }
   }, [settings.theme]);
 
-  const updateSettings = useCallback((patch: Partial<AppSettings>) => {
-    setSettings((prev) => {
-      const next = { ...prev, ...patch };
-      void storageSet(STORAGE_KEYS.SETTINGS, JSON.stringify(next));
-      return next;
-    });
-  }, []);
+  // 立即与 GitHub 双向同步当前登录账号进度
+  const syncNow = useCallback(
+    async (manual = false): Promise<boolean> => {
+      const cfg = syncConfigRef.current;
+      const session = authSessionRef.current;
+      if (!cfg || !session) {
+        if (manual) showToast('请先登录并绑定云同步口令');
+        return false;
+      }
+      if (syncInFlightRef.current) {
+        return false;
+      }
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+        setSyncStatus('offline');
+        setSyncError('当前离线，恢复网络后将自动同步');
+        if (manual) showToast('当前离线，联网后自动同步');
+        return false;
+      }
+
+      syncInFlightRef.current = true;
+      setSyncStatus('syncing');
+      setSyncError(null);
+
+      try {
+        const localBefore = buildLocalProgressPayload();
+        const outcome = await syncUserProgressWithCloud(cfg, session, localBefore);
+
+        if (outcome.status === 'auth_invalid') {
+          setSyncStatus('error');
+          setSyncError('账号密码已在其他设备变更，请重新登录');
+          showToast('密码已变更，请在“关于”重新登录');
+          return false;
+        }
+
+        if (outcome.pulled) {
+          await applyProgressPayload(outcome.mergedProgress, session.usernameKey);
+        }
+
+        const updatedSession: AuthSession = {
+          ...session,
+          lastSyncedAt: outcome.syncedAt,
+          remoteSha: outcome.remoteSha,
+        };
+        authSessionRef.current = updatedSession;
+        setAuthSession(updatedSession);
+        await storageSet(STORAGE_KEYS.AUTH_SESSION, JSON.stringify(updatedSession));
+
+        // 仅当本次同步期间本地没有产生更新的新修改时才清除 dirty 标记
+        if ((progressMetaRef.current.updatedAt || 0) <= localBefore.updatedAt) {
+          dirtyRef.current = false;
+          setHasUnsyncedChanges(false);
+        }
+
+        setSyncStatus('synced');
+        setSyncError(null);
+        if (manual) {
+          if (outcome.pushed && outcome.pulled) {
+            showToast('已完成多设备进度合并并同步到 GitHub');
+          } else if (outcome.pushed) {
+            showToast('学习进度已同步到 GitHub');
+          } else if (outcome.pulled) {
+            showToast('已拉取其他设备的最新进度');
+          } else {
+            showToast('云端与本机进度已完全一致');
+          }
+        }
+        return true;
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : '同步失败，稍后自动重试';
+        const isOffline =
+          (typeof navigator !== 'undefined' && navigator.onLine === false) ||
+          msg.includes('网络') ||
+          msg.includes('超时');
+        setSyncStatus(isOffline ? 'offline' : 'error');
+        setSyncError(msg);
+        if (manual) showToast(msg);
+        return false;
+      } finally {
+        syncInFlightRef.current = false;
+      }
+    },
+    [applyProgressPayload, buildLocalProgressPayload, showToast]
+  );
+
+  // 标记本地进度有变动，并防抖 20 秒自动上传到 GitHub
+  const markProgressDirty = useCallback(
+    (metaPatch?: Partial<ProgressMeta>) => {
+      const now = Date.now();
+      const nextMeta: ProgressMeta = {
+        deletedWrongAt: metaPatch?.deletedWrongAt ?? progressMetaRef.current.deletedWrongAt,
+        resetAt: metaPatch?.resetAt ?? progressMetaRef.current.resetAt,
+        updatedAt: now,
+      };
+      progressMetaRef.current = nextMeta;
+      setProgressMeta(nextMeta);
+      void storageSet(STORAGE_KEYS.PROGRESS_META, JSON.stringify(nextMeta));
+
+      if (!authSessionRef.current) return;
+      dirtyRef.current = true;
+      setHasUnsyncedChanges(true);
+
+      if (debounceSyncTimerRef.current) {
+        window.clearTimeout(debounceSyncTimerRef.current);
+      }
+      debounceSyncTimerRef.current = window.setTimeout(() => {
+        debounceSyncTimerRef.current = null;
+        if (dirtyRef.current && authSessionRef.current && syncConfigRef.current) {
+          void syncNow(false);
+        }
+      }, DEBOUNCE_SYNC_MS);
+    },
+    [syncNow]
+  );
+
+  // 验证并保存云同步口令
+  const saveSyncConfig = useCallback(
+    async (rawInput: string, fallbackRepo?: string): Promise<SyncConfig> => {
+      const parsed = parseSyncInput(rawInput, fallbackRepo || syncConfigRef.current?.repo || DEFAULT_SYNC_REPO);
+      if (!parsed) {
+        throw new Error('同步口令格式不正确，请粘贴完整的 LDD1:... 口令或 github_pat_... 令牌');
+      }
+      await verifySyncConfig(parsed);
+      syncConfigRef.current = parsed;
+      setSyncConfig(parsed);
+      await storageSet(STORAGE_KEYS.SYNC_CONFIG, JSON.stringify(parsed));
+      return parsed;
+    },
+    []
+  );
+
+  // 登录已有账号（本机自动记住 + 若本机是老版本升级首次登录则自动合并本地老进度）
+  const loginAccount = useCallback(
+    async (username: string, password: string, rawSyncInput?: string): Promise<void> => {
+      let activeConfig = syncConfigRef.current;
+      if (rawSyncInput && rawSyncInput.trim()) {
+        activeConfig = await saveSyncConfig(rawSyncInput);
+      }
+      if (!activeConfig) {
+        throw new Error('请先粘贴云同步口令');
+      }
+
+      const { session, file } = await loginCloudAccount(activeConfig, username, password);
+      let finalProgress = file.progress;
+      let shouldPushMerged = false;
+
+      // 情况 1：老版本升级后首次登录（未归属任何账号的本机旧进度），平滑合并到该账号
+      const currentLocal = buildLocalProgressPayload();
+      const isLegacyUnowned =
+        !progressOwnerRef.current && hasMeaningfulProgress(currentLocal);
+      if (isLegacyUnowned) {
+        const legacyPayload: UserProgressPayload = {
+          ...currentLocal,
+          updatedAt: Date.now(),
+        };
+        const { merged, changedFromRemote } = mergeUserProgress(legacyPayload, file.progress);
+        finalProgress = merged;
+        shouldPushMerged = changedFromRemote;
+      } else {
+        // 情况 2：本机之前登过同一个账号且有离线未传完的本地缓存，自动合并
+        const cachedRaw = await storageGet(`${STORAGE_KEYS.USER_CACHE_PREFIX}${session.usernameKey}`);
+        if (cachedRaw) {
+          try {
+            const cachedPayload = JSON.parse(cachedRaw) as UserProgressPayload;
+            const { merged, changedFromRemote } = mergeUserProgress(cachedPayload, file.progress);
+            finalProgress = merged;
+            shouldPushMerged = changedFromRemote;
+          } catch {}
+        }
+      }
+
+      await applyProgressPayload(finalProgress, session.usernameKey);
+      authSessionRef.current = session;
+      setAuthSession(session);
+      await storageSet(STORAGE_KEYS.AUTH_SESSION, JSON.stringify(session));
+      await storageRemove(`${STORAGE_KEYS.USER_CACHE_PREFIX}${session.usernameKey}`);
+
+      dirtyRef.current = shouldPushMerged;
+      setHasUnsyncedChanges(shouldPushMerged);
+      setSyncStatus('synced');
+      setSyncError(null);
+
+      if (shouldPushMerged) {
+        void syncNow(false);
+        showToast(`欢迎回来，${session.username}！已合并本机记录并同步云端`);
+      } else {
+        showToast(`欢迎回来，${session.username}！已同步云端进度`);
+      }
+    },
+    [applyProgressPayload, buildLocalProgressPayload, saveSyncConfig, showToast, syncNow]
+  );
+
+  // 注册新账号（若本机有老版本未归属进度，自动带入新账号）
+  const registerAccount = useCallback(
+    async (username: string, password: string, rawSyncInput?: string): Promise<void> => {
+      let activeConfig = syncConfigRef.current;
+      if (rawSyncInput && rawSyncInput.trim()) {
+        activeConfig = await saveSyncConfig(rawSyncInput);
+      }
+      if (!activeConfig) {
+        throw new Error('请先粘贴云同步口令');
+      }
+
+      const currentLocal = buildLocalProgressPayload();
+      const isLegacyUnowned = !progressOwnerRef.current && hasMeaningfulProgress(currentLocal);
+      const initialProgress: UserProgressPayload = isLegacyUnowned
+        ? { ...currentLocal, updatedAt: Date.now() }
+        : {
+            ebbinghaus: {},
+            practicedIds: [],
+            dailyStats: {},
+            lastMasks: {},
+            preferences: {
+              practiceMode: settingsRef.current.practiceMode,
+              clozeDensity: settingsRef.current.clozeDensity,
+              theme: settingsRef.current.theme,
+            },
+            deletedWrongAt: {},
+            resetAt: 0,
+            updatedAt: Date.now(),
+          };
+
+      const { session, file } = await registerCloudAccount(
+        activeConfig,
+        username,
+        password,
+        initialProgress
+      );
+
+      await applyProgressPayload(file.progress, session.usernameKey);
+      authSessionRef.current = session;
+      setAuthSession(session);
+      await storageSet(STORAGE_KEYS.AUTH_SESSION, JSON.stringify(session));
+
+      dirtyRef.current = false;
+      setHasUnsyncedChanges(false);
+      setSyncStatus('synced');
+      setSyncError(null);
+      showToast(`注册成功，欢迎 ${session.username}！`);
+    },
+    [applyProgressPayload, buildLocalProgressPayload, saveSyncConfig, showToast]
+  );
+
+  // 退出当前账号（保留云同步口令，退出前尽力推送最后一次变更 + 本地留备份）
+  const logoutAccount = useCallback(async (): Promise<void> => {
+    const curSession = authSessionRef.current;
+    if (debounceSyncTimerRef.current) {
+      window.clearTimeout(debounceSyncTimerRef.current);
+      debounceSyncTimerRef.current = null;
+    }
+
+    if (curSession && dirtyRef.current && syncConfigRef.current) {
+      await Promise.race([
+        syncNow(false),
+        new Promise<void>((resolve) => window.setTimeout(resolve, 4000)),
+      ]);
+    }
+
+    if (curSession) {
+      const snapshot = buildLocalProgressPayload();
+      await storageSet(
+        `${STORAGE_KEYS.USER_CACHE_PREFIX}${curSession.usernameKey}`,
+        JSON.stringify(snapshot)
+      );
+    }
+
+    authSessionRef.current = null;
+    setAuthSession(null);
+    await storageRemove(STORAGE_KEYS.AUTH_SESSION);
+
+    // 清空当前活跃进度，避免切换其他用户时串数据
+    const emptyPayload: UserProgressPayload = {
+      ebbinghaus: {},
+      practicedIds: [],
+      dailyStats: {},
+      lastMasks: {},
+      preferences: {
+        practiceMode: settingsRef.current.practiceMode,
+        clozeDensity: settingsRef.current.clozeDensity,
+        theme: settingsRef.current.theme,
+      },
+      deletedWrongAt: {},
+      resetAt: 0,
+      updatedAt: 0,
+    };
+    await applyProgressPayload(emptyPayload, '__logged_out__');
+
+    dirtyRef.current = false;
+    setHasUnsyncedChanges(false);
+    setSyncStatus('idle');
+    setSyncError(null);
+    showToast('已安全退出，当前设备已保留同步口令');
+  }, [applyProgressPayload, buildLocalProgressPayload, showToast, syncNow]);
+
+  // 自动定时双向同步：启动拉取 + 每 2.5 分钟轮询 + 切前台拉取 / 切后台推送 + 断网重连补传
+  useEffect(() => {
+    if (!ready || !authSession || !syncConfig) return;
+
+    const startupTimer = window.setTimeout(() => {
+      void syncNow(false);
+    }, 900);
+
+    const periodicTimer = window.setInterval(() => {
+      void syncNow(false);
+    }, PERIODIC_SYNC_MS);
+
+    const onVisibilityChange = () => {
+      if (document.visibilityState === 'hidden') {
+        if (dirtyRef.current) void syncNow(false);
+      } else if (document.visibilityState === 'visible') {
+        void syncNow(false);
+      }
+    };
+
+    const onOnline = () => {
+      void syncNow(false);
+    };
+
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    window.addEventListener('online', onOnline);
+
+    let capSyncHandle: { remove: () => Promise<void> } | null = null;
+    if (getRuntimePlatform() !== 'web') {
+      CapApp.addListener('appStateChange', ({ isActive }) => {
+        if (isActive) {
+          void syncNow(false);
+        } else if (dirtyRef.current) {
+          void syncNow(false);
+        }
+      }).then((h) => {
+        capSyncHandle = h;
+      });
+    }
+
+    return () => {
+      window.clearTimeout(startupTimer);
+      window.clearInterval(periodicTimer);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+      window.removeEventListener('online', onOnline);
+      if (capSyncHandle) void capSyncHandle.remove();
+    };
+  }, [ready, authSession?.usernameKey, syncConfig?.token, syncConfig?.repo, syncNow]);
+
+  const updateSettings = useCallback(
+    (patch: Partial<AppSettings>) => {
+      setSettings((prev) => {
+        const next = { ...prev, ...patch };
+        settingsRef.current = next;
+        void storageSet(STORAGE_KEYS.SETTINGS, JSON.stringify(next));
+        return next;
+      });
+      if (
+        patch.practiceMode !== undefined ||
+        patch.clozeDensity !== undefined ||
+        patch.theme !== undefined
+      ) {
+        markProgressDirty();
+      }
+    },
+    [markProgressDirty]
+  );
 
   const rememberMask = useCallback((pointId: string, signature: string) => {
     setLastMasks((prev) => {
       const next = { ...prev, [pointId]: signature };
+      lastMasksRef.current = next;
       void storageSet(STORAGE_KEYS.LAST_MASKS, JSON.stringify(next));
       return next;
     });
@@ -234,6 +818,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         if (updated) {
           next[pointId] = updated;
         }
+        ebbinghausRef.current = next;
         void storageSet(STORAGE_KEYS.EBBINGHAUS, JSON.stringify(next));
         return next;
       });
@@ -241,6 +826,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       setPracticedIds((prev) => {
         if (prev.includes(pointId)) return prev;
         const next = [...prev, pointId];
+        practicedIdsRef.current = next;
         void storageSet(STORAGE_KEYS.PRACTICED_IDS, JSON.stringify(next));
         return next;
       });
@@ -257,23 +843,42 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
             reviewedCount: cur.reviewedCount + (isReviewSession ? 1 : 0),
           },
         };
+        dailyStatsRef.current = next;
         void storageSet(STORAGE_KEYS.DAILY_STATS, JSON.stringify(next));
         return next;
       });
+
+      markProgressDirty();
     },
-    []
+    [markProgressDirty]
   );
 
-  const removeWrongItem = useCallback((pointId: string) => {
-    setEbbinghaus((prev) => {
-      const next = { ...prev };
-      delete next[pointId];
-      void storageSet(STORAGE_KEYS.EBBINGHAUS, JSON.stringify(next));
-      return next;
-    });
-  }, []);
+  const removeWrongItem = useCallback(
+    (pointId: string) => {
+      const now = Date.now();
+      setEbbinghaus((prev) => {
+        const next = { ...prev };
+        delete next[pointId];
+        ebbinghausRef.current = next;
+        void storageSet(STORAGE_KEYS.EBBINGHAUS, JSON.stringify(next));
+        return next;
+      });
+      markProgressDirty({
+        deletedWrongAt: {
+          ...progressMetaRef.current.deletedWrongAt,
+          [pointId]: now,
+        },
+      });
+    },
+    [markProgressDirty]
+  );
 
   const resetAllProgress = useCallback(() => {
+    const now = Date.now();
+    ebbinghausRef.current = {};
+    practicedIdsRef.current = [];
+    dailyStatsRef.current = {};
+    lastMasksRef.current = {};
     setEbbinghaus({});
     setPracticedIds([]);
     setDailyStats({});
@@ -282,8 +887,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     void storageSet(STORAGE_KEYS.PRACTICED_IDS, '[]');
     void storageSet(STORAGE_KEYS.DAILY_STATS, '{}');
     void storageSet(STORAGE_KEYS.LAST_MASKS, '{}');
-    showToast('学习记录已清空，重新出发加油！');
-  }, [showToast]);
+    markProgressDirty({
+      deletedWrongAt: {},
+      resetAt: now,
+    });
+    showToast('学习记录已清空，并将在稍后同步到云端');
+  }, [markProgressDirty, showToast]);
 
   const triggerCheckUpdate = useCallback(
     async (manual = false): Promise<UpdateCheckResult> => {
@@ -382,7 +991,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     const manifest = updateCheck?.manifest;
     if (!manifest) return;
 
-    // 1. 优先：~200KB 极速前端热更新（秒级生效，免重新装包！）
     if (updateCheck.hasBundleUpdate && !updateCheck.hasAppUpdate) {
       setDownloadingApk(true);
       setDownloadProgress({ progress: 0, downloadedBytes: 0, totalBytes: 0, stage: 'ota' });
@@ -400,7 +1008,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       return;
     }
 
-    // 2. 纯题库数据热更新
     if (updateCheck.hasDataUpdate) {
       setUpdatingData(true);
       try {
@@ -421,9 +1028,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       }
     }
 
-    // 2. 如果有 App 客户端安装包更新
     if (updateCheck.hasAppUpdate) {
-      // 若之前已下载完成，等待系统开启“安装未知应用”权限后用户再点一次，直接续装免重下！
       if (pendingApkFile) {
         try {
           const r = await retryInstallDownloadedApk(pendingApkFile);
@@ -495,6 +1100,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     return streak;
   }, [dailyStats]);
 
+  const lastSyncedAt = authSession?.lastSyncedAt ?? null;
+
   const value = useMemo<AppContextValue>(
     () => ({
       ready,
@@ -507,6 +1114,17 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       streakDays,
       settings,
       lastMasks,
+      syncConfig,
+      authSession,
+      syncStatus,
+      syncError,
+      hasUnsyncedChanges,
+      lastSyncedAt,
+      saveSyncConfig,
+      loginAccount,
+      registerAccount,
+      logoutAccount,
+      syncNow,
       updateCheck,
       checkingUpdate,
       updatingData,
@@ -536,6 +1154,17 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       streakDays,
       settings,
       lastMasks,
+      syncConfig,
+      authSession,
+      syncStatus,
+      syncError,
+      hasUnsyncedChanges,
+      lastSyncedAt,
+      saveSyncConfig,
+      loginAccount,
+      registerAccount,
+      logoutAccount,
+      syncNow,
       updateCheck,
       checkingUpdate,
       updatingData,

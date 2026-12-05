@@ -188,8 +188,9 @@ export function formatRelativeReviewTime(nextReviewAt: number, now: number = Dat
   if (diff < MINUTE) return '不到 1 分钟后';
   if (diff < HOUR) return `${Math.ceil(diff / MINUTE)} 分钟后`;
   if (diff < DAY) {
-    const hrs = Math.floor(diff / HOUR);
-    const mins = Math.round((diff % HOUR) / MINUTE);
+    const totalMins = Math.round(diff / MINUTE);
+    const hrs = Math.floor(totalMins / 60);
+    const mins = totalMins % 60;
     return mins > 0 ? `${hrs}小时${mins}分后` : `${hrs} 小时后`;
   }
   const days = Math.round(diff / DAY);

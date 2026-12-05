@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { ArrowRight, Brain, Flame, Shuffle, Target } from 'lucide-react';
+import { ArrowRight, Brain, Cloud, CloudOff, Flame, Loader2, Shuffle, Target } from 'lucide-react';
 import { useAppStore } from '../store/useAppStore';
 import { buildReviewSchedule } from '../engine/ebbinghaus';
 import { Mascot } from '../components/Mascot';
@@ -34,8 +34,19 @@ const CHAPTER_DOTS = [
 ];
 
 export const HomePage: React.FC<HomePageProps> = ({ onStartPractice, onGoReview }) => {
-  const { bank, ebbinghaus, practicedIds, todayStats, streakDays, settings, updateSettings } =
-    useAppStore();
+  const {
+    bank,
+    ebbinghaus,
+    practicedIds,
+    todayStats,
+    streakDays,
+    settings,
+    updateSettings,
+    authSession,
+    syncStatus,
+    hasUnsyncedChanges,
+    syncNow,
+  } = useAppStore();
 
   const schedule = useMemo(() => buildReviewSchedule(ebbinghaus), [ebbinghaus]);
 
@@ -93,7 +104,34 @@ export const HomePage: React.FC<HomePageProps> = ({ onStartPractice, onGoReview 
       {/* 极简问候 + 团子 + 一行小指标 */}
       <header className="mochi-card px-4 md:px-6 py-3.5 md:py-5 flex items-center justify-between gap-3">
         <div className="min-w-0 flex-1 space-y-2">
-          <h1 className="text-xl md:text-2xl font-extrabold tracking-tight text-[#433226]">老丢丢背诵</h1>
+          <div className="flex items-center gap-2 flex-wrap">
+            <h1 className="text-xl md:text-2xl font-extrabold tracking-tight text-[#433226]">老丢丢背诵</h1>
+            {authSession && (
+              <button
+                type="button"
+                onClick={() => void syncNow(true)}
+                title="点击立即同步到 GitHub"
+                className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-bold transition-colors cursor-pointer ${
+                  syncStatus === 'offline' || syncStatus === 'error'
+                    ? 'bg-[#FFF3E6] text-[#C8761A]'
+                    : syncStatus === 'syncing'
+                      ? 'bg-[#EEF5FF] text-[#3272D4]'
+                      : hasUnsyncedChanges
+                        ? 'bg-[#FFF6E8] text-[#B87318]'
+                        : 'bg-[#E9FBF2] text-[#259164]'
+                }`}
+              >
+                {syncStatus === 'syncing' ? (
+                  <Loader2 className="h-3 w-3 animate-spin" />
+                ) : syncStatus === 'offline' || syncStatus === 'error' ? (
+                  <CloudOff className="h-3 w-3" />
+                ) : (
+                  <Cloud className="h-3 w-3" />
+                )}
+                <span className="max-w-[78px] truncate">{authSession.username}</span>
+              </button>
+            )}
+          </div>
           <div className="flex flex-wrap items-center gap-2 text-xs md:text-sm font-bold text-[#836C5B] tabular-nums">
             <span className="inline-flex items-center gap-1 rounded-full bg-[var(--bg-cream)] border border-[var(--border-soft)] px-2.5 md:px-3 py-0.5 md:py-1">
               <Target className="h-3.5 w-3.5 text-[var(--primary)]" />

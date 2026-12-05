@@ -8,11 +8,12 @@ import { PracticePage } from './pages/PracticePage';
 import { ReviewPage } from './pages/ReviewPage';
 import { LibraryPage } from './pages/LibraryPage';
 import { AboutPage } from './pages/AboutPage';
+import { AuthGatePage } from './pages/AuthGatePage';
 import { buildReviewSchedule } from './engine/ebbinghaus';
 import { Mascot } from './components/Mascot';
 
 const MainShell: React.FC = () => {
-  const { ready, ebbinghaus, updateCheck, toastMessage } = useAppStore();
+  const { ready, authSession, ebbinghaus, updateCheck, toastMessage } = useAppStore();
   const [activeTab, setActiveTab] = useState<TabKey>('home');
   const [practiceConfig, setPracticeConfig] = useState<PracticeLaunchConfig | null>(null);
 
@@ -26,6 +27,22 @@ const MainShell: React.FC = () => {
       <div className="min-h-screen bg-mochi-dots flex flex-col items-center justify-center gap-3">
         <Mascot mood="happy" size={84} className="animate-float-gentle" />
         <div className="text-sm font-extrabold text-[#433226]">老丢丢正在整理背诵笔记...</div>
+      </div>
+    );
+  }
+
+  if (!authSession) {
+    return (
+      <div className="relative">
+        <UpdateTopBanner />
+        {toastMessage && (
+          <div className="fixed inset-x-0 bottom-8 z-50 flex justify-center px-4 pointer-events-none">
+            <div className="rounded-2xl bg-[#433226]/92 px-4 py-2.5 text-xs font-bold text-[#FFF9F2] shadow-lg backdrop-blur-sm">
+              {toastMessage}
+            </div>
+          </div>
+        )}
+        <AuthGatePage />
       </div>
     );
   }

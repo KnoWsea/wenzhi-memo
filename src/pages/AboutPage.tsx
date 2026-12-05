@@ -4,23 +4,79 @@ import {
   CheckCircle2,
   ChevronDown,
   ChevronUp,
+  Cloud,
+  CloudOff,
+  Copy,
+  KeyRound,
+  Link2,
   Loader2,
+  LogOut,
   RefreshCw,
   Trash2,
+  User,
 } from 'lucide-react';
 import { useAppStore } from '../store/useAppStore';
 import {
   CURRENT_APP_VERSION,
   DEFAULT_GITHUB_REPO,
 } from '../engine/updateService';
+import {
+  buildSyncInviteLink,
+  DEFAULT_SYNC_REPO,
+  encodeSyncCode,
+} from '../engine/syncService';
 import { THEMES } from '../data/themes';
 import { Mascot } from '../components/Mascot';
 import type { ClozeDensity, PracticeMode } from '../types';
+
+function formatLastSynced(ts: number | null): string {
+  if (!ts) return '尚未同步';
+  const diffSec = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+  if (diffSec < 45) return '刚刚同步';
+  if (diffSec < 3600) return `${Math.floor(diffSec / 60)} 分钟前同步`;
+  const d = new Date(ts);
+  const hh = String(d.getHours()).padStart(2, '0');
+  const mm = String(d.getMinutes()).padStart(2, '0');
+  return `${d.getMonth() + 1}/${d.getDate()} ${hh}:${mm} 同步`;
+}
+
+async function copyText(text: string): Promise<boolean> {
+  try {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch {
+    // fallback
+  }
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    const ok = document.execCommand('copy');
+    document.body.removeChild(ta);
+    return ok;
+  } catch {
+    return false;
+  }
+}
 
 export const AboutPage: React.FC = () => {
   const {
     bank,
     settings,
+    authSession,
+    syncConfig,
+    syncStatus,
+    syncError,
+    hasUnsyncedChanges,
+    lastSyncedAt,
+    syncNow,
+    saveSyncConfig,
+    logoutAccount,
     updateCheck,
     checkingUpdate,
     updateSettings,
@@ -30,7 +86,12 @@ export const AboutPage: React.FC = () => {
   } = useAppStore();
 
   const [serverDraft, setServerDraft] = useState(settings.updateServerUrl || DEFAULT_GITHUB_REPO);
+  const [syncInputDraft, setSyncInputDraft] = useState('');
+  const [savingSyncKey, setSavingSyncKey] = useState(false);
+  const [showShareSync, setShowShareSync] = useState(false);
   const [showAdvanced, setShowAdvanced] = useState(false);
+  const [confirmLogout, setConfirmLogout] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
 
   const hasNewVersion = Boolean(
@@ -47,11 +108,203 @@ export const AboutPage: React.FC = () => {
     }, 80);
   };
 
+  const handleUpdateSyncKey = async () => {
+    if (!syncInputDraft.trim()) {
+      showToast('请先粘贴新的云同步口令');
+      return;
+    }
+    setSavingSyncKey(true);
+    try {
+      const cfg = await saveSyncConfig(syncInputDraft.trim());
+      setSyncInputDraft('');
+      showToast(`已绑定云同步仓 ${cfg.repo}`);
+      void syncNow(false);
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : '口令验证失败');
+    } finally {
+      setSavingSyncKey(false);
+    }
+  };
+
+  const handleCopySyncCode = async () => {
+    if (!syncConfig) return;
+    const code = encodeSyncCode(syncConfig.repo, syncConfig.token);
+    const ok = await copyText(code);
+    showToast(ok ? '已复制同步口令，在新设备登录页粘贴即可' : '复制失败，请手动重试');
+  };
+
+  const handleCopyInviteLink = async () => {
+    if (!syncConfig) return;
+    const link = buildSyncInviteLink(syncConfig.repo, syncConfig.token);
+    const ok = await copyText(link);
+    showToast(ok ? '已复制 iOS/网页一键激活链接' : '复制失败，请手动重试');
+  };
+
+  const handleConfirmLogout = async () => {
+    setLoggingOut(true);
+    try {
+      await logoutAccount();
+    } finally {
+      setLoggingOut(false);
+      setConfirmLogout(false);
+    }
+  };
+
   return (
     <div className="mx-auto max-w-md md:max-w-2xl lg:max-w-3xl px-4 md:px-6 pt-5 md:pt-6 pb-28 md:pb-10 space-y-4 md:space-y-5">
+      {/* 我的账号与 GitHub 云同步卡片 */}
+      {authSession && (
+        <section className="mochi-card p-4 md:p-5 space-y-3.5">
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[var(--primary-soft)] text-[var(--primary-dark)]">
+                <User className="h-5 w-5" />
+              </div>
+              <div className="min-w-0">
+                <div className="flex items-center gap-2">
+                  <span className="text-base font-extrabold text-[#433226] truncate">
+                    {authSession.username}
+                  </span>
+                  <span
+                    className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-extrabold shrink-0 ${
+                      syncStatus === 'syncing'
+                        ? 'bg-[#EEF5FF] text-[#3272D4]'
+                        : syncStatus === 'offline' || syncStatus === 'error'
+                          ? 'bg-[#FFF3E6] text-[#C8761A]'
+                          : hasUnsyncedChanges
+                            ? 'bg-[#FFF6E8] text-[#B87318]'
+                            : 'bg-[#E9FBF2] text-[#259164]'
+                    }`}
+                  >
+                    {syncStatus === 'syncing' ? (
+                      <>
+                        <Loader2 className="h-3 w-3 animate-spin" />
+                        同步中
+                      </>
+                    ) : syncStatus === 'offline' ? (
+                      <>
+                        <CloudOff className="h-3 w-3" />
+                        离线
+                      </>
+                    ) : syncStatus === 'error' ? (
+                      <>
+                        <CloudOff className="h-3 w-3" />
+                        同步异常
+                      </>
+                    ) : hasUnsyncedChanges ? (
+                      <>
+                        <Cloud className="h-3 w-3" />
+                        待同步
+                      </>
+                    ) : (
+                      <>
+                        <CheckCircle2 className="h-3 w-3" />
+                        已同步
+                      </>
+                    )}
+                  </span>
+                </div>
+                <div className="text-[11px] font-bold text-[#836C5B] mt-0.5 truncate">
+                  {syncError ? syncError : `${formatLastSynced(lastSyncedAt)} · ${syncConfig?.repo || DEFAULT_SYNC_REPO}`}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-2.5">
+            <button
+              type="button"
+              disabled={syncStatus === 'syncing'}
+              onClick={() => void syncNow(true)}
+              className="mochi-btn-primary py-2.5 text-xs md:text-sm font-extrabold flex items-center justify-center gap-1.5 disabled:opacity-60"
+            >
+              {syncStatus === 'syncing' ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <Cloud className="h-4 w-4" />
+              )}
+              立即同步
+            </button>
+
+            {!confirmLogout ? (
+              <button
+                type="button"
+                onClick={() => setConfirmLogout(true)}
+                className="mochi-btn-soft py-2.5 text-xs md:text-sm font-extrabold text-[#5D493A] flex items-center justify-center gap-1.5"
+              >
+                <LogOut className="h-4 w-4" />
+                切换账号
+              </button>
+            ) : (
+              <div className="flex gap-1.5">
+                <button
+                  type="button"
+                  disabled={loggingOut}
+                  onClick={() => setConfirmLogout(false)}
+                  className="mochi-btn-soft flex-1 py-2.5 text-xs font-bold"
+                >
+                  取消
+                </button>
+                <button
+                  type="button"
+                  disabled={loggingOut}
+                  onClick={() => void handleConfirmLogout()}
+                  className="flex-1 rounded-2xl bg-[#E54865] py-2.5 text-xs font-extrabold text-white cursor-pointer disabled:opacity-60"
+                >
+                  {loggingOut ? '保存中...' : '确认退出'}
+                </button>
+              </div>
+            )}
+          </div>
+
+          {/* 折叠：跨设备 / 给朋友发激活口令 */}
+          {syncConfig && (
+            <div className="pt-1 border-t border-[var(--border-soft)]">
+              <button
+                type="button"
+                onClick={() => setShowShareSync((v) => !v)}
+                className="w-full pt-2 flex items-center justify-between text-xs font-extrabold text-[#836C5B] cursor-pointer"
+              >
+                <span className="inline-flex items-center gap-1.5">
+                  <KeyRound className="h-3.5 w-3.5 text-[#4F92F5]" />
+                  新设备 / 好友云同步配置
+                </span>
+                {showShareSync ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+              </button>
+
+              {showShareSync && (
+                <div className="mt-2.5 space-y-2">
+                  <p className="text-[11px] font-semibold text-[#836C5B] leading-relaxed">
+                    换手机、iPad 或给朋友用时，复制口令或专属链接发过去，只需绑定一次即永久记住，每人在云端独立维护进度。
+                  </p>
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      onClick={() => void handleCopySyncCode()}
+                      className="mochi-btn-soft py-2 px-2.5 text-xs font-extrabold text-[#2B4C7E] flex items-center justify-center gap-1.5"
+                    >
+                      <Copy className="h-3.5 w-3.5" />
+                      复制同步口令
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => void handleCopyInviteLink()}
+                      className="mochi-btn-soft py-2 px-2.5 text-xs font-extrabold text-[var(--primary-dark)] flex items-center justify-center gap-1.5"
+                    >
+                      <Link2 className="h-3.5 w-3.5" />
+                      复制激活链接
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+        </section>
+      )}
+
       {/* 极简品牌与版本 */}
       <header className="mochi-card p-5 md:p-6 text-center space-y-2.5">
-        <Mascot mood={hasNewVersion ? 'update' : 'happy'} size={76} className="mx-auto" />
+        <Mascot mood={hasNewVersion ? 'update' : 'happy'} size={72} className="mx-auto" />
         <h1 className="text-lg md:text-xl font-extrabold text-[#433226]">老丢丢背诵</h1>
         <div className="inline-flex items-center gap-2 rounded-full bg-[var(--bg-cream)] border border-[var(--border-soft)] px-3 py-1 text-xs font-bold text-[#836C5B] tabular-nums">
           <span>v{CURRENT_APP_VERSION}</span>
@@ -102,84 +355,84 @@ export const AboutPage: React.FC = () => {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {/* 主题切换卡片 */}
         <section className="mochi-card p-4 space-y-2.5">
-        <div className="text-xs font-extrabold text-[#433226]">主题配色</div>
-        <div className="grid grid-cols-4 gap-2">
-          {THEMES.map((t) => {
-            const active = (settings.theme || 'strawberry') === t.id;
-            return (
-              <button
-                key={t.id}
-                type="button"
-                onClick={() => updateSettings({ theme: t.id })}
-                className={`flex flex-col items-center gap-1.5 rounded-2xl border-2 py-2.5 px-1 transition-all cursor-pointer active:scale-95 ${
-                  active
-                    ? 'border-[var(--primary)] bg-[var(--primary-soft)]'
-                    : 'border-[var(--border-soft)] bg-[var(--bg-cream)]'
-                }`}
-              >
-                <span
-                  className="flex h-7 w-7 items-center justify-center rounded-full text-white shadow-xs"
-                  style={{ backgroundColor: t.swatch }}
+          <div className="text-xs font-extrabold text-[#433226]">主题配色</div>
+          <div className="grid grid-cols-4 gap-2">
+            {THEMES.map((t) => {
+              const active = (settings.theme || 'strawberry') === t.id;
+              return (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => updateSettings({ theme: t.id })}
+                  className={`flex flex-col items-center gap-1.5 rounded-2xl border-2 py-2.5 px-1 transition-all cursor-pointer active:scale-95 ${
+                    active
+                      ? 'border-[var(--primary)] bg-[var(--primary-soft)]'
+                      : 'border-[var(--border-soft)] bg-[var(--bg-cream)]'
+                  }`}
                 >
-                  {active && <Check className="h-4 w-4" strokeWidth={3} />}
-                </span>
-                <span className="text-xs font-extrabold text-[#433226]">{t.name}</span>
-              </button>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* 偏好设置 */}
-      <section className="mochi-card p-4 space-y-3">
-        <div className="flex items-center justify-between gap-2">
-          <span className="text-xs font-extrabold text-[#433226]">答题方式</span>
-          <div className="inline-flex rounded-xl border border-[var(--border-soft)] bg-[var(--bg-cream)] p-0.5">
-            {(
-              [
-                ['pick', '点选'],
-                ['type', '默写'],
-                ['reveal', '自测'],
-              ] as Array<[PracticeMode, string]>
-            ).map(([k, label]) => (
-              <button
-                key={k}
-                type="button"
-                onClick={() => updateSettings({ practiceMode: k })}
-                className={`rounded-lg px-3 py-1.5 text-xs font-bold cursor-pointer ${
-                  settings.practiceMode === k ? 'bg-[var(--primary)] text-white' : 'text-[#836C5B]'
-                }`}
-              >
-                {label}
-              </button>
-            ))}
+                  <span
+                    className="flex h-7 w-7 items-center justify-center rounded-full text-white shadow-xs"
+                    style={{ backgroundColor: t.swatch }}
+                  >
+                    {active && <Check className="h-4 w-4" strokeWidth={3} />}
+                  </span>
+                  <span className="text-xs font-extrabold text-[#433226]">{t.name}</span>
+                </button>
+              );
+            })}
           </div>
-        </div>
+        </section>
 
-        <div className="flex items-center justify-between gap-2">
-          <span className="text-xs font-extrabold text-[#433226]">挖空数量</span>
-          <div className="inline-flex rounded-xl border border-[var(--border-soft)] bg-[var(--bg-cream)] p-0.5">
-            {(
-              [
-                ['light', '轻度'],
-                ['standard', '标准'],
-                ['hard', '多空'],
-              ] as Array<[ClozeDensity, string]>
-            ).map(([k, label]) => (
-              <button
-                key={k}
-                type="button"
-                onClick={() => updateSettings({ clozeDensity: k })}
-                className={`rounded-lg px-3 py-1.5 text-xs font-bold cursor-pointer ${
-                  settings.clozeDensity === k ? 'bg-[#F59E3F] text-white' : 'text-[#836C5B]'
-                }`}
-              >
-                {label}
-              </button>
-            ))}
+        {/* 偏好设置 */}
+        <section className="mochi-card p-4 space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-extrabold text-[#433226]">答题方式</span>
+            <div className="inline-flex rounded-xl border border-[var(--border-soft)] bg-[var(--bg-cream)] p-0.5">
+              {(
+                [
+                  ['pick', '点选'],
+                  ['type', '默写'],
+                  ['reveal', '自测'],
+                ] as Array<[PracticeMode, string]>
+              ).map(([k, label]) => (
+                <button
+                  key={k}
+                  type="button"
+                  onClick={() => updateSettings({ practiceMode: k })}
+                  className={`rounded-lg px-3 py-1.5 text-xs font-bold cursor-pointer ${
+                    settings.practiceMode === k ? 'bg-[var(--primary)] text-white' : 'text-[#836C5B]'
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
           </div>
-        </div>
-      </section>
+
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-extrabold text-[#433226]">挖空数量</span>
+            <div className="inline-flex rounded-xl border border-[var(--border-soft)] bg-[var(--bg-cream)] p-0.5">
+              {(
+                [
+                  ['light', '轻度'],
+                  ['standard', '标准'],
+                  ['hard', '多空'],
+                ] as Array<[ClozeDensity, string]>
+              ).map(([k, label]) => (
+                <button
+                  key={k}
+                  type="button"
+                  onClick={() => updateSettings({ clozeDensity: k })}
+                  className={`rounded-lg px-3 py-1.5 text-xs font-bold cursor-pointer ${
+                    settings.clozeDensity === k ? 'bg-[#F59E3F] text-white' : 'text-[#836C5B]'
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
+        </section>
       </div>
 
       {/* 折叠高级项 */}
@@ -189,12 +442,35 @@ export const AboutPage: React.FC = () => {
           onClick={() => setShowAdvanced((v) => !v)}
           className="w-full flex items-center justify-between text-xs font-extrabold text-[#836C5B] cursor-pointer"
         >
-          <span>更新源与数据</span>
+          <span>更新源与云同步配置</span>
           {showAdvanced ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
         </button>
 
         {showAdvanced && (
-          <div className="mt-3 pt-3 border-t border-[var(--border-soft)] space-y-3">
+          <div className="mt-3 pt-3 border-t border-[var(--border-soft)] space-y-3.5">
+            <div className="space-y-1.5">
+              <div className="text-[11px] font-bold text-[#836C5B]">
+                更新云同步口令（当前：{syncConfig?.repo || DEFAULT_SYNC_REPO}）
+              </div>
+              <div className="flex gap-2">
+                <input
+                  type="password"
+                  value={syncInputDraft}
+                  onChange={(e) => setSyncInputDraft(e.target.value)}
+                  placeholder="粘贴新的 LDD1:... 或 github_pat_..."
+                  className="flex-1 min-w-0 rounded-xl border border-[var(--border-soft)] bg-[var(--bg-cream)] px-3 py-2 text-xs font-semibold text-[#433226] outline-none focus:border-[var(--primary)]"
+                />
+                <button
+                  type="button"
+                  disabled={savingSyncKey}
+                  onClick={() => void handleUpdateSyncKey()}
+                  className="mochi-btn-soft shrink-0 px-3 py-2 text-xs font-extrabold text-[#2B4C7E] disabled:opacity-60"
+                >
+                  {savingSyncKey ? '校验中...' : '绑定'}
+                </button>
+              </div>
+            </div>
+
             <div className="space-y-1.5">
               <div className="text-[11px] font-bold text-[#836C5B]">GitHub 更新仓库 / 地址</div>
               <div className="flex gap-2">
@@ -232,7 +508,7 @@ export const AboutPage: React.FC = () => {
                 className="w-full rounded-xl border border-[#FAD2DB] py-2 text-xs font-bold text-[#D13352] flex items-center justify-center gap-1 cursor-pointer"
               >
                 <Trash2 className="h-3.5 w-3.5" />
-                清空学习记录
+                清空当前账号学习记录
               </button>
             ) : (
               <div className="flex gap-2">

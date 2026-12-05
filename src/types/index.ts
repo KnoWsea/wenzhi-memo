@@ -100,3 +100,54 @@ export interface AppSettings {
   /** 记录已点击“暂不更新”的版本 key，避免反复打扰 */
   dismissedUpdateKey: string;
 }
+
+export interface SyncConfig {
+  /** 私有数据同步仓库，例如 KnoWsea/wenzhi-memo-sync */
+  repo: string;
+  /** 仅限该私有数据仓 Contents 读写的 Fine-grained PAT（仅存本地，绝不进代码） */
+  token: string;
+  updatedAt: number;
+}
+
+export interface UserPreferencesSnapshot {
+  practiceMode: PracticeMode;
+  clozeDensity: ClozeDensity;
+  theme: ThemeId;
+}
+
+export interface UserProgressPayload {
+  ebbinghaus: Record<string, EbbinghausRecord>;
+  practicedIds: string[];
+  dailyStats: Record<string, DailyStats>;
+  lastMasks: Record<string, string>;
+  preferences: UserPreferencesSnapshot;
+  /** 记录被用户主动移出错题本的条目时间戳，防多设备合并复活 */
+  deletedWrongAt: Record<string, number>;
+  /** 记录全量清空进度时间戳，防多设备合并回滚 */
+  resetAt: number;
+  updatedAt: number;
+}
+
+export interface CloudUserFile {
+  schemaVersion: 1;
+  username: string;
+  usernameKey: string;
+  passwordSalt: string;
+  passwordHash: string;
+  createdAt: number;
+  updatedAt: number;
+  lastDevice?: string;
+  progress: UserProgressPayload;
+}
+
+export interface AuthSession {
+  username: string;
+  usernameKey: string;
+  passwordSalt: string;
+  passwordHash: string;
+  loggedInAt: number;
+  lastSyncedAt: number | null;
+  remoteSha: string | null;
+}
+
+export type SyncStatus = 'idle' | 'syncing' | 'synced' | 'offline' | 'error';
