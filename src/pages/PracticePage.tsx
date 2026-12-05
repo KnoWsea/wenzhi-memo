@@ -1,8 +1,9 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
   Check,
   CheckCircle2,
+  ChevronLeft,
   Eye,
   Lightbulb,
   RefreshCw,
@@ -27,6 +28,20 @@ interface PracticePageProps {
 }
 
 const CIRCLED_NUMS = ['①', '②', '③', '④', '⑤', '⑥'];
+
+interface CardSnapshot {
+  pointId: string;
+  density: ClozeDensity;
+  exercise: GeneratedClozeExercise;
+  answers: Record<number, string>;
+  focusedBlank: number;
+  revealedBlanks: Record<number, boolean>;
+  submitted: boolean;
+  lastOutcome: ReviewOutcome | null;
+  blankResults: Record<number, boolean>;
+  ebbinghausHint: string;
+  showTip: boolean;
+}
 
 export const PracticePage: React.FC<PracticePageProps> = ({ config, onExit, onGoReview }) => {
   const {
@@ -67,6 +82,8 @@ export const PracticePage: React.FC<PracticePageProps> = ({ config, onExit, onGo
   }, [bank.items, currentPoint]);
 
   const [exercise, setExercise] = useState<GeneratedClozeExercise | null>(null);
+  const historyRef = useRef<Record<number, CardSnapshot>>({});
+  const lastRerollRef = useRef(0);
 
   const buildFreshExercise = useCallback(
     (pointId: string, density: ClozeDensity, prevSig?: string) => {
@@ -77,10 +94,61 @@ export const PracticePage: React.FC<PracticePageProps> = ({ config, onExit, onGo
     [pointsById, topicWordPool]
   );
 
+  // 切题前把当前题的作答/结果快照保存起来，回点「上一题」可完整回看且不重洗、不重复计分
+  const saveCurrentSnapshot = useCallback(() => {
+    if (!currentPoint || !exercise) return;
+    historyRef.current[index] = {
+      pointId: currentPoint.id,
+      density: settings.clozeDensity,
+      exercise,
+      answers,
+      focusedBlank,
+      revealedBlanks,
+      submitted,
+      lastOutcome,
+      blankResults,
+      ebbinghausHint,
+      showTip,
+    };
+  }, [
+    currentPoint,
+    exercise,
+    index,
+    settings.clozeDensity,
+    answers,
+    focusedBlank,
+    revealedBlanks,
+    submitted,
+    lastOutcome,
+    blankResults,
+    ebbinghausHint,
+    showTip,
+  ]);
+
   useEffect(() => {
     if (!currentPoint) return;
+
+    const isExplicitReroll = rerollTick !== lastRerollRef.current;
+    lastRerollRef.current = rerollTick;
+
+    // 非主动“换空”时，如果该题已有历史快照且密度一致，直接还原（方便上一题/下一题来回翻看）
+    const cached = !isExplicitReroll ? historyRef.current[index] : undefined;
+    if (cached && cached.pointId === currentPoint.id && cached.density === settings.clozeDensity) {
+      setExercise(cached.exercise);
+      setAnswers(cached.answers);
+      setFocusedBlank(cached.focusedBlank);
+      setRevealedBlanks(cached.revealedBlanks);
+      setSubmitted(cached.submitted);
+      setLastOutcome(cached.lastOutcome);
+      setBlankResults(cached.blankResults);
+      setEbbinghausHint(cached.ebbinghausHint);
+      setShowTip(cached.showTip);
+      return;
+    }
+
     const prevSig = exercise?.point.id === currentPoint.id ? exercise.signature : lastMasks[currentPoint.id];
     const nextEx = buildFreshExercise(currentPoint.id, settings.clozeDensity, prevSig);
+    delete historyRef.current[index];
     setExercise(nextEx);
     setAnswers({});
     setFocusedBlank(0);
@@ -94,7 +162,7 @@ export const PracticePage: React.FC<PracticePageProps> = ({ config, onExit, onGo
       rememberMask(currentPoint.id, nextEx.signature);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [currentPoint?.id, settings.clozeDensity, rerollTick]);
+  }, [index, currentPoint?.id, settings.clozeDensity, rerollTick]);
 
   const handleSelectChip = (chipText: string) => {
     if (submitted || !exercise) return;
@@ -190,7 +258,14 @@ export const PracticePage: React.FC<PracticePageProps> = ({ config, onExit, onGo
     finalizeAttempt('wrong', missed);
   };
 
+  const handlePrevCard = () => {
+    if (index <= 0) return;
+    saveCurrentSnapshot();
+    setIndex((i) => Math.max(0, i - 1));
+  };
+
   const handleNextCard = () => {
+    saveCurrentSnapshot();
     if (index + 1 >= queue.length) {
       setFinished(true);
     } else {
@@ -245,6 +320,7 @@ export const PracticePage: React.FC<PracticePageProps> = ({ config, onExit, onGo
             <button
               type="button"
               onClick={() => {
+                historyRef.current = {};
                 setIndex(0);
                 setSessionCorrect(0);
                 setSessionWrong(0);
@@ -255,6 +331,17 @@ export const PracticePage: React.FC<PracticePageProps> = ({ config, onExit, onGo
             >
               <RefreshCw className="h-4 w-4" />
               换空再练
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setFinished(false);
+                setIndex(Math.max(0, queue.length - 1));
+              }}
+              className="mochi-btn-soft w-full py-3 text-sm font-bold text-[#5D493A] flex items-center justify-center gap-1"
+            >
+              <ChevronLeft className="h-4 w-4" />
+              回看上一题
             </button>
             {sessionWrong > 0 && (
               <button
@@ -578,11 +665,21 @@ export const PracticePage: React.FC<PracticePageProps> = ({ config, onExit, onGo
 
       {/* 底部主操作 */}
       {exercise && !submitted && settings.practiceMode !== 'reveal' && (
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2">
+          {index > 0 && (
+            <button
+              type="button"
+              onClick={handlePrevCard}
+              className="mochi-btn-soft px-3 py-3.5 text-sm font-bold text-[#5D493A] flex items-center gap-0.5 shrink-0"
+            >
+              <ChevronLeft className="h-4 w-4" />
+              上一题
+            </button>
+          )}
           <button
             type="button"
             onClick={handleGiveUpAndShow}
-            className="mochi-btn-soft px-4 py-3.5 text-sm font-bold text-[#836C5B]"
+            className="mochi-btn-soft px-3.5 py-3.5 text-sm font-bold text-[#836C5B] shrink-0"
           >
             看答案
           </button>
@@ -600,19 +697,31 @@ export const PracticePage: React.FC<PracticePageProps> = ({ config, onExit, onGo
 
       {exercise && !submitted && settings.practiceMode === 'reveal' && (
         <div className="space-y-2.5">
-          <button
-            type="button"
-            onClick={() => {
-              const allShown: Record<number, boolean> = {};
-              exercise.activeBlanks.forEach((b) => {
-                allShown[b.blankIndex] = true;
-              });
-              setRevealedBlanks(allShown);
-            }}
-            className="mochi-btn-soft w-full py-2.5 text-xs font-extrabold text-[#C8761A]"
-          >
-            全部揭晓
-          </button>
+          <div className="flex items-center gap-2">
+            {index > 0 && (
+              <button
+                type="button"
+                onClick={handlePrevCard}
+                className="mochi-btn-soft px-3 py-2.5 text-xs font-extrabold text-[#5D493A] flex items-center gap-0.5 shrink-0"
+              >
+                <ChevronLeft className="h-4 w-4" />
+                上一题
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => {
+                const allShown: Record<number, boolean> = {};
+                exercise.activeBlanks.forEach((b) => {
+                  allShown[b.blankIndex] = true;
+                });
+                setRevealedBlanks(allShown);
+              }}
+              className="mochi-btn-soft flex-1 py-2.5 text-xs font-extrabold text-[#C8761A]"
+            >
+              全部揭晓
+            </button>
+          </div>
           <div className="grid grid-cols-3 gap-2">
             <button
               type="button"
@@ -650,11 +759,21 @@ export const PracticePage: React.FC<PracticePageProps> = ({ config, onExit, onGo
       )}
 
       {submitted && (
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2">
+          {index > 0 && (
+            <button
+              type="button"
+              onClick={handlePrevCard}
+              className="mochi-btn-soft px-3 py-3.5 text-sm font-bold text-[#5D493A] flex items-center gap-0.5 shrink-0"
+            >
+              <ChevronLeft className="h-4 w-4" />
+              上一题
+            </button>
+          )}
           <button
             type="button"
             onClick={() => setRerollTick((t) => t + 1)}
-            className="mochi-btn-soft px-4 py-3.5 text-sm font-bold text-[#C8761A] flex items-center gap-1.5"
+            className="mochi-btn-soft px-3.5 py-3.5 text-sm font-bold text-[#C8761A] flex items-center gap-1 shrink-0"
           >
             <RefreshCw className="h-4 w-4" />
             换空再练

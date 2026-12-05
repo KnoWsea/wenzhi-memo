@@ -1,21 +1,20 @@
 {
-  "appVersion": "1.0.7",
+  "appVersion": "1.0.8",
   "versionCode": 105,
-  "bundleVersion": "1.0.7",
-  "bundleUrl": "ota/bundle-v1.0.7.zip",
+  "bundleVersion": "1.0.8",
+  "bundleUrl": "ota/bundle-v1.0.8.zip",
   "bundleUrls": [
-    "https://fastly.jsdelivr.net/gh/KnoWsea/wenzhi-memo@main/docs/ota/bundle-v1.0.7.zip",
-    "https://gcore.jsdelivr.net/gh/KnoWsea/wenzhi-memo@main/docs/ota/bundle-v1.0.7.zip",
-    "https://knowsea.github.io/wenzhi-memo/ota/bundle-v1.0.7.zip",
-    "https://gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.7.zip"
+    "https://fastly.jsdelivr.net/gh/KnoWsea/wenzhi-memo@main/docs/ota/bundle-v1.0.8.zip",
+    "https://gcore.jsdelivr.net/gh/KnoWsea/wenzhi-memo@main/docs/ota/bundle-v1.0.8.zip",
+    "https://knowsea.github.io/wenzhi-memo/ota/bundle-v1.0.8.zip",
+    "https://gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.8.zip"
   ],
   "dataVersion": "2026.12.05.1",
-  "updatedAt": "2026-12-05T17:55:00+08:00",
-  "releaseTitle": "新增账号注册登录与 GitHub 跨设备云同步",
+  "updatedAt": "2026-12-05T18:25:00+08:00",
+  "releaseTitle": "答题页新增「上一题」完整回看",
   "releaseNotes": [
-    "新增账号注册/登录，登录后本机永久记住上次登录账号，打开直接继续背诵",
-    "接入 GitHub 私有仓库按用户独立维护艾宾浩斯错题、已背进度、打卡统计与主题偏好",
-    "支持定时自动双向同步与切后台即时上传，手机/iPad 多设备切换智能合并防覆盖"
+    "答题页（含点选/默写/自测及本轮完成页）新增「上一题」按钮，随时回去复盘刚答过的题目",
+    "回看上一题时完整保留当时挖空、作答对错与考点提示，不会重洗题目也不会重复计分"
   ],
   "forceUpdate": false,
   "androidDownloadUrl": "https://gh-proxy.com/https://github.com/KnoWsea/wenzhi-memo/releases/download/v1.0.5/wenzhi-memo-v1.0.5.apk",
