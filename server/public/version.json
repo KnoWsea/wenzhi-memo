@@ -1,19 +1,21 @@
 {
-  "appVersion": "1.0.20",
+  "appVersion": "1.0.22",
   "versionCode": 105,
-  "bundleVersion": "1.0.20",
-  "bundleUrl": "ota/bundle-v1.0.20.zip",
+  "bundleVersion": "1.0.22",
+  "bundleUrl": "ota/bundle-v1.0.22.zip",
   "bundleUrls": [
-    "https://fastly.jsdelivr.net/gh/KnoWsea/wenzhi-memo@main/docs/ota/bundle-v1.0.20.zip",
-    "https://gcore.jsdelivr.net/gh/KnoWsea/wenzhi-memo@main/docs/ota/bundle-v1.0.20.zip",
-    "https://knowsea.github.io/wenzhi-memo/ota/bundle-v1.0.20.zip",
-    "https://gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.20.zip"
+    "https://fastly.jsdelivr.net/gh/KnoWsea/wenzhi-memo@main/docs/ota/bundle-v1.0.22.zip",
+    "https://gcore.jsdelivr.net/gh/KnoWsea/wenzhi-memo@main/docs/ota/bundle-v1.0.22.zip",
+    "https://knowsea.github.io/wenzhi-memo/ota/bundle-v1.0.22.zip",
+    "https://gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.22.zip"
   ],
-  "dataVersion": "2026.12.06.4",
-  "updatedAt": "2026-12-06T22:45:17+08:00",
-  "releaseTitle": "补充：五中全会《决定》全文考点",
+  "dataVersion": "2026.12.06.5",
+  "updatedAt": "2026-12-06T23:02:53+08:00",
+  "releaseTitle": "资料库按考试大纲重新分类",
   "releaseNotes": [
-    "第六章新增45条《决定》全文考点，含四大考验、四种危险、干部四练等"
+    "按军队文职公共科目大纲重排为：马克思主义理论、人文与社会、国防和军队、时事政治、考前预测五章",
+    "时政按“路线方针政策/重要会议/国家安全/国际热点/重大事件”分类，五中全会并入重要会议",
+    "编号不变，错题本与学习进度完整保留"
   ],
   "forceUpdate": false,
   "androidDownloadUrl": "https://gh-proxy.com/https://github.com/KnoWsea/wenzhi-memo/releases/download/v1.0.5/wenzhi-memo-v1.0.5.apk",
