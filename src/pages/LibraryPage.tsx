@@ -1,6 +1,8 @@
 import React, { useMemo, useState } from 'react';
 import { Highlighter, Play, Search, X } from 'lucide-react';
 import { useAppStore } from '../store/useAppStore';
+import { isAudioFeatureEnabled } from '../engine/updateService';
+import { SpeakButton } from '../components/SpeakButton';
 import type { KnowledgePoint } from '../types';
 import type { PracticeLaunchConfig } from './HomePage';
 
@@ -9,7 +11,8 @@ interface LibraryPageProps {
 }
 
 export const LibraryPage: React.FC<LibraryPageProps> = ({ onStartPractice }) => {
-  const { bank, ebbinghaus } = useAppStore();
+  const { bank, ebbinghaus, authSession } = useAppStore();
+  const audioEnabled = isAudioFeatureEnabled(authSession?.usernameKey);
   const [query, setQuery] = useState('');
   const [selectedChapter, setSelectedChapter] = useState<string>('全部');
   const [selectedSection, setSelectedSection] = useState<string>('全部');
@@ -222,13 +225,16 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({ onStartPractice }) => 
                   )}
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() => onStartPractice({ title: item.topic, pointIds: [item.id] })}
-                  className="shrink-0 rounded-xl bg-[var(--primary-soft)] px-2.5 py-1 text-[11px] font-extrabold text-[var(--primary-dark)] cursor-pointer active:scale-95"
-                >
-                  练
-                </button>
+                <div className="flex items-center gap-1.5 shrink-0">
+                  {audioEnabled && <SpeakButton point={item} compact />}
+                  <button
+                    type="button"
+                    onClick={() => onStartPractice({ title: item.topic, pointIds: [item.id] })}
+                    className="shrink-0 rounded-xl bg-[var(--primary-soft)] px-2.5 py-1 text-[11px] font-extrabold text-[var(--primary-dark)] cursor-pointer active:scale-95"
+                  >
+                    练
+                  </button>
+                </div>
               </div>
 
               <p className="text-[14.5px] leading-[1.85] text-[#433226]">

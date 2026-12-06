@@ -1,7 +1,9 @@
 import React, { useMemo } from 'react';
-import { ArrowRight, Brain, Cloud, CloudOff, Flame, Loader2, Shuffle, Target } from 'lucide-react';
+import { ArrowRight, Brain, Cloud, CloudOff, Flame, Headphones, Loader2, Shuffle, Target } from 'lucide-react';
 import { useAppStore } from '../store/useAppStore';
 import { buildReviewSchedule } from '../engine/ebbinghaus';
+import { isAudioFeatureEnabled } from '../engine/updateService';
+import { AI_AUDIO_ID_LIST } from '../data/audioManifest';
 import { Mascot } from '../components/Mascot';
 import type { PracticeMode } from '../types';
 
@@ -18,6 +20,7 @@ export interface PracticeLaunchConfig {
 interface HomePageProps {
   onStartPractice: (config: PracticeLaunchConfig) => void;
   onGoReview: () => void;
+  onOpenAudio?: () => void;
 }
 
 const CHAPTER_BARS = [
@@ -37,7 +40,7 @@ const CHAPTER_DOTS = [
   'bg-[#FFF1EC] text-[#D45538]',
 ];
 
-export const HomePage: React.FC<HomePageProps> = ({ onStartPractice, onGoReview }) => {
+export const HomePage: React.FC<HomePageProps> = ({ onStartPractice, onGoReview, onOpenAudio }) => {
   const {
     bank,
     ebbinghaus,
@@ -103,6 +106,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onStartPractice, onGoReview 
 
   const mascotMood =
     schedule.dueList.length > 0 ? 'study' : todayStats.practicedCount >= 10 ? 'celebrate' : 'happy';
+  const audioEnabled = isAudioFeatureEnabled(authSession?.usernameKey);
 
   const modes: Array<{ key: PracticeMode; label: string }> = [
     { key: 'pick', label: '点选' },
@@ -216,6 +220,32 @@ export const HomePage: React.FC<HomePageProps> = ({ onStartPractice, onGoReview 
               开始随机挖空
             </button>
           </section>
+
+          {audioEnabled && onOpenAudio && (
+            <button
+              type="button"
+              onClick={onOpenAudio}
+              className="w-full rounded-[20px] border-2 border-[#BDECD5] bg-[#E9FBF2] px-4 py-3.5 flex items-center justify-between gap-2 cursor-pointer active:scale-[0.99] text-left"
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#34B37E] text-white shadow-xs">
+                  <Headphones className="h-5 w-5" />
+                </div>
+                <div className="min-w-0">
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-sm font-extrabold text-[#165E40]">磨耳朵连播</span>
+                    <span className="rounded-md bg-white/90 px-1.5 py-0.5 text-[10px] font-extrabold text-[#1D7F57]">
+                      AI 语音 · {AI_AUDIO_ID_LIST.length}条测试
+                    </span>
+                  </div>
+                  <div className="text-[11px] font-bold text-[#2E7D5B] truncate">
+                    真人播音级朗读 · 支持倍速、重复与锁屏连播
+                  </div>
+                </div>
+              </div>
+              <ArrowRight className="h-4 w-4 text-[#259164] shrink-0" />
+            </button>
+          )}
 
           {schedule.activeList.length > 0 && schedule.dueList.length === 0 && (
             <button

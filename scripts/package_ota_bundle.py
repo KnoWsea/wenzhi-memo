@@ -34,21 +34,36 @@ def ensure_pwa_icons():
     print("Generated PWA & iOS Apple Touch Icons in public/")
 
 
-def package_dist(version: str):
+def package_dist(version: str, beta: bool = False):
     if not os.path.isdir(DIST_DIR):
         raise SystemExit("dist/ not found; run npm run build first")
 
-    # 1. 发布 docs/app/（iOS Safari 一键添加到主屏幕独立版）
-    if os.path.exists(DOCS_APP_DIR):
-        shutil.rmtree(DOCS_APP_DIR)
-    shutil.copytree(DIST_DIR, DOCS_APP_DIR)
-    print(f"Synced iOS/Web PWA app to {DOCS_APP_DIR}")
+    app_dir = os.path.join(BASE, "docs", "beta") if beta else DOCS_APP_DIR
+    ota_dir = os.path.join(BASE, "docs", "beta", "ota") if beta else DOCS_OTA_DIR
 
-    # 2. 打包 ~200KB OTA 热更新压缩包
-    os.makedirs(DOCS_OTA_DIR, exist_ok=True)
-    # 清理旧版 zip 只留当前和最新两份
+    # 1. 发布 PWA 静态站（beta 独立发布到 docs/beta/，完全不碰正式版 docs/app/）
+    os.makedirs(app_dir, exist_ok=True)
+    for name in os.listdir(app_dir):
+        if beta and name in ("ota", "version.json"):
+            continue
+        p = os.path.join(app_dir, name)
+        if os.path.isdir(p):
+            shutil.rmtree(p)
+        else:
+            os.remove(p)
+    for name in os.listdir(DIST_DIR):
+        src = os.path.join(DIST_DIR, name)
+        dst = os.path.join(app_dir, name)
+        if os.path.isdir(src):
+            shutil.copytree(src, dst)
+        else:
+            shutil.copy2(src, dst)
+    print(f"Synced {'BETA' if beta else 'PROD'} iOS/Web PWA app to {app_dir}")
+
+    # 2. 打包 ~340KB OTA 热更新压缩包
+    os.makedirs(ota_dir, exist_ok=True)
     zip_name = f"bundle-v{version}.zip"
-    zip_path = os.path.join(DOCS_OTA_DIR, zip_name)
+    zip_path = os.path.join(ota_dir, zip_name)
     with zipfile.ZipFile(zip_path, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as zf:
         for root, _, files in os.walk(DIST_DIR):
             for fn in files:
@@ -56,7 +71,7 @@ def package_dist(version: str):
                 rel = os.path.relpath(full, DIST_DIR).replace("\\", "/")
                 zf.write(full, rel)
     sz_kb = os.path.getsize(zip_path) / 1024.0
-    print(f"Built OTA bundle: {zip_path} ({sz_kb:.1f} KB)")
+    print(f"Built {'BETA' if beta else 'PROD'} OTA bundle: {zip_path} ({sz_kb:.1f} KB)")
 
 
 if __name__ == "__main__":
@@ -65,4 +80,7 @@ if __name__ == "__main__":
         ensure_pwa_icons()
     elif mode == "package":
         ver = sys.argv[2] if len(sys.argv) > 2 else "1.0.5"
-        package_dist(ver)
+        package_dist(ver, beta=False)
+    elif mode == "package-beta":
+        ver = sys.argv[2] if len(sys.argv) > 2 else "1.0.17.1"
+        package_dist(ver, beta=True)

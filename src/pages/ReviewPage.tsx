@@ -8,6 +8,8 @@ import {
   formatRelativeReviewTime,
 } from '../engine/ebbinghaus';
 import { Mascot } from '../components/Mascot';
+import { SpeakButton } from '../components/SpeakButton';
+import { isAudioFeatureEnabled } from '../engine/updateService';
 import type { EbbinghausRecord } from '../types';
 import type { PracticeLaunchConfig } from './HomePage';
 
@@ -46,7 +48,8 @@ function shortChapterName(chapter: string): string {
 }
 
 export const ReviewPage: React.FC<ReviewPageProps> = ({ onStartPractice }) => {
-  const { bank, ebbinghaus, pointsById, removeWrongItem, showToast } = useAppStore();
+  const { bank, ebbinghaus, pointsById, authSession, removeWrongItem, showToast } = useAppStore();
+  const audioEnabled = isAudioFeatureEnabled(authSession?.usernameKey);
   const [now, setNow] = useState(() => Date.now());
   const [selectedChapter, setSelectedChapter] = useState<string>('全部');
   const [groupMode, setGroupMode] = useState<'chapter' | 'time'>('chapter');
@@ -178,6 +181,7 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({ onStartPractice }) => {
             )}
           </div>
           <div className="flex items-center gap-1 shrink-0">
+            {audioEnabled && <SpeakButton point={pt} compact />}
             <button
               type="button"
               onClick={() => {

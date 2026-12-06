@@ -7,6 +7,30 @@ export const CURRENT_VERSION_CODE = 105;
 export const CURRENT_BUNDLE_VERSION = '1.0.16';
 export const DEFAULT_GITHUB_REPO = 'KnoWsea/wenzhi-memo';
 
+const envMeta = (import.meta as ImportMeta & { env?: Record<string, string | undefined> }).env ?? {};
+export const IS_BETA_CHANNEL = envMeta.VITE_CHANNEL === 'beta';
+export const EFFECTIVE_APP_VERSION = envMeta.VITE_BETA_VERSION || CURRENT_APP_VERSION;
+export const EFFECTIVE_BUNDLE_VERSION = envMeta.VITE_BETA_VERSION || CURRENT_BUNDLE_VERSION;
+export const BETA_ACCOUNT_KEYS = new Set(['bingbing']);
+export const BETA_MANIFEST_URL = 'https://knowsea.github.io/wenzhi-memo/beta/version.json';
+
+export function isCanaryAccount(usernameKey?: string | null): boolean {
+  if (!usernameKey) return false;
+  return BETA_ACCOUNT_KEYS.has(usernameKey.trim().toLowerCase());
+}
+
+/**
+ * 音频朗读与磨耳朵连播灰度开关：
+ * - beta 测试通道构建，或登录测试账号 bingbing 时开启
+ * - 正式通道下的普通账号（如老丢丢）不受影响，待验证满意后全量开放
+ */
+export function isAudioFeatureEnabled(usernameKey?: string | null): boolean {
+  if (IS_BETA_CHANNEL) return true;
+  if (isCanaryAccount(usernameKey)) return true;
+  if (typeof window !== 'undefined' && window.location.pathname.includes('/beta')) return true;
+  return false;
+}
+
 export interface ApkDownloadProgress {
   progress: number;
   downloadedBytes: number;
@@ -65,15 +89,16 @@ function parseGithubRepo(source: string): { owner: string; repo: string } | null
   return { owner: m[1], repo: m[2] };
 }
 
-function buildVersionCandidateUrls(source: string, ts: number): string[] {
+function buildVersionCandidateUrls(source: string, ts: number, useBetaChannel = false): string[] {
   const gh = parseGithubRepo(source);
   if (gh) {
     const ownerLower = gh.owner.toLowerCase();
+    const manifestRel = useBetaChannel ? 'beta/version.json' : 'version.json';
     return [
-      `https://${ownerLower}.github.io/${gh.repo}/version.json?t=${ts}`,
-      `https://fastly.jsdelivr.net/gh/${gh.owner}/${gh.repo}@main/docs/version.json?t=${ts}`,
-      `https://gcore.jsdelivr.net/gh/${gh.owner}/${gh.repo}@main/docs/version.json?t=${ts}`,
-      `https://raw.githubusercontent.com/${gh.owner}/${gh.repo}/main/docs/version.json?t=${ts}`,
+      `https://${ownerLower}.github.io/${gh.repo}/${manifestRel}?t=${ts}`,
+      `https://fastly.jsdelivr.net/gh/${gh.owner}/${gh.repo}@main/docs/${manifestRel}?t=${ts}`,
+      `https://gcore.jsdelivr.net/gh/${gh.owner}/${gh.repo}@main/docs/${manifestRel}?t=${ts}`,
+      `https://raw.githubusercontent.com/${gh.owner}/${gh.repo}/main/docs/${manifestRel}?t=${ts}`,
     ];
   }
   const base = normalizeSource(source);
@@ -193,11 +218,13 @@ function isRemoteVersionNewer(remote?: string, local?: string): boolean {
 
 export async function checkServerUpdate(
   source: string,
-  currentDataVersion: string
+  currentDataVersion: string,
+  usernameKey?: string | null
 ): Promise<UpdateCheckResult> {
   const checkedAt = Date.now();
   const effectiveSource = normalizeSource(source) || DEFAULT_GITHUB_REPO;
-  const urls = buildVersionCandidateUrls(effectiveSource, checkedAt);
+  const useBeta = IS_BETA_CHANNEL || isCanaryAccount(usernameKey);
+  const urls = buildVersionCandidateUrls(effectiveSource, checkedAt, useBeta);
   let lastError = '网络异常';
 
   for (const url of urls) {
@@ -226,7 +253,7 @@ export async function checkServerUpdate(
       const hasAppUpdate = platform !== 'web' && data.versionCode > CURRENT_VERSION_CODE;
       const hasBundleUpdate = Boolean(
         !hasAppUpdate &&
-          isRemoteVersionNewer(data.bundleVersion, CURRENT_BUNDLE_VERSION) &&
+          isRemoteVersionNewer(data.bundleVersion, EFFECTIVE_BUNDLE_VERSION) &&
           (data.bundleUrl || (data.bundleUrls && data.bundleUrls.length > 0) || platform === 'web')
       );
       const hasDataUpdate = Boolean(

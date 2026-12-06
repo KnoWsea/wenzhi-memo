@@ -5,6 +5,7 @@ import { IosInstallTip } from './components/IosInstallTip';
 import { BottomNav, type TabKey } from './components/BottomNav';
 import { HomePage, type PracticeLaunchConfig } from './pages/HomePage';
 import { PracticePage } from './pages/PracticePage';
+import { AudioPlayerPage } from './pages/AudioPlayerPage';
 import { ReviewPage } from './pages/ReviewPage';
 import { LibraryPage } from './pages/LibraryPage';
 import { AboutPage } from './pages/AboutPage';
@@ -16,6 +17,7 @@ const MainShell: React.FC = () => {
   const { ready, authSession, ebbinghaus, updateCheck, toastMessage } = useAppStore();
   const [activeTab, setActiveTab] = useState<TabKey>('home');
   const [practiceConfig, setPracticeConfig] = useState<PracticeLaunchConfig | null>(null);
+  const [audioPlayerOpen, setAudioPlayerOpen] = useState(false);
 
   const dueCount = useMemo(() => buildReviewSchedule(ebbinghaus).dueList.length, [ebbinghaus]);
   const hasUpdateDot = Boolean(
@@ -62,7 +64,9 @@ const MainShell: React.FC = () => {
       )}
 
       {/* 页面视图 */}
-      {practiceConfig ? (
+      {audioPlayerOpen ? (
+        <AudioPlayerPage onExit={() => setAudioPlayerOpen(false)} />
+      ) : practiceConfig ? (
         <PracticePage
           config={practiceConfig}
           onExit={() => setPracticeConfig(null)}
@@ -78,6 +82,7 @@ const MainShell: React.FC = () => {
               <HomePage
                 onStartPractice={(cfg) => setPracticeConfig(cfg)}
                 onGoReview={() => setActiveTab('review')}
+                onOpenAudio={() => setAudioPlayerOpen(true)}
               />
             )}
             {activeTab === 'review' && (

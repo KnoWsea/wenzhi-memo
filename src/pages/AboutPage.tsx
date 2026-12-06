@@ -17,8 +17,11 @@ import {
 } from 'lucide-react';
 import { useAppStore } from '../store/useAppStore';
 import {
-  CURRENT_APP_VERSION,
+  BETA_MANIFEST_URL,
   DEFAULT_GITHUB_REPO,
+  EFFECTIVE_APP_VERSION,
+  IS_BETA_CHANNEL,
+  isCanaryAccount,
 } from '../engine/updateService';
 import {
   buildSyncInviteLink,
@@ -307,7 +310,12 @@ export const AboutPage: React.FC = () => {
         <Mascot mood={hasNewVersion ? 'update' : 'happy'} size={72} className="mx-auto" />
         <h1 className="text-lg md:text-xl font-extrabold text-[#433226]">老丢丢背诵</h1>
         <div className="inline-flex items-center gap-2 rounded-full bg-[var(--bg-cream)] border border-[var(--border-soft)] px-3 py-1 text-xs font-bold text-[#836C5B] tabular-nums">
-          <span>v{CURRENT_APP_VERSION}</span>
+          <span>v{EFFECTIVE_APP_VERSION}</span>
+          {IS_BETA_CHANNEL && (
+            <span className="rounded-md bg-[#EEF5FF] px-1.5 py-0.5 text-[10px] font-extrabold text-[#3272D4]">
+              测试版
+            </span>
+          )}
           <span>·</span>
           <span>题库 {bank.dataVersion}</span>
         </div>
@@ -472,7 +480,29 @@ export const AboutPage: React.FC = () => {
             </div>
 
             <div className="space-y-1.5">
-              <div className="text-[11px] font-bold text-[#836C5B]">GitHub 更新仓库 / 地址</div>
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[11px] font-bold text-[#836C5B]">GitHub 更新仓库 / 地址</span>
+                {(IS_BETA_CHANNEL || isCanaryAccount(authSession?.usernameKey)) && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const nextSrc =
+                        serverDraft === BETA_MANIFEST_URL ? DEFAULT_GITHUB_REPO : BETA_MANIFEST_URL;
+                      setServerDraft(nextSrc);
+                      updateSettings({ updateServerUrl: nextSrc });
+                      showToast(
+                        nextSrc === BETA_MANIFEST_URL
+                          ? '已切换为 bingbing 测试通道'
+                          : '已切回默认更新源'
+                      );
+                      window.setTimeout(() => void triggerCheckUpdate(true), 80);
+                    }}
+                    className="text-[11px] font-extrabold text-[#3272D4] cursor-pointer"
+                  >
+                    {serverDraft === BETA_MANIFEST_URL ? '切回正式源' : '一键填测试通道'}
+                  </button>
+                )}
+              </div>
               <div className="flex gap-2">
                 <input
                   type="text"

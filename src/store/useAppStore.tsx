@@ -898,7 +898,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     async (manual = false): Promise<UpdateCheckResult> => {
       setCheckingUpdate(true);
       try {
-        const res = await checkServerUpdate(settings.updateServerUrl, bank.dataVersion);
+        const res = await checkServerUpdate(
+          settings.updateServerUrl,
+          bank.dataVersion,
+          authSession?.usernameKey
+        );
         setUpdateCheck(res);
         if (res.hasAppUpdate || res.hasBundleUpdate || res.hasDataUpdate) {
           if (manual) {
@@ -916,7 +920,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         setCheckingUpdate(false);
       }
     },
-    [settings.updateServerUrl, bank.dataVersion, showToast]
+    [settings.updateServerUrl, bank.dataVersion, authSession?.usernameKey, showToast]
   );
 
   // 自动检查更新：应用启动 + 每 60 秒轮询 + App 从后台切回前台时立即检查

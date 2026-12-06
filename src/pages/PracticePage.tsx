@@ -18,7 +18,10 @@ import {
   type GeneratedClozeExercise,
 } from '../engine/clozeEngine';
 import { EBBINGHAUS_STAGES, type ReviewOutcome } from '../engine/ebbinghaus';
+import { audioEngine } from '../engine/audioEngine';
+import { isAudioFeatureEnabled } from '../engine/updateService';
 import { Mascot } from '../components/Mascot';
+import { SpeakButton } from '../components/SpeakButton';
 import type { ClozeDensity, PracticeMode } from '../types';
 import type { PracticeLaunchConfig } from './HomePage';
 
@@ -63,10 +66,13 @@ export const PracticePage: React.FC<PracticePageProps> = ({ config, onExit, onGo
     ebbinghaus,
     settings,
     lastMasks,
+    authSession,
     updateSettings,
     recordAttempt,
     rememberMask,
   } = useAppStore();
+
+  const audioEnabled = isAudioFeatureEnabled(authSession?.usernameKey);
 
   const initialEntriesRef = useRef<QueueEntry[]>(
     config.pointIds.filter((id) => pointsById.has(id)).map((pointId) => ({ pointId }))
@@ -111,6 +117,13 @@ export const PracticePage: React.FC<PracticePageProps> = ({ config, onExit, onGo
   const [exercise, setExercise] = useState<GeneratedClozeExercise | null>(null);
   const historyRef = useRef<Record<number, CardSnapshot>>({});
   const lastRerollRef = useRef(0);
+
+  // 切题或退出练习页时自动停止单卡朗读，避免声音串到下一题
+  useEffect(() => {
+    return () => {
+      audioEngine.stop();
+    };
+  }, [index]);
 
   const buildFreshExercise = useCallback(
     (pointId: string, density: ClozeDensity, prevSig?: string) => {
@@ -709,7 +722,10 @@ export const PracticePage: React.FC<PracticePageProps> = ({ config, onExit, onGo
                 </span>
               )}
             </div>
-            <span className="text-[11px] md:text-xs font-semibold text-[#B49A86] shrink-0">P.{currentPoint.page}</span>
+            <div className="flex items-center gap-1.5 shrink-0">
+              {audioEnabled && <SpeakButton point={currentPoint} compact />}
+              <span className="text-[11px] md:text-xs font-semibold text-[#B49A86]">P.{currentPoint.page}</span>
+            </div>
           </div>
 
           <div className="text-[17px] md:text-[20px] leading-[1.85] md:leading-[1.95] text-[#433226] font-semibold tracking-wide break-words">
@@ -850,7 +866,10 @@ export const PracticePage: React.FC<PracticePageProps> = ({ config, onExit, onGo
                 </span>
               )}
             </div>
-            <span className="text-[11px] md:text-xs font-semibold text-[#B49A86] shrink-0">P.{currentPoint.page}</span>
+            <div className="flex items-center gap-1.5 shrink-0">
+              {audioEnabled && <SpeakButton point={currentPoint} compact />}
+              <span className="text-[11px] md:text-xs font-semibold text-[#B49A86]">P.{currentPoint.page}</span>
+            </div>
           </div>
 
           {/* 知识点正文 + 极简空位 */}

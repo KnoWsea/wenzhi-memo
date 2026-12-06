@@ -1,0 +1,613 @@
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  ArrowLeft,
+  ChevronDown,
+  ChevronUp,
+  Headphones,
+  ListMusic,
+  Loader2,
+  Moon,
+  Pause,
+  Play,
+  Repeat,
+  Shuffle,
+  SkipBack,
+  SkipForward,
+  Sparkles,
+  Volume2,
+} from 'lucide-react';
+import { useAppStore } from '../store/useAppStore';
+import {
+  audioEngine,
+  hasAiAudio,
+  PLAYBACK_RATES,
+  useAudioState,
+  type PlaybackRate,
+} from '../engine/audioEngine';
+import type { KnowledgePoint } from '../types';
+
+interface AudioPlayerPageProps {
+  onExit: () => void;
+}
+
+type PlaylistKey = 'ai_sample' | 'wrong_book' | string;
+
+function formatSec(sec: number): string {
+  if (!Number.isFinite(sec) || sec <= 0) return '0:00';
+  const s = Math.floor(sec);
+  const m = Math.floor(s / 60);
+  const rem = s % 60;
+  return `${m}:${String(rem).padStart(2, '0')}`;
+}
+
+function shortChapter(chapter: string): string {
+  return chapter.replace(/^第[一二三四五六七八九十百\d]+章\s*/, '');
+}
+
+export const AudioPlayerPage: React.FC<AudioPlayerPageProps> = ({ onExit }) => {
+  const { bank, ebbinghaus, pointsById } = useAppStore();
+  const audio = useAudioState();
+
+  const [selectedList, setSelectedList] = useState<PlaylistKey>('ai_sample');
+  const [currentIdx, setCurrentIdx] = useState(0);
+  const [repeatCount, setRepeatCount] = useState<1 | 2 | 3>(1);
+  const [shuffleMode, setShuffleMode] = useState(false);
+  const [sleepMinutes, setSleepMinutes] = useState<0 | 15 | 30>(0);
+  const [sleepEndAt, setSleepEndAt] = useState<number | null>(null);
+  const [sleepRemainText, setSleepRemainText] = useState('');
+  const [showQueue, setShowQueue] = useState(true);
+
+  const repeatDoneRef = useRef(0);
+  const gapTimerRef = useRef<number | null>(null);
+  const currentIdxRef = useRef(0);
+  const itemsRef = useRef<KnowledgePoint[]>([]);
+  const repeatCountRef = useRef<1 | 2 | 3>(1);
+  const shuffleRef = useRef(false);
+
+  const aiSampleItems = useMemo(
+    () => bank.items.filter((x) => hasAiAudio(x.id)),
+    [bank.items]
+  );
+
+  const wrongBookItems = useMemo(() => {
+    return Object.values(ebbinghaus)
+      .filter((r) => !r.mastered)
+      .sort((a, b) => a.nextReviewAt - b.nextReviewAt)
+      .map((r) => pointsById.get(r.pointId))
+      .filter((x): x is KnowledgePoint => Boolean(x));
+  }, [ebbinghaus, pointsById]);
+
+  const chapterLists = useMemo(() => {
+    const map = new Map<string, { name: string; shortName: string; items: KnowledgePoint[]; aiCount: number }>();
+    for (const item of bank.items) {
+      let entry = map.get(item.chapter);
+      if (!entry) {
+        entry = {
+          name: item.chapter,
+          shortName: shortChapter(item.chapter),
+          items: [],
+          aiCount: 0,
+        };
+        map.set(item.chapter, entry);
+      }
+      entry.items.push(item);
+      if (hasAiAudio(item.id)) entry.aiCount += 1;
+    }
+    return Array.from(map.values());
+  }, [bank.items]);
+
+  const activeItems = useMemo(() => {
+    if (selectedList === 'ai_sample') return aiSampleItems;
+    if (selectedList === 'wrong_book') return wrongBookItems;
+    const ch = chapterLists.find((c) => c.name === selectedList);
+    if (!ch) return aiSampleItems;
+    // 有 AI 语音的排在最前面，方便测试时一进章节就能先听到真人语音
+    return [...ch.items].sort((a, b) => Number(hasAiAudio(b.id)) - Number(hasAiAudio(a.id)));
+  }, [selectedList, aiSampleItems, wrongBookItems, chapterLists]);
+
+  useEffect(() => {
+    itemsRef.current = activeItems;
+  }, [activeItems]);
+
+  useEffect(() => {
+    currentIdxRef.current = currentIdx;
+  }, [currentIdx]);
+
+  useEffect(() => {
+    repeatCountRef.current = repeatCount;
+  }, [repeatCount]);
+
+  useEffect(() => {
+    shuffleRef.current = shuffleMode;
+  }, [shuffleMode]);
+
+  const clearGapTimer = () => {
+    if (gapTimerRef.current !== null) {
+      window.clearTimeout(gapTimerRef.current);
+      gapTimerRef.current = null;
+    }
+  };
+
+  const playAtIndex = useCallback((idx: number, resetRepeat = true) => {
+    clearGapTimer();
+    const list = itemsRef.current;
+    if (list.length === 0) return;
+    const safeIdx = ((idx % list.length) + list.length) % list.length;
+    setCurrentIdx(safeIdx);
+    currentIdxRef.current = safeIdx;
+    if (resetRepeat) {
+      repeatDoneRef.current = 0;
+    }
+
+    const pt = list[safeIdx];
+    void audioEngine.playPoint(pt, {
+      onEnded: () => {
+        repeatDoneRef.current += 1;
+        if (repeatDoneRef.current < repeatCountRef.current) {
+          gapTimerRef.current = window.setTimeout(() => {
+            playAtIndex(currentIdxRef.current, false);
+          }, 550);
+          return;
+        }
+        // 自动切下一条
+        const curList = itemsRef.current;
+        if (curList.length === 0) return;
+        let nextIdx = currentIdxRef.current + 1;
+        if (shuffleRef.current && curList.length > 1) {
+          do {
+            nextIdx = Math.floor(Math.random() * curList.length);
+          } while (nextIdx === currentIdxRef.current);
+        } else if (nextIdx >= curList.length) {
+          nextIdx = 0;
+        }
+        gapTimerRef.current = window.setTimeout(() => {
+          playAtIndex(nextIdx, true);
+        }, 650);
+      },
+    });
+  }, []);
+
+  // 注册锁屏/蓝牙耳机上一曲、下一曲控制
+  useEffect(() => {
+    audioEngine.setMediaNavHandlers({
+      onPrev: () => playAtIndex(currentIdxRef.current - 1, true),
+      onNext: () => playAtIndex(currentIdxRef.current + 1, true),
+    });
+    return () => {
+      clearGapTimer();
+      audioEngine.setMediaNavHandlers({});
+      audioEngine.stop();
+    };
+  }, [playAtIndex]);
+
+  // 睡眠定时倒计时
+  useEffect(() => {
+    if (!sleepEndAt) {
+      setSleepRemainText('');
+      return;
+    }
+    const tick = () => {
+      const diff = sleepEndAt - Date.now();
+      if (diff <= 0) {
+        clearGapTimer();
+        audioEngine.stop();
+        setSleepMinutes(0);
+        setSleepEndAt(null);
+        setSleepRemainText('');
+        return;
+      }
+      setSleepRemainText(formatSec(diff / 1000));
+    };
+    tick();
+    const timer = window.setInterval(tick, 1000);
+    return () => window.clearInterval(timer);
+  }, [sleepEndAt]);
+
+  const currentPoint = activeItems[currentIdx];
+  const isCurrentActive = Boolean(currentPoint && audio.activePointId === currentPoint.id);
+  const isPlaying = isCurrentActive && audio.status === 'playing';
+  const isLoading = isCurrentActive && audio.status === 'loading';
+  const isPaused = isCurrentActive && audio.status === 'paused';
+
+  const handleMainPlayToggle = () => {
+    if (!currentPoint) return;
+    if (isPlaying) {
+      clearGapTimer();
+      audioEngine.pause();
+    } else if (isPaused && audio.sourceKind === 'ai') {
+      audioEngine.resume();
+    } else {
+      playAtIndex(currentIdx, true);
+    }
+  };
+
+  const handleCycleRate = () => {
+    const idx = PLAYBACK_RATES.indexOf(audio.rate);
+    const next: PlaybackRate = PLAYBACK_RATES[(idx + 1) % PLAYBACK_RATES.length];
+    audioEngine.setRate(next);
+  };
+
+  const handleCycleRepeat = () => {
+    setRepeatCount((r) => (r === 1 ? 2 : r === 2 ? 3 : 1));
+  };
+
+  const handleCycleSleep = () => {
+    const next: 0 | 15 | 30 = sleepMinutes === 0 ? 15 : sleepMinutes === 15 ? 30 : 0;
+    setSleepMinutes(next);
+    setSleepEndAt(next > 0 ? Date.now() + next * 60 * 1000 : null);
+  };
+
+  const renderClozeReadable = (item: KnowledgePoint) => {
+    if (item.blanks.length === 0) return item.content;
+    const parts: React.ReactNode[] = [];
+    let cursor = 0;
+    const sorted = [...item.blanks].sort((a, b) => a.start - b.start);
+    sorted.forEach((b, idx) => {
+      if (b.start > cursor) {
+        parts.push(<span key={`t-${idx}`}>{item.content.slice(cursor, b.start)}</span>);
+      }
+      parts.push(
+        <mark
+          key={`b-${idx}`}
+          className="rounded-md bg-[#FFF0C8] px-1 py-0.5 text-[#7A4400] font-bold"
+        >
+          {item.content.slice(b.start, b.end)}
+        </mark>
+      );
+      cursor = b.end;
+    });
+    if (cursor < item.content.length) {
+      parts.push(<span key="tail">{item.content.slice(cursor)}</span>);
+    }
+    return parts;
+  };
+
+  const progressPct =
+    isCurrentActive && audio.duration > 0
+      ? Math.min(100, Math.round((audio.currentTime / audio.duration) * 100))
+      : 0;
+
+  return (
+    <div className="mx-auto max-w-md md:max-w-2xl lg:max-w-3xl px-4 md:px-6 pt-3 md:pt-6 pb-14 space-y-4">
+      {/* 顶栏 */}
+      <div className="flex items-center justify-between gap-2">
+        <button
+          type="button"
+          onClick={() => {
+            clearGapTimer();
+            audioEngine.stop();
+            onExit();
+          }}
+          className="flex h-10 w-10 items-center justify-center rounded-2xl border border-[#F1E3D5] bg-white text-[#433226] cursor-pointer active:scale-95"
+          aria-label="返回"
+        >
+          <ArrowLeft className="h-5 w-5" />
+        </button>
+
+        <div className="flex items-center gap-1.5">
+          <Headphones className="h-4 w-4 text-[#4F92F5]" />
+          <h1 className="text-base font-extrabold text-[#433226]">磨耳朵连播</h1>
+          <span className="rounded-full bg-[#EEF5FF] px-2 py-0.5 text-[10px] font-extrabold text-[#3272D4]">
+            BETA
+          </span>
+        </div>
+
+        <span className="rounded-xl bg-[#FFF6E8] px-2.5 py-1 text-xs font-extrabold text-[#C8761A] tabular-nums">
+          {activeItems.length > 0 ? `${currentIdx + 1}/${activeItems.length}` : '0/0'}
+        </span>
+      </div>
+
+      {/* 歌单/播单切换胶囊 */}
+      <div className="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+        <button
+          type="button"
+          onClick={() => {
+            clearGapTimer();
+            audioEngine.stop();
+            setSelectedList('ai_sample');
+            setCurrentIdx(0);
+          }}
+          className={`shrink-0 inline-flex items-center gap-1 rounded-xl px-3 py-1.5 text-xs font-bold cursor-pointer ${
+            selectedList === 'ai_sample'
+              ? 'bg-[#433226] text-white'
+              : 'bg-white text-[#5D493A] border border-[#F1E3D5]'
+          }`}
+        >
+          <Sparkles className="h-3.5 w-3.5 text-[#34B37E]" />
+          <span>AI 语音精选 ({aiSampleItems.length})</span>
+        </button>
+
+        {wrongBookItems.length > 0 && (
+          <button
+            type="button"
+            onClick={() => {
+              clearGapTimer();
+              audioEngine.stop();
+              setSelectedList('wrong_book');
+              setCurrentIdx(0);
+            }}
+            className={`shrink-0 rounded-xl px-3 py-1.5 text-xs font-bold cursor-pointer ${
+              selectedList === 'wrong_book'
+                ? 'bg-[#433226] text-white'
+                : 'bg-white text-[#D94B63] border border-[#FAD2DB]'
+            }`}
+          >
+            错题本 ({wrongBookItems.length})
+          </button>
+        )}
+
+        {chapterLists.map((ch) => (
+          <button
+            key={ch.name}
+            type="button"
+            onClick={() => {
+              clearGapTimer();
+              audioEngine.stop();
+              setSelectedList(ch.name);
+              setCurrentIdx(0);
+            }}
+            className={`shrink-0 rounded-xl px-3 py-1.5 text-xs font-bold cursor-pointer ${
+              selectedList === ch.name
+                ? 'bg-[#433226] text-white'
+                : 'bg-white text-[#836C5B] border border-[#F1E3D5]'
+            }`}
+          >
+            {ch.shortName}
+            {ch.aiCount > 0 ? ` · ${ch.aiCount}AI` : ''}
+          </button>
+        ))}
+      </div>
+
+      {/* 当前朗读卡片 */}
+      {currentPoint ? (
+        <section className="mochi-card p-5 md:p-6 space-y-4">
+          <div className="flex items-center justify-between gap-2 flex-wrap">
+            <div className="flex items-center gap-1.5 min-w-0 flex-wrap">
+              <span className="rounded-lg bg-[#FFF6E8] px-2.5 py-0.5 text-xs font-bold text-[#C8761A] truncate max-w-[210px]">
+                {shortChapter(currentPoint.chapter)} · {currentPoint.topic}
+              </span>
+              {currentPoint.kind === 'choice' && (
+                <>
+                  <span className="rounded-lg bg-[#EEF5FF] px-2 py-0.5 text-[10px] font-extrabold text-[#3272D4]">
+                    {currentPoint.multi ? '多选' : '单选'}
+                  </span>
+                  {(currentPoint.correctAnswers?.length ?? 0) > 0 && (
+                    <span className="rounded-lg bg-[#E9FBF2] px-2 py-0.5 text-[10px] font-extrabold text-[#1D7F57]">
+                      答 {(currentPoint.correctAnswers ?? []).join('')}
+                    </span>
+                  )}
+                </>
+              )}
+            </div>
+
+            {hasAiAudio(currentPoint.id) ? (
+              <span className="shrink-0 inline-flex items-center gap-1 rounded-full bg-[#E9FBF2] border border-[#BDECD5] px-2.5 py-0.5 text-[11px] font-extrabold text-[#1D7F57]">
+                <Volume2 className="h-3 w-3" />
+                AI 真人语音
+              </span>
+            ) : (
+              <span className="shrink-0 rounded-full bg-[#FFF6E8] border border-[#F5E0BE] px-2.5 py-0.5 text-[11px] font-bold text-[#B87318]">
+                系统语音兜底
+              </span>
+            )}
+          </div>
+
+          <div className="rounded-2xl bg-[#FFF9F2] border border-[#F3E7DA] p-4 max-h-64 overflow-y-auto space-y-2.5">
+            <p className="text-[15.5px] md:text-[17px] leading-[1.9] text-[#433226] font-medium break-words">
+              {currentPoint.kind === 'choice' ? currentPoint.content : renderClozeReadable(currentPoint)}
+            </p>
+
+            {currentPoint.kind === 'choice' && currentPoint.options && (
+              <div className="space-y-1.5 pt-1">
+                {currentPoint.options.map((opt) => {
+                  const isRight = (currentPoint.correctAnswers ?? []).includes(opt.key);
+                  return (
+                    <div
+                      key={opt.key}
+                      className={`rounded-xl px-2.5 py-1.5 text-xs md:text-sm leading-relaxed flex items-start gap-1.5 ${
+                        isRight
+                          ? 'bg-[#E9FBF2] text-[#1D7F57] font-bold border border-[#BDECD5]'
+                          : 'bg-white/70 text-[#836C5B]'
+                      }`}
+                    >
+                      <span className="font-extrabold shrink-0">{opt.key}.</span>
+                      <span>{opt.text}</span>
+                    </div>
+                  );
+                })}
+                {currentPoint.examTip && (
+                  <div className="rounded-xl bg-white px-3 py-2 text-xs text-[#6E5949] leading-relaxed border border-[#F1E3D5]">
+                    <span className="font-extrabold text-[#C8761A]">解析：</span>
+                    {currentPoint.examTip}
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+
+          {/* 音频进度条 */}
+          <div className="space-y-1.5">
+            <div
+              className="h-2 w-full rounded-full bg-[#F3E7DA] overflow-hidden cursor-pointer"
+              onClick={(e) => {
+                if (!isCurrentActive || audio.duration <= 0) return;
+                const rect = e.currentTarget.getBoundingClientRect();
+                const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+                audioEngine.seek(ratio * audio.duration);
+              }}
+            >
+              <div
+                className="h-full rounded-full bg-[#4F92F5] transition-all duration-150"
+                style={{ width: `${progressPct}%` }}
+              />
+            </div>
+            <div className="flex items-center justify-between text-[11px] font-bold text-[#9B8574] tabular-nums">
+              <span>{isCurrentActive ? formatSec(audio.currentTime) : '0:00'}</span>
+              {audio.errorMsg ? (
+                <span className="text-[#D13352] truncate px-2">{audio.errorMsg}</span>
+              ) : (
+                <span>
+                  {isLoading
+                    ? '加载音频中...'
+                    : isPlaying
+                      ? repeatCount > 1
+                        ? `播放中 · 第 ${Math.min(repeatDoneRef.current + 1, repeatCount)}/${repeatCount} 遍`
+                        : '播放中 · 支持锁屏连播'
+                      : '点击播放开始磨耳朵'}
+                </span>
+              )}
+              <span>{isCurrentActive && audio.duration > 0 ? formatSec(audio.duration) : '--:--'}</span>
+            </div>
+          </div>
+
+          {/* 主控播放区 */}
+          <div className="flex items-center justify-center gap-6 pt-1">
+            <button
+              type="button"
+              onClick={() => playAtIndex(currentIdx - 1, true)}
+              className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#FFF6E8] text-[#5D493A] cursor-pointer active:scale-95"
+              aria-label="上一条"
+            >
+              <SkipBack className="h-5 w-5" />
+            </button>
+
+            <button
+              type="button"
+              onClick={handleMainPlayToggle}
+              className="mochi-btn-primary flex h-16 w-16 items-center justify-center rounded-full shadow-md"
+              aria-label={isPlaying ? '暂停' : '播放'}
+            >
+              {isLoading ? (
+                <Loader2 className="h-7 w-7 animate-spin" />
+              ) : isPlaying ? (
+                <Pause className="h-7 w-7 fill-current" />
+              ) : (
+                <Play className="h-7 w-7 fill-current ml-0.5" />
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => playAtIndex(currentIdx + 1, true)}
+              className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#FFF6E8] text-[#5D493A] cursor-pointer active:scale-95"
+              aria-label="下一条"
+            >
+              <SkipForward className="h-5 w-5" />
+            </button>
+          </div>
+
+          {/* 快捷控制栏：倍速 / 重复 / 随机 / 定时 */}
+          <div className="grid grid-cols-4 gap-2 pt-1">
+            <button
+              type="button"
+              onClick={handleCycleRate}
+              className="rounded-xl border border-[#F1E3D5] bg-[#FFF9F2] py-2 text-xs font-extrabold text-[#433226] cursor-pointer active:scale-95 tabular-nums"
+            >
+              {audio.rate}x 倍速
+            </button>
+
+            <button
+              type="button"
+              onClick={handleCycleRepeat}
+              className={`rounded-xl border py-2 text-xs font-extrabold cursor-pointer active:scale-95 flex items-center justify-center gap-1 ${
+                repeatCount > 1
+                  ? 'border-[#C7DFFC] bg-[#EEF5FF] text-[#3272D4]'
+                  : 'border-[#F1E3D5] bg-[#FFF9F2] text-[#5D493A]'
+              }`}
+            >
+              <Repeat className="h-3.5 w-3.5" />
+              读{repeatCount}遍
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setShuffleMode((v) => !v)}
+              className={`rounded-xl border py-2 text-xs font-extrabold cursor-pointer active:scale-95 flex items-center justify-center gap-1 ${
+                shuffleMode
+                  ? 'border-[#C7DFFC] bg-[#EEF5FF] text-[#3272D4]'
+                  : 'border-[#F1E3D5] bg-[#FFF9F2] text-[#5D493A]'
+              }`}
+            >
+              <Shuffle className="h-3.5 w-3.5" />
+              {shuffleMode ? '随机' : '顺序'}
+            </button>
+
+            <button
+              type="button"
+              onClick={handleCycleSleep}
+              className={`rounded-xl border py-2 text-xs font-extrabold cursor-pointer active:scale-95 flex items-center justify-center gap-1 tabular-nums ${
+                sleepMinutes > 0
+                  ? 'border-[#DFD5FA] bg-[#F3EEFF] text-[#6E4BD1]'
+                  : 'border-[#F1E3D5] bg-[#FFF9F2] text-[#5D493A]'
+              }`}
+            >
+              <Moon className="h-3.5 w-3.5" />
+              {sleepRemainText || (sleepMinutes > 0 ? `${sleepMinutes}分` : '定时')}
+            </button>
+          </div>
+        </section>
+      ) : (
+        <div className="mochi-card p-8 text-center text-sm font-bold text-[#836C5B]">
+          当前列表暂无可播条目
+        </div>
+      )}
+
+      {/* 播放列表 */}
+      {activeItems.length > 0 && (
+        <section className="mochi-card p-4 space-y-2.5">
+          <button
+            type="button"
+            onClick={() => setShowQueue((v) => !v)}
+            className="w-full flex items-center justify-between text-xs font-extrabold text-[#433226] cursor-pointer"
+          >
+            <span className="inline-flex items-center gap-1.5">
+              <ListMusic className="h-4 w-4 text-[#4F92F5]" />
+              当前播单（共 {activeItems.length} 条）
+            </span>
+            {showQueue ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+          </button>
+
+          {showQueue && (
+            <div className="max-h-72 overflow-y-auto space-y-1.5 pr-0.5">
+              {activeItems.slice(0, 60).map((item, idx) => {
+                const selected = idx === currentIdx;
+                const aiReady = hasAiAudio(item.id);
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => playAtIndex(idx, true)}
+                    className={`w-full rounded-xl px-3 py-2 text-left flex items-center gap-2.5 transition-colors cursor-pointer ${
+                      selected
+                        ? 'bg-[#EEF5FF] border border-[#9AC4FA]'
+                        : 'bg-[#FFF9F2] hover:bg-[#FFF2E4] border border-transparent'
+                    }`}
+                  >
+                    <span
+                      className={`w-6 text-center text-[11px] font-extrabold tabular-nums shrink-0 ${
+                        selected ? 'text-[#3272D4]' : 'text-[#A08A78]'
+                      }`}
+                    >
+                      {idx + 1}
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <div className="text-xs font-bold text-[#433226] truncate">{item.content}</div>
+                      <div className="text-[10px] font-semibold text-[#9B8574] truncate">
+                        {shortChapter(item.chapter)} · {item.topic}
+                      </div>
+                    </div>
+                    {aiReady && (
+                      <span className="shrink-0 rounded-md bg-[#E9FBF2] px-1.5 py-0.5 text-[10px] font-extrabold text-[#1D7F57]">
+                        AI
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </section>
+      )}
+    </div>
+  );
+};
