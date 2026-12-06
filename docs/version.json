@@ -1,19 +1,19 @@
 {
-  "appVersion": "1.0.19",
+  "appVersion": "1.0.20",
   "versionCode": 105,
-  "bundleVersion": "1.0.19",
-  "bundleUrl": "ota/bundle-v1.0.19.zip",
+  "bundleVersion": "1.0.20",
+  "bundleUrl": "ota/bundle-v1.0.20.zip",
   "bundleUrls": [
-    "https://fastly.jsdelivr.net/gh/KnoWsea/wenzhi-memo@main/docs/ota/bundle-v1.0.19.zip",
-    "https://gcore.jsdelivr.net/gh/KnoWsea/wenzhi-memo@main/docs/ota/bundle-v1.0.19.zip",
-    "https://knowsea.github.io/wenzhi-memo/ota/bundle-v1.0.19.zip",
-    "https://gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.19.zip"
+    "https://fastly.jsdelivr.net/gh/KnoWsea/wenzhi-memo@main/docs/ota/bundle-v1.0.20.zip",
+    "https://gcore.jsdelivr.net/gh/KnoWsea/wenzhi-memo@main/docs/ota/bundle-v1.0.20.zip",
+    "https://knowsea.github.io/wenzhi-memo/ota/bundle-v1.0.20.zip",
+    "https://gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.20.zip"
   ],
-  "dataVersion": "2026.12.06.3",
-  "updatedAt": "2026-12-06T22:36:30+08:00",
-  "releaseTitle": "新增：二十届五中全会考点",
+  "dataVersion": "2026.12.06.4",
+  "updatedAt": "2026-12-06T22:45:17+08:00",
+  "releaseTitle": "补充：五中全会《决定》全文考点",
   "releaseNotes": [
-    "新增第六章 二十届五中全会，共31条考点（依据官方公报）"
+    "第六章新增45条《决定》全文考点，含四大考验、四种危险、干部四练等"
   ],
   "forceUpdate": false,
   "androidDownloadUrl": "https://gh-proxy.com/https://github.com/KnoWsea/wenzhi-memo/releases/download/v1.0.5/wenzhi-memo-v1.0.5.apk",
