@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { AlertCircle, CheckCircle2, Clock, FolderKanban, Play, Trash2 } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Clock, FolderKanban, Play, Trash2, X } from 'lucide-react';
 import { useAppStore } from '../store/useAppStore';
 import {
   buildReviewSchedule,
@@ -52,6 +52,7 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({ onStartPractice }) => {
   const audioEnabled = isAudioFeatureEnabled(authSession?.usernameKey);
   const [now, setNow] = useState(() => Date.now());
   const [selectedChapter, setSelectedChapter] = useState<string>('全部');
+  const [selectedStage, setSelectedStage] = useState<number | null>(null);
   const [groupMode, setGroupMode] = useState<'chapter' | 'time'>('chapter');
   const [showMastered, setShowMastered] = useState(false);
 
@@ -134,10 +135,35 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({ onStartPractice }) => {
     return counts;
   }, [schedule.activeList]);
 
+  const selectedStageCfg =
+    selectedStage !== null ? EBBINGHAUS_STAGES[selectedStage] ?? null : null;
+
+  const visibleActiveList = useMemo(() => {
+    if (selectedStage === null) return schedule.activeList;
+    return schedule.activeList.filter(
+      (r) => Math.min(r.stage, EBBINGHAUS_STAGES.length - 1) === selectedStage
+    );
+  }, [schedule.activeList, selectedStage]);
+
+  const visibleDueList = useMemo(
+    () => visibleActiveList.filter((r) => r.nextReviewAt <= now),
+    [visibleActiveList, now]
+  );
+
+  const visibleBuckets = useMemo(() => {
+    if (selectedStage === null) return schedule.buckets;
+    return schedule.buckets.map((b) => ({
+      ...b,
+      items: b.items.filter(
+        (r) => Math.min(r.stage, EBBINGHAUS_STAGES.length - 1) === selectedStage
+      ),
+    }));
+  }, [schedule.buckets, selectedStage]);
+
   // 按模块分组（用于「全部」视角下的按模块清晰展示）
   const chapterGroups = useMemo(() => {
     const grouped = new Map<string, EbbinghausRecord[]>();
-    for (const rec of schedule.activeList) {
+    for (const rec of visibleActiveList) {
       const pt = pointsById.get(rec.pointId);
       if (!pt) continue;
       const arr = grouped.get(pt.chapter) ?? [];
@@ -151,7 +177,7 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({ onStartPractice }) => {
         return { ...ch, items, dueItems };
       })
       .filter((g) => g.items.length > 0);
-  }, [schedule.activeList, orderedChapters, pointsById, now]);
+  }, [visibleActiveList, orderedChapters, pointsById, now]);
 
   const selectedShortName =
     selectedChapter === '全部' ? '' : shortChapterName(selectedChapter);
@@ -360,31 +386,74 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({ onStartPractice }) => {
           </svg>
 
           <div className="grid grid-cols-4 md:grid-cols-8 gap-1.5 md:gap-2">
-            {EBBINGHAUS_STAGES.map((st, idx) => (
-              <div
-                key={st.stage}
-                className={`rounded-xl border px-1.5 py-1 text-center tabular-nums ${
-                  stageCounts[idx] > 0
-                    ? 'border-[#9AC4FA] bg-white text-[#2B4C7E]'
-                    : 'border-[#E6EFFC] bg-white/50 text-[#9CB0C9]'
-                }`}
-              >
-                <div className="text-[10px] font-bold">{st.shortLabel}</div>
-                <div className="text-xs font-extrabold">{stageCounts[idx]}</div>
-              </div>
-            ))}
+            {EBBINGHAUS_STAGES.map((st, idx) => {
+              const isSelected = selectedStage === st.stage;
+              const hasItems = stageCounts[idx] > 0;
+              return (
+                <button
+                  key={st.stage}
+                  type="button"
+                  onClick={() => setSelectedStage((prev) => (prev === st.stage ? null : st.stage))}
+                  aria-pressed={isSelected}
+                  className={`rounded-xl border px-1.5 py-1.5 text-center tabular-nums transition-all cursor-pointer active:scale-95 ${
+                    isSelected
+                      ? 'border-[#3272D4] bg-[#4F92F5] text-white shadow-xs ring-2 ring-[#9AC4FA]/70'
+                      : hasItems
+                        ? 'border-[#9AC4FA] bg-white text-[#2B4C7E] hover:bg-[#EEF5FF]'
+                        : 'border-[#E6EFFC] bg-white/60 text-[#9CB0C9] hover:border-[#C7DFFC]'
+                  }`}
+                >
+                  <div className="text-[10px] font-bold">{st.shortLabel}</div>
+                  <div className="text-xs font-extrabold">{stageCounts[idx]}</div>
+                </button>
+              );
+            })}
           </div>
+
+          {selectedStageCfg && (
+            <div className="flex items-center justify-between gap-2 rounded-xl bg-white/90 border border-[#CFE2FC] px-2.5 py-1.5 text-[11px]">
+              <span className="font-bold text-[#2B4C7E] truncate">
+                已筛选：{selectedStageCfg.label} · {selectedStageCfg.description}
+              </span>
+              <button
+                type="button"
+                onClick={() => setSelectedStage(null)}
+                className="shrink-0 inline-flex items-center gap-0.5 rounded-lg bg-[#EEF5FF] px-2 py-0.5 font-extrabold text-[#3272D4] cursor-pointer"
+              >
+                <X className="h-3 w-3" />
+                清除
+              </button>
+            </div>
+          )}
         </div>
 
-        {schedule.activeList.length > 0 && (
+        {visibleActiveList.length > 0 && (
           <div className="flex gap-2">
-            {schedule.dueList.length > 0 ? (
+            {selectedStageCfg ? (
+              <button
+                type="button"
+                onClick={() =>
+                  onStartPractice({
+                    title: selectedShortName
+                      ? `${selectedShortName} · ${selectedStageCfg.shortLabel}阶段`
+                      : `${selectedStageCfg.shortLabel}阶段复习`,
+                    pointIds: visibleActiveList.map((x) => x.pointId),
+                    isReviewSession: true,
+                    scopeChapter: selectedChapter !== '全部' ? selectedChapter : undefined,
+                  })
+                }
+                className="mochi-btn-primary flex-1 py-3 text-sm font-extrabold flex items-center justify-center gap-1.5"
+              >
+                <Play className="h-4 w-4 fill-current" />
+                复习「{selectedStageCfg.shortLabel}」阶段 ({visibleActiveList.length})
+              </button>
+            ) : visibleDueList.length > 0 ? (
               <button
                 type="button"
                 onClick={() =>
                   onStartPractice({
                     title: selectedShortName ? `${selectedShortName} · 到期复习` : '到期复习',
-                    pointIds: schedule.dueList.map((x) => x.pointId),
+                    pointIds: visibleDueList.map((x) => x.pointId),
                     isReviewSession: true,
                     scopeChapter: selectedChapter !== '全部' ? selectedChapter : undefined,
                   })
@@ -393,8 +462,8 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({ onStartPractice }) => {
               >
                 <Play className="h-4 w-4 fill-current" />
                 {selectedShortName
-                  ? `复习「${selectedShortName}」到期 (${schedule.dueList.length})`
-                  : `复习到期 (${schedule.dueList.length})`}
+                  ? `复习「${selectedShortName}」到期 (${visibleDueList.length})`
+                  : `复习到期 (${visibleDueList.length})`}
               </button>
             ) : (
               <button
@@ -402,7 +471,7 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({ onStartPractice }) => {
                 onClick={() =>
                   onStartPractice({
                     title: selectedShortName ? `${selectedShortName} · 错题巩固` : '错题巩固',
-                    pointIds: schedule.activeList.map((x) => x.pointId),
+                    pointIds: visibleActiveList.map((x) => x.pointId),
                     isReviewSession: true,
                     scopeChapter: selectedChapter !== '全部' ? selectedChapter : undefined,
                   })
@@ -411,8 +480,8 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({ onStartPractice }) => {
               >
                 <Play className="h-4 w-4 fill-current" />
                 {selectedShortName
-                  ? `巩固「${selectedShortName}」 (${schedule.activeList.length})`
-                  : `提前巩固 (${schedule.activeList.length})`}
+                  ? `巩固「${selectedShortName}」 (${visibleActiveList.length})`
+                  : `提前巩固 (${visibleActiveList.length})`}
               </button>
             )}
           </div>
@@ -420,7 +489,7 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({ onStartPractice }) => {
       </header>
 
       {/* 全部视角下提供「按模块 / 按时间」分组切换 */}
-      {selectedChapter === '全部' && schedule.activeList.length > 0 && (
+      {selectedChapter === '全部' && visibleActiveList.length > 0 && (
         <div className="flex items-center justify-between px-1">
           <div className="flex items-center gap-1.5 text-xs font-bold text-[#836C5B]">
             <FolderKanban className="h-3.5 w-3.5 text-[#C8761A]" />
@@ -450,6 +519,21 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({ onStartPractice }) => {
               按时间
             </button>
           </div>
+        </div>
+      )}
+
+      {selectedStageCfg && visibleActiveList.length === 0 && schedule.activeList.length > 0 && (
+        <div className="mochi-card p-6 text-center space-y-2.5">
+          <div className="text-sm font-extrabold text-[#433226]">
+            「{selectedStageCfg.shortLabel}」阶段当前暂无错题
+          </div>
+          <button
+            type="button"
+            onClick={() => setSelectedStage(null)}
+            className="mochi-btn-soft px-4 py-2 text-xs font-extrabold text-[#4F92F5]"
+          >
+            查看全部阶段 ({schedule.activeList.length})
+          </button>
         </div>
       )}
 
@@ -511,7 +595,7 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({ onStartPractice }) => {
 
       {/* 视图 B：单模块筛选 或 按时间分组 */}
       {(selectedChapter !== '全部' || groupMode === 'time') &&
-        schedule.buckets.map((bucket) => {
+        visibleBuckets.map((bucket) => {
           if (bucket.items.length === 0) return null;
           const isDue = bucket.key === 'due';
 
