@@ -17,6 +17,13 @@ export interface ClozeSpan {
   distractors: string[];
 }
 
+export type QuestionKind = 'cloze' | 'choice';
+
+export interface ChoiceOption {
+  key: string;
+  text: string;
+}
+
 export interface KnowledgePoint {
   id: string;
   chapter: string;
@@ -25,7 +32,13 @@ export interface KnowledgePoint {
   title: string;
   content: string;
   page: number;
+  /** 题型：缺省或 'cloze' 为随机挖空题；'choice' 为单选/多选题 */
+  kind?: QuestionKind;
   blanks: ClozeSpan[];
+  /** 仅 kind === 'choice' 使用 */
+  options?: ChoiceOption[];
+  correctAnswers?: string[];
+  multi?: boolean;
   examTip: string;
 }
 

@@ -51,7 +51,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onStartPractice, onGoReview 
   const schedule = useMemo(() => buildReviewSchedule(ebbinghaus), [ebbinghaus]);
 
   const chapters = useMemo(() => {
-    const map = new Map<string, { name: string; shortName: string; ids: string[] }>();
+    const map = new Map<string, { name: string; shortName: string; ids: string[]; choiceCount: number }>();
     for (const item of bank.items) {
       let entry = map.get(item.chapter);
       if (!entry) {
@@ -59,10 +59,14 @@ export const HomePage: React.FC<HomePageProps> = ({ onStartPractice, onGoReview 
           name: item.chapter,
           shortName: item.chapter.replace(/^第[一二三四五六七八九十百\d]+章\s*/, ''),
           ids: [],
+          choiceCount: 0,
         };
         map.set(item.chapter, entry);
       }
       entry.ids.push(item.id);
+      if (item.kind === 'choice') {
+        entry.choiceCount += 1;
+      }
     }
     return Array.from(map.values());
   }, [bank.items]);
@@ -70,8 +74,10 @@ export const HomePage: React.FC<HomePageProps> = ({ onStartPractice, onGoReview 
   const practicedSet = useMemo(() => new Set(practicedIds), [practicedIds]);
 
   const launchSmartRandomSession = () => {
-    const unpracticed = bank.items.filter((x) => !practicedSet.has(x.id));
-    const practiced = bank.items.filter((x) => practicedSet.has(x.id));
+    const clozePool = bank.items.filter((x) => x.kind !== 'choice');
+    const sourcePool = clozePool.length > 0 ? clozePool : bank.items;
+    const unpracticed = sourcePool.filter((x) => !practicedSet.has(x.id));
+    const practiced = sourcePool.filter((x) => practicedSet.has(x.id));
     const shuffle = <T,>(arr: T[]) => [...arr].sort(() => Math.random() - 0.5);
     const practicedPick = shuffle(practiced).slice(0, 4);
     const unpracticedPick = shuffle(unpracticed).slice(0, 15 - practicedPick.length);
@@ -81,7 +87,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onStartPractice, onGoReview 
 
     onStartPractice({
       title: '随机挖空',
-      pointIds: chosen.length > 0 ? chosen : shuffle(bank.items).slice(0, 15).map((x) => x.id),
+      pointIds: chosen.length > 0 ? chosen : shuffle(sourcePool).slice(0, 15).map((x) => x.id),
     });
   };
 
@@ -234,15 +240,20 @@ export const HomePage: React.FC<HomePageProps> = ({ onStartPractice, onGoReview 
                 className="mochi-card w-full px-4 md:px-5 py-3.5 md:py-4 text-left transition-transform active:scale-[0.99] cursor-pointer space-y-2.5"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="flex items-center gap-2 min-w-0">
                     <span
-                      className={`rounded-xl px-2.5 py-0.5 text-[11px] md:text-xs font-extrabold tabular-nums ${
+                      className={`rounded-xl px-2.5 py-0.5 text-[11px] md:text-xs font-extrabold tabular-nums shrink-0 ${
                         CHAPTER_DOTS[idx % CHAPTER_DOTS.length]
                       }`}
                     >
                       {ch.ids.length}
                     </span>
                     <h2 className="text-sm md:text-base font-extrabold text-[#433226] truncate">{ch.shortName}</h2>
+                    {ch.choiceCount === ch.ids.length && ch.ids.length > 0 && (
+                      <span className="shrink-0 rounded-lg bg-[#EEF5FF] px-1.5 py-0.5 text-[10px] font-extrabold text-[#3272D4]">
+                        选择题
+                      </span>
+                    )}
                   </div>
                   <div className="flex items-center gap-1.5 text-xs md:text-sm font-bold text-[#A08A78] tabular-nums">
                     <span>{pct}%</span>

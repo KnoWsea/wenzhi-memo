@@ -1,19 +1,21 @@
 {
-  "appVersion": "1.0.13",
+  "appVersion": "1.0.14",
   "versionCode": 105,
-  "bundleVersion": "1.0.13",
-  "bundleUrl": "ota/bundle-v1.0.13.zip",
+  "bundleVersion": "1.0.14",
+  "bundleUrl": "ota/bundle-v1.0.14.zip",
   "bundleUrls": [
-    "https://fastly.jsdelivr.net/gh/KnoWsea/wenzhi-memo@main/docs/ota/bundle-v1.0.13.zip",
-    "https://gcore.jsdelivr.net/gh/KnoWsea/wenzhi-memo@main/docs/ota/bundle-v1.0.13.zip",
-    "https://knowsea.github.io/wenzhi-memo/ota/bundle-v1.0.13.zip",
-    "https://gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.13.zip"
+    "https://fastly.jsdelivr.net/gh/KnoWsea/wenzhi-memo@main/docs/ota/bundle-v1.0.14.zip",
+    "https://gcore.jsdelivr.net/gh/KnoWsea/wenzhi-memo@main/docs/ota/bundle-v1.0.14.zip",
+    "https://knowsea.github.io/wenzhi-memo/ota/bundle-v1.0.14.zip",
+    "https://gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.14.zip"
   ],
-  "dataVersion": "2026.12.06.1",
-  "updatedAt": "2026-12-06T15:31:35+08:00",
-  "releaseTitle": "新增：2027时事政治大点兵",
+  "dataVersion": "2026.12.06.2",
+  "updatedAt": "2026-12-06T16:00:00+08:00",
+  "releaseTitle": "新增原生选择题模式，重构「时政大点兵」293题",
   "releaseNotes": [
-    "新增第五章 时政大点兵，共293条时政考点"
+    "App 全面升级双题型：前四章保持随机挖空练习，新增原生单选题与 5 选多选题做题模式",
+    "重构第五章「时政大点兵」293 道原卷选择题（196 单选 + 97 多选），原汁原味保留选项与权威解析",
+    "按 2026 年双月时间线（1—10月）与 7 大时政专题重排小节，全面接入艾宾浩斯遗忘曲线与上一题回看"
   ],
   "forceUpdate": false,
   "androidDownloadUrl": "https://gh-proxy.com/https://github.com/KnoWsea/wenzhi-memo/releases/download/v1.0.5/wenzhi-memo-v1.0.5.apk",

@@ -422,10 +422,13 @@ def attach_smart_distractors(items: list):
     """
     核心亮点：从本批新资料自身的同维度/同专题词池中动态挑选字数相近的真题级干扰项，
     让任何新学科（经济、公文、数学、计算机、英语、医学等）都有高度逼真的同类干扰词！
+    （原生选择题 kind=='choice' 跳过挖空干扰词补全）
     """
     global_pool = []
     by_section = {}
     for it in items:
+        if it.get("kind") == "choice":
+            continue
         sec = it["section"]
         by_section.setdefault(sec, [])
         for b in it["blanks"]:
@@ -435,6 +438,8 @@ def attach_smart_distractors(items: list):
 
     unique_global = list(OrderedDict.fromkeys(global_pool))
     for idx, it in enumerate(items):
+        if it.get("kind") == "choice":
+            continue
         sec_pool = list(OrderedDict.fromkeys(by_section.get(it["section"], [])))
         for b in it["blanks"]:
             if b.get("distractors") and len(b["distractors"]) >= 2:
@@ -456,9 +461,16 @@ def attach_smart_distractors(items: list):
             b["distractors"] = cands[:3]
 
 
-def validate_and_finalize_items(raw_items: list, chapter: str, start_id_num: int, existing_norm_set: set) -> list:
+def validate_and_finalize_items(
+    raw_items: list,
+    chapter: str,
+    start_id_num: int,
+    existing_norm_set: set,
+    existing_ids: set | None = None,
+) -> list:
     prepared = []
     seen = set(existing_norm_set)
+    used_ids = set(existing_ids or ())
 
     for r in raw_items:
         content = clean_line(r.get("content", ""))
@@ -469,6 +481,59 @@ def validate_and_finalize_items(raw_items: list, chapter: str, start_id_num: int
             continue
         seen.add(norm_key)
 
+        preferred_id = str(r.get("id") or "").strip()
+        if not re.fullmatch(r"kp-\d{4,}", preferred_id):
+            preferred_id = ""
+
+        # 原生选择题路径（kind == "choice" 或显式提供 options + correctAnswers）
+        is_choice = (
+            r.get("kind") == "choice"
+            or (isinstance(r.get("options"), list) and len(r.get("options")) >= 2 and r.get("correctAnswers"))
+        )
+        if is_choice:
+            raw_opts = r.get("options") or []
+            norm_opts = []
+            opt_keys = []
+            for o in raw_opts:
+                if not isinstance(o, dict):
+                    continue
+                k = str(o.get("key") or "").strip().upper()
+                t = clean_line(str(o.get("text") or ""))
+                if not k or not t or k in opt_keys:
+                    continue
+                opt_keys.append(k)
+                norm_opts.append({"key": k, "text": t})
+
+            raw_ans = r.get("correctAnswers")
+            if isinstance(raw_ans, str):
+                ans_list = [ch for ch in raw_ans.upper() if ch.isalpha()]
+            elif isinstance(raw_ans, list):
+                ans_list = [str(x).strip().upper() for x in raw_ans if str(x).strip()]
+            else:
+                ans_list = []
+            ans_list = list(OrderedDict.fromkeys(k for k in ans_list if k in opt_keys))
+
+            if len(norm_opts) < 2 or not ans_list:
+                continue
+
+            prepared.append({
+                "_preferred_id": preferred_id,
+                "chapter": chapter,
+                "section": clean_line(r.get("section") or chapter),
+                "topic": clean_line(r.get("topic") or r.get("section") or chapter),
+                "title": clean_line(r.get("title") or content[:24]),
+                "content": content,
+                "page": int(r.get("page") or 1),
+                "kind": "choice",
+                "blanks": [],
+                "options": norm_opts,
+                "correctAnswers": ans_list,
+                "multi": len(ans_list) > 1,
+                "examTip": clean_line(r.get("examTip") or f"本题正确答案为 {''.join(ans_list)}。"),
+            })
+            continue
+
+        # 挖空题路径（默认 kind == "cloze"）
         blanks = r.get("blanks")
         valid_blanks = []
         if isinstance(blanks, list) and blanks:
@@ -502,6 +567,7 @@ def validate_and_finalize_items(raw_items: list, chapter: str, start_id_num: int
 
         valid_blanks.sort(key=lambda x: x["start"])
         prepared.append({
+            "_preferred_id": preferred_id,
             "chapter": chapter,
             "section": clean_line(r.get("section") or chapter),
             "topic": clean_line(r.get("topic") or r.get("section") or chapter),
@@ -515,10 +581,20 @@ def validate_and_finalize_items(raw_items: list, chapter: str, start_id_num: int
     attach_smart_distractors(prepared)
 
     finalized = []
-    for offset, it in enumerate(prepared):
-        it_id = f"kp-{start_id_num + offset:04d}"
-        for b in it["blanks"]:
-            assert it["content"][b["start"]:b["end"]] == b["text"], f"Offset mismatch in {it_id}"
+    next_num = start_id_num
+    for it in prepared:
+        pref = it.pop("_preferred_id", "")
+        if pref and pref not in used_ids:
+            it_id = pref
+        else:
+            while f"kp-{next_num:04d}" in used_ids:
+                next_num += 1
+            it_id = f"kp-{next_num:04d}"
+            next_num += 1
+        used_ids.add(it_id)
+        if it.get("kind") != "choice":
+            for b in it["blanks"]:
+                assert it["content"][b["start"]:b["end"]] == b["text"], f"Offset mismatch in {it_id}"
         finalized.append({"id": it_id, **it})
     return finalized
 
@@ -701,23 +777,38 @@ def main():
     # 计算下一个不冲突的 ID 编号
     max_num = 0
     existing_norms = set()
+    existing_ids = set()
     for it in base_items:
+        existing_ids.add(it["id"])
         m = re.search(r"(\d+)$", it["id"])
         if m:
             max_num = max(max_num, int(m.group(1)))
         existing_norms.add(re.sub(r"[\s，。；：:、！？!?,.;\"'“”《》]", "", it["content"]).lower())
 
-    new_items = validate_and_finalize_items(raw_items, chapter, max_num + 1, existing_norms)
+    new_items = validate_and_finalize_items(raw_items, chapter, max_num + 1, existing_norms, existing_ids=existing_ids)
     if not new_items:
-        raise SystemExit("所有条目均与现有题库重复或无有效挖空词位，未新增任何条目。")
+        raise SystemExit("所有条目均与现有题库重复或无有效内容，未新增任何条目。")
 
-    multi_cnt = sum(1 for x in new_items if len(x["blanks"]) >= 2)
+    choice_items = [x for x in new_items if x.get("kind") == "choice"]
+    cloze_items = [x for x in new_items if x.get("kind") != "choice"]
+    multi_blank_cnt = sum(1 for x in cloze_items if len(x["blanks"]) >= 2)
+    single_choice_cnt = sum(1 for x in choice_items if not x.get("multi"))
+    multi_choice_cnt = sum(1 for x in choice_items if x.get("multi"))
+
     print(f"目标维度: {chapter}")
-    print(f"解析新增: {len(new_items)} 条知识点（多候选随机挖空覆盖 {multi_cnt}/{len(new_items)}）")
+    if choice_items and not cloze_items:
+        print(f"解析新增: {len(choice_items)} 道原生选择题（单选 {single_choice_cnt} / 多选 {multi_choice_cnt}）")
+    elif cloze_items and not choice_items:
+        print(f"解析新增: {len(cloze_items)} 条挖空知识点（多候选随机挖空覆盖 {multi_blank_cnt}/{len(cloze_items)}）")
+    else:
+        print(f"解析新增: {len(new_items)} 条（挖空 {len(cloze_items)} 条 / 选择题 {len(choice_items)} 道：单选 {single_choice_cnt}、多选 {multi_choice_cnt}）")
     print("--- 抽样预览（前 3 条）---")
     for s in new_items[:3]:
         print(f"  [{s['id']}] ({s['section']} / {s['topic']}) {s['content'][:70]}")
-        print(f"     挖空: {[(b['text'], b['category'], b['distractors']) for b in s['blanks']]}")
+        if s.get("kind") == "choice":
+            print(f"     {'多选' if s.get('multi') else '单选'} 答案={''.join(s['correctAnswers'])} | 选项={[o['key']+':'+o['text'][:14] for o in s['options']]}")
+        else:
+            print(f"     挖空: {[(b['text'], b['category'], b['distractors']) for b in s['blanks']]}")
 
     if args.dry_run:
         print("\n[DRY-RUN] 试跑校验通过，未写入文件，未推送 GitHub。")

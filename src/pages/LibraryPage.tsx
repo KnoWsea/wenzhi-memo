@@ -38,7 +38,9 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({ onStartPractice }) => 
         item.content.toLowerCase().includes(q) ||
         item.topic.toLowerCase().includes(q) ||
         item.section.toLowerCase().includes(q) ||
-        item.blanks.some((b) => b.text.toLowerCase().includes(q))
+        item.blanks.some((b) => b.text.toLowerCase().includes(q)) ||
+        Boolean(item.options?.some((o) => o.text.toLowerCase().includes(q))) ||
+        item.examTip.toLowerCase().includes(q)
       );
     });
   }, [bank.items, selectedChapter, selectedSection, query]);
@@ -181,13 +183,31 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({ onStartPractice }) => 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 md:gap-3.5">
         {filtered.slice(0, visibleLimit).map((item) => {
           const eb = ebbinghaus[item.id];
+          const isChoice = item.kind === 'choice' && (item.options?.length ?? 0) > 0;
+          const correctSet = new Set(item.correctAnswers ?? []);
           return (
             <div key={item.id} className="mochi-card p-3.5 space-y-2">
               <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-1.5 min-w-0">
-                  <span className="rounded-lg bg-[#FFF6E8] px-2 py-0.5 text-[10px] font-bold text-[#C8761A] truncate max-w-[200px]">
+                <div className="flex items-center gap-1.5 min-w-0 flex-wrap">
+                  <span className="rounded-lg bg-[#FFF6E8] px-2 py-0.5 text-[10px] font-bold text-[#C8761A] truncate max-w-[160px]">
                     {item.topic}
                   </span>
+                  {isChoice && (
+                    <span
+                      className={`rounded-md px-1.5 py-0.5 text-[10px] font-extrabold ${
+                        item.multi
+                          ? 'bg-[#EEF5FF] text-[#3272D4]'
+                          : 'bg-[#F3EEFF] text-[#6E4BD1]'
+                      }`}
+                    >
+                      {item.multi ? '多选' : '单选'}
+                    </span>
+                  )}
+                  {isChoice && highlightBlanks && item.correctAnswers && item.correctAnswers.length > 0 && (
+                    <span className="rounded-md bg-[#E9FBF2] px-1.5 py-0.5 text-[10px] font-extrabold text-[#1D7F57]">
+                      答 {item.correctAnswers.join('')}
+                    </span>
+                  )}
                   {eb && !eb.mastered && (
                     <span className="rounded-md bg-[#FFF0F3] px-1.5 py-0.5 text-[10px] font-bold text-[#E54865]">
                       错题
@@ -205,8 +225,29 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({ onStartPractice }) => 
               </div>
 
               <p className="text-[14.5px] leading-[1.85] text-[#433226]">
-                {renderHighlightedContent(item)}
+                {isChoice ? item.content : renderHighlightedContent(item)}
               </p>
+
+              {isChoice && item.options && (
+                <div className="space-y-1 pt-0.5">
+                  {item.options.map((opt) => {
+                    const isRight = highlightBlanks && correctSet.has(opt.key);
+                    return (
+                      <div
+                        key={opt.key}
+                        className={`rounded-xl px-2.5 py-1.5 text-xs leading-relaxed flex items-start gap-1.5 ${
+                          isRight
+                            ? 'bg-[#E9FBF2] text-[#1D7F57] font-bold border border-[#BDECD5]'
+                            : 'bg-[#FFF9F2] text-[#6E5949]'
+                        }`}
+                      >
+                        <span className="font-extrabold shrink-0">{opt.key}.</span>
+                        <span className="break-words">{opt.text}</span>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
             </div>
           );
         })}

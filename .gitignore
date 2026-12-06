@@ -9,3 +9,5 @@ android/capacitor-cordova-android-plugins/build/
 ios/App/Pods/
 .DS_Store
 *.log
+__pycache__/
+*.pyc

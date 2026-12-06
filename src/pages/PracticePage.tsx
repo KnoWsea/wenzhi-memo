@@ -32,9 +32,10 @@ const CIRCLED_NUMS = ['①', '②', '③', '④', '⑤', '⑥'];
 interface CardSnapshot {
   pointId: string;
   density: ClozeDensity;
-  exercise: GeneratedClozeExercise;
+  exercise: GeneratedClozeExercise | null;
   answers: Record<number, string>;
   fillOrder: number[];
+  selectedChoices: string[];
   focusedBlank: number;
   revealedBlanks: Record<number, boolean>;
   submitted: boolean;
@@ -62,6 +63,7 @@ export const PracticePage: React.FC<PracticePageProps> = ({ config, onExit, onGo
 
   const [answers, setAnswers] = useState<Record<number, string>>({});
   const [fillOrder, setFillOrder] = useState<number[]>([]);
+  const [selectedChoices, setSelectedChoices] = useState<string[]>([]);
   const [focusedBlank, setFocusedBlank] = useState<number>(0);
   const [revealedBlanks, setRevealedBlanks] = useState<Record<number, boolean>>({});
   const [submitted, setSubmitted] = useState(false);
@@ -75,11 +77,14 @@ export const PracticePage: React.FC<PracticePageProps> = ({ config, onExit, onGo
   const [finished, setFinished] = useState(false);
 
   const currentPoint = queue[index] ? pointsById.get(queue[index]) : undefined;
+  const isChoiceQuestion = Boolean(
+    currentPoint?.kind === 'choice' && (currentPoint.options?.length ?? 0) > 0
+  );
 
   const topicWordPool = useMemo(() => {
-    if (!currentPoint) return [];
+    if (!currentPoint || currentPoint.kind === 'choice') return [];
     return bank.items
-      .filter((x) => x.topic === currentPoint.topic && x.id !== currentPoint.id)
+      .filter((x) => x.kind !== 'choice' && x.topic === currentPoint.topic && x.id !== currentPoint.id)
       .flatMap((x) => x.blanks.map((b) => b.text));
   }, [bank.items, currentPoint]);
 
@@ -90,7 +95,7 @@ export const PracticePage: React.FC<PracticePageProps> = ({ config, onExit, onGo
   const buildFreshExercise = useCallback(
     (pointId: string, density: ClozeDensity, prevSig?: string) => {
       const pt = pointsById.get(pointId);
-      if (!pt) return null;
+      if (!pt || pt.kind === 'choice') return null;
       return generateClozeExercise(pt, density, prevSig, topicWordPool);
     },
     [pointsById, topicWordPool]
@@ -98,13 +103,15 @@ export const PracticePage: React.FC<PracticePageProps> = ({ config, onExit, onGo
 
   // 切题前把当前题的作答/结果快照保存起来，回点「上一题」可完整回看且不重洗、不重复计分
   const saveCurrentSnapshot = useCallback(() => {
-    if (!currentPoint || !exercise) return;
+    if (!currentPoint) return;
+    if (!isChoiceQuestion && !exercise) return;
     historyRef.current[index] = {
       pointId: currentPoint.id,
       density: settings.clozeDensity,
       exercise,
       answers,
       fillOrder,
+      selectedChoices,
       focusedBlank,
       revealedBlanks,
       submitted,
@@ -115,11 +122,13 @@ export const PracticePage: React.FC<PracticePageProps> = ({ config, onExit, onGo
     };
   }, [
     currentPoint,
+    isChoiceQuestion,
     exercise,
     index,
     settings.clozeDensity,
     answers,
     fillOrder,
+    selectedChoices,
     focusedBlank,
     revealedBlanks,
     submitted,
@@ -135,12 +144,17 @@ export const PracticePage: React.FC<PracticePageProps> = ({ config, onExit, onGo
     const isExplicitReroll = rerollTick !== lastRerollRef.current;
     lastRerollRef.current = rerollTick;
 
-    // 非主动“换空”时，如果该题已有历史快照且密度一致，直接还原（方便上一题/下一题来回翻看）
+    // 非主动“换空/重做”时，如果该题已有历史快照，直接还原（方便上一题/下一题来回翻看）
     const cached = !isExplicitReroll ? historyRef.current[index] : undefined;
-    if (cached && cached.pointId === currentPoint.id && cached.density === settings.clozeDensity) {
+    if (
+      cached &&
+      cached.pointId === currentPoint.id &&
+      (currentPoint.kind === 'choice' || cached.density === settings.clozeDensity)
+    ) {
       setExercise(cached.exercise);
       setAnswers(cached.answers);
       setFillOrder(cached.fillOrder ?? []);
+      setSelectedChoices(cached.selectedChoices ?? []);
       setFocusedBlank(cached.focusedBlank);
       setRevealedBlanks(cached.revealedBlanks);
       setSubmitted(cached.submitted);
@@ -151,12 +165,10 @@ export const PracticePage: React.FC<PracticePageProps> = ({ config, onExit, onGo
       return;
     }
 
-    const prevSig = exercise?.point.id === currentPoint.id ? exercise.signature : lastMasks[currentPoint.id];
-    const nextEx = buildFreshExercise(currentPoint.id, settings.clozeDensity, prevSig);
     delete historyRef.current[index];
-    setExercise(nextEx);
     setAnswers({});
     setFillOrder([]);
+    setSelectedChoices([]);
     setFocusedBlank(0);
     setRevealedBlanks({});
     setSubmitted(false);
@@ -164,6 +176,15 @@ export const PracticePage: React.FC<PracticePageProps> = ({ config, onExit, onGo
     setBlankResults({});
     setEbbinghausHint('');
     setShowTip(false);
+
+    if (currentPoint.kind === 'choice') {
+      setExercise(null);
+      return;
+    }
+
+    const prevSig = exercise?.point.id === currentPoint.id ? exercise.signature : lastMasks[currentPoint.id];
+    const nextEx = buildFreshExercise(currentPoint.id, settings.clozeDensity, prevSig);
+    setExercise(nextEx);
     if (nextEx) {
       rememberMask(currentPoint.id, nextEx.signature);
     }
@@ -264,6 +285,48 @@ export const PracticePage: React.FC<PracticePageProps> = ({ config, onExit, onGo
       setSessionWrong((w) => w + 1);
       setEbbinghausHint('已入错题 · 5分钟后复');
     }
+  };
+
+  const handleToggleChoice = (optKey: string) => {
+    if (submitted || !currentPoint || !isChoiceQuestion) return;
+    if (currentPoint.multi) {
+      setSelectedChoices((prev) =>
+        prev.includes(optKey)
+          ? prev.filter((k) => k !== optKey)
+          : [...prev, optKey].sort()
+      );
+    } else {
+      setSelectedChoices([optKey]);
+    }
+  };
+
+  const buildChoiceMissedTag = (): string[] => {
+    if (!currentPoint) return [];
+    const ansKeys = [...(currentPoint.correctAnswers ?? [])].sort();
+    const ansStr = ansKeys.join('');
+    if (!currentPoint.multi && ansKeys.length === 1) {
+      const opt = currentPoint.options?.find((o) => o.key === ansKeys[0]);
+      if (opt) {
+        const shortTxt = opt.text.length > 14 ? `${opt.text.slice(0, 14)}…` : opt.text;
+        return [`答 ${ansStr}·${shortTxt}`];
+      }
+    }
+    return ansStr ? [`正确答案 ${ansStr}`] : [];
+  };
+
+  const handleSubmitChoice = () => {
+    if (!currentPoint || !isChoiceQuestion || submitted || selectedChoices.length === 0) return;
+    const expected = [...(currentPoint.correctAnswers ?? [])].sort().join('');
+    const picked = [...selectedChoices].sort().join('');
+    const ok = expected.length > 0 && picked === expected;
+    finalizeAttempt(ok ? 'correct' : 'wrong', ok ? [] : buildChoiceMissedTag());
+    setShowTip(true);
+  };
+
+  const handleGiveUpChoice = () => {
+    if (!currentPoint || !isChoiceQuestion || submitted) return;
+    finalizeAttempt('wrong', buildChoiceMissedTag());
+    setShowTip(true);
   };
 
   const handleSubmitPickOrType = () => {
@@ -372,7 +435,7 @@ export const PracticePage: React.FC<PracticePageProps> = ({ config, onExit, onGo
               className="mochi-btn-primary w-full py-3.5 text-sm font-extrabold flex items-center justify-center gap-1.5"
             >
               <RefreshCw className="h-4 w-4" />
-              换空再练
+              {queue.every((id) => pointsById.get(id)?.kind === 'choice') ? '再练一轮' : '换空再练'}
             </button>
             <button
               type="button"
@@ -449,17 +512,30 @@ export const PracticePage: React.FC<PracticePageProps> = ({ config, onExit, onGo
           </span>
         </div>
 
-        <button
-          type="button"
-          onClick={() => setRerollTick((t) => t + 1)}
-          className="flex h-10 items-center gap-1 rounded-2xl border border-[#F7DFB8] bg-[#FFF6E8] px-3 text-xs font-extrabold text-[#C8761A] cursor-pointer active:scale-95"
-        >
-          <RefreshCw className="h-3.5 w-3.5" />
-          换空
-        </button>
+        {isChoiceQuestion ? (
+          <span
+            className={`flex h-10 items-center rounded-2xl border px-3 text-xs font-extrabold ${
+              currentPoint?.multi
+                ? 'border-[#C7DFFC] bg-[#EEF5FF] text-[#3272D4]'
+                : 'border-[#DFD5FA] bg-[#F3EEFF] text-[#6E4BD1]'
+            }`}
+          >
+            {currentPoint?.multi ? '多选题' : '单选题'}
+          </span>
+        ) : (
+          <button
+            type="button"
+            onClick={() => setRerollTick((t) => t + 1)}
+            className="flex h-10 items-center gap-1 rounded-2xl border border-[#F7DFB8] bg-[#FFF6E8] px-3 text-xs font-extrabold text-[#C8761A] cursor-pointer active:scale-95"
+          >
+            <RefreshCw className="h-3.5 w-3.5" />
+            换空
+          </button>
+        )}
       </div>
 
-      {/* 极简模式与密度切条 */}
+      {/* 极简模式与密度切条（仅挖空题显示） */}
+      {!isChoiceQuestion && (
       <div className="flex items-center justify-between">
         <div className="inline-flex rounded-xl border border-[#F1E3D5] bg-white p-0.5">
           {modes.map((m) => (
@@ -498,9 +574,139 @@ export const PracticePage: React.FC<PracticePageProps> = ({ config, onExit, onGo
           ))}
         </div>
       </div>
+      )}
 
-      {/* 知识点主体卡片 */}
-      {exercise && currentPoint && (
+      {/* 原生单选 / 多选题卡片 */}
+      {isChoiceQuestion && currentPoint && (
+        <article className="mochi-card p-5 md:p-7 space-y-4 md:space-y-5">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-1.5 min-w-0">
+              <span className="text-xs md:text-sm font-bold text-[#C8761A] bg-[#FFF6E8] rounded-lg px-2.5 py-0.5 truncate">
+                {currentPoint.section} · {currentPoint.topic}
+              </span>
+            </div>
+            <span className="text-[11px] md:text-xs font-semibold text-[#B49A86] shrink-0">P.{currentPoint.page}</span>
+          </div>
+
+          <div className="text-[17px] md:text-[20px] leading-[1.85] md:leading-[1.95] text-[#433226] font-semibold tracking-wide break-words">
+            {currentPoint.content}
+          </div>
+
+          <div className="space-y-2.5 pt-1">
+            {(currentPoint.options ?? []).map((opt) => {
+              const isSelected = selectedChoices.includes(opt.key);
+              const isCorrect = (currentPoint.correctAnswers ?? []).includes(opt.key);
+
+              let cardClass =
+                'border-[#F1E3D5] bg-[#FFFDF9] text-[#433226] hover:border-[var(--primary)]';
+              let badgeClass = 'bg-[var(--bg-cream)] text-[#836C5B] border border-[var(--border-soft)]';
+              let statusTag: React.ReactNode = null;
+
+              if (submitted) {
+                if (isCorrect && isSelected) {
+                  cardClass = 'border-[#34B37E] bg-[#E9FBF2] text-[#1D7F57]';
+                  badgeClass = 'bg-[#34B37E] text-white';
+                  statusTag = <CheckCircle2 className="h-4 w-4 text-[#259164] shrink-0 mt-0.5" />;
+                } else if (isCorrect && !isSelected) {
+                  cardClass = 'border-[#34B37E] border-dashed bg-[#E9FBF2]/75 text-[#1D7F57]';
+                  badgeClass = 'bg-[#34B37E] text-white';
+                  statusTag = (
+                    <span className="shrink-0 rounded-md bg-[#34B37E]/15 px-1.5 py-0.5 text-[10px] font-extrabold text-[#1D7F57]">
+                      {currentPoint.multi ? '漏选' : '正确'}
+                    </span>
+                  );
+                } else if (!isCorrect && isSelected) {
+                  cardClass = 'border-[#E54865] bg-[#FFF0F3] text-[#D13352]';
+                  badgeClass = 'bg-[#E54865] text-white';
+                  statusTag = <XCircle className="h-4 w-4 text-[#D13352] shrink-0 mt-0.5" />;
+                } else {
+                  cardClass = 'border-[#F4E9DE] bg-[#FFFDF9]/60 text-[#9B8778] opacity-70';
+                }
+              } else if (isSelected) {
+                cardClass = 'border-[var(--primary)] bg-[var(--primary-soft)] text-[var(--primary-dark)]';
+                badgeClass = 'bg-[var(--primary)] text-white';
+              }
+
+              return (
+                <button
+                  key={opt.key}
+                  type="button"
+                  disabled={submitted}
+                  onClick={() => handleToggleChoice(opt.key)}
+                  className={`w-full rounded-2xl border-2 px-3.5 py-3 text-left flex items-start gap-3 transition-all ${
+                    submitted ? 'cursor-default' : 'cursor-pointer active:scale-[0.99]'
+                  } ${cardClass}`}
+                >
+                  <span
+                    className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-xs font-extrabold mt-0.5 ${badgeClass}`}
+                  >
+                    {opt.key}
+                  </span>
+                  <span className="flex-1 text-sm md:text-base font-bold leading-relaxed break-words">
+                    {opt.text}
+                  </span>
+                  {statusTag}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* 提交后反馈 + 权威解析 */}
+          {submitted && (
+            <div
+              className={`rounded-2xl border px-3.5 py-2.5 space-y-2 ${
+                lastOutcome === 'correct'
+                  ? 'border-[#BDECD5] bg-[#E9FBF2]'
+                  : 'border-[#FAD2DB] bg-[#FFF0F3]'
+              }`}
+            >
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2 min-w-0">
+                  <Mascot mood={lastOutcome === 'correct' ? 'celebrate' : 'oops'} size={38} className="shrink-0" />
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-1.5 text-sm font-extrabold flex-wrap">
+                      {lastOutcome === 'correct' ? (
+                        <>
+                          <CheckCircle2 className="h-4 w-4 text-[#259164]" />
+                          <span className="text-[#1D7F57]">答对啦</span>
+                        </>
+                      ) : (
+                        <>
+                          <XCircle className="h-4 w-4 text-[#D13352]" />
+                          <span className="text-[#D13352]">
+                            正确答案 {(currentPoint.correctAnswers ?? []).join('')}
+                          </span>
+                        </>
+                      )}
+                    </div>
+                    {ebbinghausHint && (
+                      <div className="text-[11px] font-bold text-[#6E5949]">{ebbinghausHint}</div>
+                    )}
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setShowTip((v) => !v)}
+                  className="shrink-0 inline-flex items-center gap-1 rounded-xl bg-white/85 px-2.5 py-1 text-[11px] font-bold text-[#C8761A] cursor-pointer"
+                >
+                  <Lightbulb className="h-3 w-3" />
+                  {showTip ? '收起' : '解析'}
+                </button>
+              </div>
+
+              {showTip && (
+                <div className="rounded-xl bg-white/90 px-3 py-2.5 text-xs md:text-[13px] text-[#5D493A] leading-relaxed">
+                  {currentPoint.examTip}
+                </div>
+              )}
+            </div>
+          )}
+        </article>
+      )}
+
+      {/* 知识点挖空主体卡片 */}
+      {!isChoiceQuestion && exercise && currentPoint && (
         <article className="mochi-card p-5 md:p-7 space-y-4 md:space-y-5">
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs md:text-sm font-bold text-[#C8761A] bg-[#FFF6E8] rounded-lg px-2.5 py-0.5 truncate">
@@ -705,8 +911,40 @@ export const PracticePage: React.FC<PracticePageProps> = ({ config, onExit, onGo
         </article>
       )}
 
-      {/* 底部主操作 */}
-      {exercise && !submitted && settings.practiceMode !== 'reveal' && (
+      {/* 底部主操作：选择题未提交 */}
+      {isChoiceQuestion && currentPoint && !submitted && (
+        <div className="flex items-center gap-2">
+          {index > 0 && (
+            <button
+              type="button"
+              onClick={handlePrevCard}
+              className="mochi-btn-soft px-3 py-3.5 text-sm font-bold text-[#5D493A] flex items-center gap-0.5 shrink-0"
+            >
+              <ChevronLeft className="h-4 w-4" />
+              上一题
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={handleGiveUpChoice}
+            className="mochi-btn-soft px-3.5 py-3.5 text-sm font-bold text-[#836C5B] shrink-0"
+          >
+            看答案
+          </button>
+          <button
+            type="button"
+            disabled={selectedChoices.length === 0}
+            onClick={handleSubmitChoice}
+            className="mochi-btn-primary flex-1 py-3.5 text-sm font-extrabold flex items-center justify-center gap-1.5 disabled:opacity-45 disabled:cursor-not-allowed"
+          >
+            <Check className="h-4 w-4" />
+            提交{currentPoint.multi && selectedChoices.length > 0 ? ` (${selectedChoices.join('')})` : ''}
+          </button>
+        </div>
+      )}
+
+      {/* 底部主操作：挖空题未提交 */}
+      {!isChoiceQuestion && exercise && !submitted && settings.practiceMode !== 'reveal' && (
         <div className="flex items-center gap-2">
           {index > 0 && (
             <button
@@ -737,7 +975,7 @@ export const PracticePage: React.FC<PracticePageProps> = ({ config, onExit, onGo
         </div>
       )}
 
-      {exercise && !submitted && settings.practiceMode === 'reveal' && (
+      {!isChoiceQuestion && exercise && !submitted && settings.practiceMode === 'reveal' && (
         <div className="space-y-2.5">
           <div className="flex items-center gap-2">
             {index > 0 && (
@@ -818,7 +1056,7 @@ export const PracticePage: React.FC<PracticePageProps> = ({ config, onExit, onGo
             className="mochi-btn-soft px-3.5 py-3.5 text-sm font-bold text-[#C8761A] flex items-center gap-1 shrink-0"
           >
             <RefreshCw className="h-4 w-4" />
-            换空再练
+            {isChoiceQuestion ? '重做本题' : '换空再练'}
           </button>
           <button
             type="button"

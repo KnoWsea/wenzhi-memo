@@ -192,6 +192,11 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({ onStartPractice }) => {
                         <span className="rounded-lg bg-[#FFF6E8] px-2 py-0.5 text-[10px] font-bold text-[#C8761A] tabular-nums">
                           {rec.stage + 1}/8
                         </span>
+                        {pt.kind === 'choice' && (
+                          <span className="rounded-lg bg-[#EEF5FF] px-1.5 py-0.5 text-[10px] font-extrabold text-[#3272D4]">
+                            {pt.multi ? '多选' : '单选'}
+                          </span>
+                        )}
                       </div>
                       <div className="flex items-center gap-1">
                         <button

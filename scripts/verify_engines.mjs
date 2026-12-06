@@ -12,20 +12,44 @@ const bank = JSON.parse(fs.readFileSync('src/data/knowledge-bank.json', 'utf-8')
 assert.equal(bank.items.length, bank.totalCount, 'totalCount should match items length');
 assert.ok(bank.items.length >= 500, `expected >=500 knowledge points, got ${bank.items.length}`);
 
-let multiBlankCount = 0;
+let clozeCount = 0;
+let choiceCount = 0;
+let singleChoiceCount = 0;
+let multiChoiceCount = 0;
 let totalBlanks = 0;
+const seenIds = new Set();
+
 for (const item of bank.items) {
-  assert.ok(item.blanks.length >= 2, `item ${item.id} has fewer than 2 blanks`);
-  multiBlankCount++;
-  totalBlanks += item.blanks.length;
-  for (const b of item.blanks) {
-    assert.equal(
-      item.content.slice(b.start, b.end),
-      b.text,
-      `offset mismatch in ${item.id}: ${b.text}`
-    );
-    assert.ok(b.distractors.length >= 2, `insufficient distractors in ${item.id}/${b.text}`);
+  assert.ok(!seenIds.has(item.id), `duplicate item id: ${item.id}`);
+  seenIds.add(item.id);
+
+  if (item.kind === 'choice') {
+    choiceCount++;
+    assert.ok(Array.isArray(item.options) && item.options.length >= 4, `choice item ${item.id} has < 4 options`);
+    const optKeys = new Set(item.options.map((o) => o.key));
+    assert.equal(optKeys.size, item.options.length, `duplicate option keys in ${item.id}`);
+    assert.ok(Array.isArray(item.correctAnswers) && item.correctAnswers.length >= 1, `choice item ${item.id} missing correctAnswers`);
+    for (const ans of item.correctAnswers) {
+      assert.ok(optKeys.has(ans), `invalid answer key ${ans} in ${item.id}`);
+    }
+    if (item.correctAnswers.length > 1) multiChoiceCount++;
+    else singleChoiceCount++;
+  } else {
+    clozeCount++;
+    assert.ok(item.blanks.length >= 2, `item ${item.id} has fewer than 2 blanks`);
+    totalBlanks += item.blanks.length;
+    for (const b of item.blanks) {
+      assert.equal(
+        item.content.slice(b.start, b.end),
+        b.text,
+        `offset mismatch in ${item.id}: ${b.text}`
+      );
+      assert.ok(b.distractors.length >= 2, `insufficient distractors in ${item.id}/${b.text}`);
+    }
   }
 }
 
-console.log(`[PASS] Knowledge bank verified: ${bank.items.length} items, ${totalBlanks} curated exam blanks, 100% multi-blank (${multiBlankCount}/${bank.items.length}).`);
+console.log(
+  `[PASS] Knowledge bank verified: ${bank.items.length} items ` +
+  `(${clozeCount} cloze with ${totalBlanks} curated exam blanks + ${choiceCount} native choice [${singleChoiceCount} single / ${multiChoiceCount} multi]).`
+);
