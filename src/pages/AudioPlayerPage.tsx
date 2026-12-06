@@ -1,11 +1,13 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
+  Check,
   ChevronDown,
   ChevronUp,
   Headphones,
   ListMusic,
   Loader2,
+  Mic2,
   Moon,
   Pause,
   Play,
@@ -15,15 +17,18 @@ import {
   SkipForward,
   Sparkles,
   Volume2,
+  X,
 } from 'lucide-react';
 import { useAppStore } from '../store/useAppStore';
 import {
   audioEngine,
+  getVoicePreset,
   hasAiAudio,
   PLAYBACK_RATES,
   useAudioState,
   type PlaybackRate,
 } from '../engine/audioEngine';
+import { VOICE_PRESETS } from '../data/audioManifest';
 import type { KnowledgePoint } from '../types';
 
 interface AudioPlayerPageProps {
@@ -31,6 +36,9 @@ interface AudioPlayerPageProps {
 }
 
 type PlaylistKey = 'ai_sample' | 'wrong_book' | string;
+type SleepMode = 'off' | 'after_current' | 'minutes';
+
+const SLEEP_PRESETS = [10, 15, 30, 45, 60] as const;
 
 function formatSec(sec: number): string {
   if (!Number.isFinite(sec) || sec <= 0) return '0:00';
@@ -45,16 +53,24 @@ function shortChapter(chapter: string): string {
 }
 
 export const AudioPlayerPage: React.FC<AudioPlayerPageProps> = ({ onExit }) => {
-  const { bank, ebbinghaus, pointsById } = useAppStore();
+  const { bank, ebbinghaus, pointsById, showToast } = useAppStore();
   const audio = useAudioState();
 
   const [selectedList, setSelectedList] = useState<PlaylistKey>('ai_sample');
   const [currentIdx, setCurrentIdx] = useState(0);
   const [repeatCount, setRepeatCount] = useState<1 | 2 | 3>(1);
   const [shuffleMode, setShuffleMode] = useState(false);
-  const [sleepMinutes, setSleepMinutes] = useState<0 | 15 | 30>(0);
+
+  // 定时关闭：支持关闭 / 播完本条 / 预设分钟 / 自定义分钟
+  const [sleepMode, setSleepMode] = useState<SleepMode>('off');
+  const [sleepMinutes, setSleepMinutes] = useState<number>(0);
   const [sleepEndAt, setSleepEndAt] = useState<number | null>(null);
   const [sleepRemainText, setSleepRemainText] = useState('');
+  const [showSleepPanel, setShowSleepPanel] = useState(false);
+  const [customMinutesDraft, setCustomMinutesDraft] = useState('20');
+
+  // 语音风格选择面板
+  const [showVoicePanel, setShowVoicePanel] = useState(false);
   const [showQueue, setShowQueue] = useState(true);
 
   const repeatDoneRef = useRef(0);
@@ -63,6 +79,9 @@ export const AudioPlayerPage: React.FC<AudioPlayerPageProps> = ({ onExit }) => {
   const itemsRef = useRef<KnowledgePoint[]>([]);
   const repeatCountRef = useRef<1 | 2 | 3>(1);
   const shuffleRef = useRef(false);
+  const sleepModeRef = useRef<SleepMode>('off');
+
+  const currentVoicePreset = useMemo(() => getVoicePreset(audio.voiceId), [audio.voiceId]);
 
   const aiSampleItems = useMemo(
     () => bank.items.filter((x) => hasAiAudio(x.id)),
@@ -101,7 +120,6 @@ export const AudioPlayerPage: React.FC<AudioPlayerPageProps> = ({ onExit }) => {
     if (selectedList === 'wrong_book') return wrongBookItems;
     const ch = chapterLists.find((c) => c.name === selectedList);
     if (!ch) return aiSampleItems;
-    // 有 AI 语音的排在最前面，方便测试时一进章节就能先听到真人语音
     return [...ch.items].sort((a, b) => Number(hasAiAudio(b.id)) - Number(hasAiAudio(a.id)));
   }, [selectedList, aiSampleItems, wrongBookItems, chapterLists]);
 
@@ -120,6 +138,10 @@ export const AudioPlayerPage: React.FC<AudioPlayerPageProps> = ({ onExit }) => {
   useEffect(() => {
     shuffleRef.current = shuffleMode;
   }, [shuffleMode]);
+
+  useEffect(() => {
+    sleepModeRef.current = sleepMode;
+  }, [sleepMode]);
 
   const clearGapTimer = () => {
     if (gapTimerRef.current !== null) {
@@ -149,6 +171,15 @@ export const AudioPlayerPage: React.FC<AudioPlayerPageProps> = ({ onExit }) => {
           }, 550);
           return;
         }
+        // 「播完本条即停」定时生效
+        if (sleepModeRef.current === 'after_current') {
+          setSleepMode('off');
+          sleepModeRef.current = 'off';
+          setSleepMinutes(0);
+          setSleepEndAt(null);
+          audioEngine.stop();
+          return;
+        }
         // 自动切下一条
         const curList = itemsRef.current;
         if (curList.length === 0) return;
@@ -167,7 +198,6 @@ export const AudioPlayerPage: React.FC<AudioPlayerPageProps> = ({ onExit }) => {
     });
   }, []);
 
-  // 注册锁屏/蓝牙耳机上一曲、下一曲控制
   useEffect(() => {
     audioEngine.setMediaNavHandlers({
       onPrev: () => playAtIndex(currentIdxRef.current - 1, true),
@@ -180,9 +210,8 @@ export const AudioPlayerPage: React.FC<AudioPlayerPageProps> = ({ onExit }) => {
     };
   }, [playAtIndex]);
 
-  // 睡眠定时倒计时
   useEffect(() => {
-    if (!sleepEndAt) {
+    if (sleepMode !== 'minutes' || !sleepEndAt) {
       setSleepRemainText('');
       return;
     }
@@ -191,6 +220,7 @@ export const AudioPlayerPage: React.FC<AudioPlayerPageProps> = ({ onExit }) => {
       if (diff <= 0) {
         clearGapTimer();
         audioEngine.stop();
+        setSleepMode('off');
         setSleepMinutes(0);
         setSleepEndAt(null);
         setSleepRemainText('');
@@ -201,7 +231,7 @@ export const AudioPlayerPage: React.FC<AudioPlayerPageProps> = ({ onExit }) => {
     tick();
     const timer = window.setInterval(tick, 1000);
     return () => window.clearInterval(timer);
-  }, [sleepEndAt]);
+  }, [sleepMode, sleepEndAt]);
 
   const currentPoint = activeItems[currentIdx];
   const isCurrentActive = Boolean(currentPoint && audio.activePointId === currentPoint.id);
@@ -231,10 +261,46 @@ export const AudioPlayerPage: React.FC<AudioPlayerPageProps> = ({ onExit }) => {
     setRepeatCount((r) => (r === 1 ? 2 : r === 2 ? 3 : 1));
   };
 
-  const handleCycleSleep = () => {
-    const next: 0 | 15 | 30 = sleepMinutes === 0 ? 15 : sleepMinutes === 15 ? 30 : 0;
-    setSleepMinutes(next);
-    setSleepEndAt(next > 0 ? Date.now() + next * 60 * 1000 : null);
+  const applySleepOff = () => {
+    setSleepMode('off');
+    setSleepMinutes(0);
+    setSleepEndAt(null);
+    setSleepRemainText('');
+    setShowSleepPanel(false);
+    showToast('已关闭定时停止');
+  };
+
+  const applySleepAfterCurrent = () => {
+    setSleepMode('after_current');
+    setSleepMinutes(0);
+    setSleepEndAt(null);
+    setSleepRemainText('');
+    setShowSleepPanel(false);
+    showToast('将在播完当前这条后自动停止');
+  };
+
+  const applySleepMinutes = (mins: number) => {
+    const clamped = Math.max(1, Math.min(180, Math.round(mins)));
+    setSleepMode('minutes');
+    setSleepMinutes(clamped);
+    setSleepEndAt(Date.now() + clamped * 60 * 1000);
+    setShowSleepPanel(false);
+    showToast(`已设 ${clamped} 分钟后自动停止`);
+  };
+
+  const handleCustomSleepConfirm = () => {
+    const val = parseInt(customMinutesDraft, 10);
+    if (!Number.isFinite(val) || val < 1 || val > 180) {
+      showToast('请输入 1～180 之间的分钟数');
+      return;
+    }
+    applySleepMinutes(val);
+  };
+
+  const handleSelectVoice = (voiceId: string) => {
+    audioEngine.setVoice(voiceId);
+    const vp = getVoicePreset(voiceId);
+    showToast(`已切换音色：${vp.name}（${vp.tag}）`);
   };
 
   const renderClozeReadable = (item: KnowledgePoint) => {
@@ -266,6 +332,13 @@ export const AudioPlayerPage: React.FC<AudioPlayerPageProps> = ({ onExit }) => {
     isCurrentActive && audio.duration > 0
       ? Math.min(100, Math.round((audio.currentTime / audio.duration) * 100))
       : 0;
+
+  const sleepButtonLabel =
+    sleepMode === 'after_current'
+      ? '播完停'
+      : sleepMode === 'minutes'
+        ? sleepRemainText || `${sleepMinutes}分`
+        : '定时';
 
   return (
     <div className="mx-auto max-w-md md:max-w-2xl lg:max-w-3xl px-4 md:px-6 pt-3 md:pt-6 pb-14 space-y-4">
@@ -363,7 +436,7 @@ export const AudioPlayerPage: React.FC<AudioPlayerPageProps> = ({ onExit }) => {
         <section className="mochi-card p-5 md:p-6 space-y-4">
           <div className="flex items-center justify-between gap-2 flex-wrap">
             <div className="flex items-center gap-1.5 min-w-0 flex-wrap">
-              <span className="rounded-lg bg-[#FFF6E8] px-2.5 py-0.5 text-xs font-bold text-[#C8761A] truncate max-w-[210px]">
+              <span className="rounded-lg bg-[#FFF6E8] px-2.5 py-0.5 text-xs font-bold text-[#C8761A] truncate max-w-[195px]">
                 {shortChapter(currentPoint.chapter)} · {currentPoint.topic}
               </span>
               {currentPoint.kind === 'choice' && (
@@ -381,10 +454,17 @@ export const AudioPlayerPage: React.FC<AudioPlayerPageProps> = ({ onExit }) => {
             </div>
 
             {hasAiAudio(currentPoint.id) ? (
-              <span className="shrink-0 inline-flex items-center gap-1 rounded-full bg-[#E9FBF2] border border-[#BDECD5] px-2.5 py-0.5 text-[11px] font-extrabold text-[#1D7F57]">
+              <button
+                type="button"
+                onClick={() => {
+                  setShowVoicePanel((v) => !v);
+                  setShowSleepPanel(false);
+                }}
+                className="shrink-0 inline-flex items-center gap-1 rounded-full bg-[#E9FBF2] border border-[#BDECD5] px-2.5 py-0.5 text-[11px] font-extrabold text-[#1D7F57] cursor-pointer active:scale-95"
+              >
                 <Volume2 className="h-3 w-3" />
-                AI 真人语音
-              </span>
+                <span>{currentVoicePreset.name} · {currentVoicePreset.tag}</span>
+              </button>
             ) : (
               <span className="shrink-0 rounded-full bg-[#FFF6E8] border border-[#F5E0BE] px-2.5 py-0.5 text-[11px] font-bold text-[#B87318]">
                 系统语音兜底
@@ -496,55 +576,222 @@ export const AudioPlayerPage: React.FC<AudioPlayerPageProps> = ({ onExit }) => {
             </button>
           </div>
 
-          {/* 快捷控制栏：倍速 / 重复 / 随机 / 定时 */}
-          <div className="grid grid-cols-4 gap-2 pt-1">
+          {/* 快捷控制栏：音色 / 倍速 / 重复 / 顺序 / 定时 */}
+          <div className="grid grid-cols-5 gap-1.5 pt-1">
+            <button
+              type="button"
+              onClick={() => {
+                setShowVoicePanel((v) => !v);
+                setShowSleepPanel(false);
+              }}
+              className={`rounded-xl border py-2 px-1 text-[11px] font-extrabold cursor-pointer active:scale-95 flex flex-col items-center justify-center gap-0.5 ${
+                showVoicePanel
+                  ? 'border-[#34B37E] bg-[#E9FBF2] text-[#1D7F57]'
+                  : 'border-[#F1E3D5] bg-[#FFF9F2] text-[#433226]'
+              }`}
+            >
+              <Mic2 className="h-3.5 w-3.5" />
+              <span className="truncate max-w-full">{currentVoicePreset.name}</span>
+            </button>
+
             <button
               type="button"
               onClick={handleCycleRate}
-              className="rounded-xl border border-[#F1E3D5] bg-[#FFF9F2] py-2 text-xs font-extrabold text-[#433226] cursor-pointer active:scale-95 tabular-nums"
+              className="rounded-xl border border-[#F1E3D5] bg-[#FFF9F2] py-2 px-1 text-[11px] font-extrabold text-[#433226] cursor-pointer active:scale-95 tabular-nums flex flex-col items-center justify-center gap-0.5"
             >
-              {audio.rate}x 倍速
+              <span className="text-xs leading-none">{audio.rate}x</span>
+              <span className="text-[10px] text-[#836C5B]">倍速</span>
             </button>
 
             <button
               type="button"
               onClick={handleCycleRepeat}
-              className={`rounded-xl border py-2 text-xs font-extrabold cursor-pointer active:scale-95 flex items-center justify-center gap-1 ${
+              className={`rounded-xl border py-2 px-1 text-[11px] font-extrabold cursor-pointer active:scale-95 flex flex-col items-center justify-center gap-0.5 ${
                 repeatCount > 1
                   ? 'border-[#C7DFFC] bg-[#EEF5FF] text-[#3272D4]'
                   : 'border-[#F1E3D5] bg-[#FFF9F2] text-[#5D493A]'
               }`}
             >
               <Repeat className="h-3.5 w-3.5" />
-              读{repeatCount}遍
+              <span>读{repeatCount}遍</span>
             </button>
 
             <button
               type="button"
               onClick={() => setShuffleMode((v) => !v)}
-              className={`rounded-xl border py-2 text-xs font-extrabold cursor-pointer active:scale-95 flex items-center justify-center gap-1 ${
+              className={`rounded-xl border py-2 px-1 text-[11px] font-extrabold cursor-pointer active:scale-95 flex flex-col items-center justify-center gap-0.5 ${
                 shuffleMode
                   ? 'border-[#C7DFFC] bg-[#EEF5FF] text-[#3272D4]'
                   : 'border-[#F1E3D5] bg-[#FFF9F2] text-[#5D493A]'
               }`}
             >
               <Shuffle className="h-3.5 w-3.5" />
-              {shuffleMode ? '随机' : '顺序'}
+              <span>{shuffleMode ? '随机' : '顺序'}</span>
             </button>
 
             <button
               type="button"
-              onClick={handleCycleSleep}
-              className={`rounded-xl border py-2 text-xs font-extrabold cursor-pointer active:scale-95 flex items-center justify-center gap-1 tabular-nums ${
-                sleepMinutes > 0
-                  ? 'border-[#DFD5FA] bg-[#F3EEFF] text-[#6E4BD1]'
+              onClick={() => {
+                setShowSleepPanel((v) => !v);
+                setShowVoicePanel(false);
+              }}
+              className={`rounded-xl border py-2 px-1 text-[11px] font-extrabold cursor-pointer active:scale-95 flex flex-col items-center justify-center gap-0.5 tabular-nums ${
+                sleepMode !== 'off' || showSleepPanel
+                  ? 'border-[#B9A4F4] bg-[#F3EEFF] text-[#6E4BD1]'
                   : 'border-[#F1E3D5] bg-[#FFF9F2] text-[#5D493A]'
               }`}
             >
               <Moon className="h-3.5 w-3.5" />
-              {sleepRemainText || (sleepMinutes > 0 ? `${sleepMinutes}分` : '定时')}
+              <span className="truncate max-w-full">{sleepButtonLabel}</span>
             </button>
           </div>
+
+          {/* 展开面板 A：5 套 AI 语音风格选择 */}
+          {showVoicePanel && (
+            <div className="rounded-2xl border border-[#BDECD5] bg-[#F4FDF8] p-3.5 space-y-2.5">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-extrabold text-[#165E40] flex items-center gap-1.5">
+                  <Mic2 className="h-3.5 w-3.5" />
+                  选择 AI 播音风格（播放中点选可实时试听）
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setShowVoicePanel(false)}
+                  className="text-[#6E8F80] p-0.5 cursor-pointer"
+                  aria-label="收起音色面板"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                {VOICE_PRESETS.map((vp) => {
+                  const active = audio.voiceId === vp.id;
+                  return (
+                    <button
+                      key={vp.id}
+                      type="button"
+                      onClick={() => handleSelectVoice(vp.id)}
+                      className={`rounded-xl border px-3 py-2 text-left flex items-center justify-between gap-2 transition-all cursor-pointer active:scale-[0.99] ${
+                        active
+                          ? 'border-[#34B37E] bg-white shadow-xs'
+                          : 'border-[#D7EFE3] bg-white/70 hover:bg-white'
+                      }`}
+                    >
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-1.5">
+                          <span className="text-xs font-extrabold text-[#433226]">{vp.name}</span>
+                          <span
+                            className={`rounded-md px-1.5 py-0.5 text-[10px] font-extrabold ${
+                              active
+                                ? 'bg-[#E9FBF2] text-[#1D7F57]'
+                                : 'bg-[#FFF6E8] text-[#B87318]'
+                            }`}
+                          >
+                            {vp.tag}
+                          </span>
+                        </div>
+                        <div className="text-[11px] font-semibold text-[#836C5B] truncate mt-0.5">
+                          {vp.desc}
+                        </div>
+                      </div>
+                      {active && (
+                        <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#34B37E] text-white">
+                          <Check className="h-3 w-3" strokeWidth={3} />
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {/* 展开面板 B：自选 + 自定义定时停止 */}
+          {showSleepPanel && (
+            <div className="rounded-2xl border border-[#DFD5FA] bg-[#F8F5FF] p-3.5 space-y-3">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-extrabold text-[#5334A8] flex items-center gap-1.5">
+                  <Moon className="h-3.5 w-3.5" />
+                  定时关闭设置
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setShowSleepPanel(false)}
+                  className="text-[#8B7AB8] p-0.5 cursor-pointer"
+                  aria-label="收起定时面板"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+
+              <div className="flex flex-wrap gap-1.5">
+                <button
+                  type="button"
+                  onClick={applySleepOff}
+                  className={`rounded-xl px-3 py-1.5 text-xs font-extrabold cursor-pointer ${
+                    sleepMode === 'off'
+                      ? 'bg-[#6E4BD1] text-white'
+                      : 'bg-white text-[#5D493A] border border-[#E5DCFA]'
+                  }`}
+                >
+                  关闭
+                </button>
+
+                <button
+                  type="button"
+                  onClick={applySleepAfterCurrent}
+                  className={`rounded-xl px-3 py-1.5 text-xs font-extrabold cursor-pointer ${
+                    sleepMode === 'after_current'
+                      ? 'bg-[#6E4BD1] text-white'
+                      : 'bg-white text-[#5D493A] border border-[#E5DCFA]'
+                  }`}
+                >
+                  播完当前条
+                </button>
+
+                {SLEEP_PRESETS.map((m) => (
+                  <button
+                    key={m}
+                    type="button"
+                    onClick={() => applySleepMinutes(m)}
+                    className={`rounded-xl px-3 py-1.5 text-xs font-extrabold cursor-pointer tabular-nums ${
+                      sleepMode === 'minutes' && sleepMinutes === m
+                        ? 'bg-[#6E4BD1] text-white'
+                        : 'bg-white text-[#5D493A] border border-[#E5DCFA]'
+                    }`}
+                  >
+                    {m} 分钟
+                  </button>
+                ))}
+              </div>
+
+              <div className="flex items-center gap-2 pt-1 border-t border-[#E8E0FA]">
+                <span className="text-xs font-bold text-[#6E5949] shrink-0">自定义</span>
+                <input
+                  type="number"
+                  min={1}
+                  max={180}
+                  inputMode="numeric"
+                  value={customMinutesDraft}
+                  onChange={(e) => setCustomMinutesDraft(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') handleCustomSleepConfirm();
+                  }}
+                  placeholder="1~180"
+                  aria-label="自定义定时分钟数"
+                  className="w-20 rounded-xl border border-[#DFD5FA] bg-white px-2.5 py-1.5 text-center text-xs font-extrabold text-[#433226] outline-none focus:border-[#6E4BD1] tabular-nums"
+                />
+                <span className="text-xs font-bold text-[#6E5949] shrink-0">分钟后停止</span>
+                <button
+                  type="button"
+                  onClick={handleCustomSleepConfirm}
+                  className="ml-auto rounded-xl bg-[#6E4BD1] px-3 py-1.5 text-xs font-extrabold text-white cursor-pointer active:scale-95 shrink-0"
+                >
+                  确定
+                </button>
+              </div>
+            </div>
+          )}
         </section>
       ) : (
         <div className="mochi-card p-8 text-center text-sm font-bold text-[#836C5B]">

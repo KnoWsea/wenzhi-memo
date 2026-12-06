@@ -21,8 +21,11 @@ import {
   DEFAULT_GITHUB_REPO,
   EFFECTIVE_APP_VERSION,
   IS_BETA_CHANNEL,
+  isAudioFeatureEnabled,
   isCanaryAccount,
 } from '../engine/updateService';
+import { audioEngine, useAudioState } from '../engine/audioEngine';
+import { VOICE_PRESETS } from '../data/audioManifest';
 import {
   buildSyncInviteLink,
   DEFAULT_SYNC_REPO,
@@ -96,6 +99,8 @@ export const AboutPage: React.FC = () => {
   const [confirmLogout, setConfirmLogout] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
+  const audio = useAudioState();
+  const audioEnabled = isAudioFeatureEnabled(authSession?.usernameKey);
 
   const hasNewVersion = Boolean(
     updateCheck?.hasAppUpdate || updateCheck?.hasBundleUpdate || updateCheck?.hasDataUpdate
@@ -440,6 +445,34 @@ export const AboutPage: React.FC = () => {
               ))}
             </div>
           </div>
+
+          {audioEnabled && (
+            <div className="space-y-1.5 pt-1 border-t border-[var(--border-soft)]">
+              <div className="text-xs font-extrabold text-[#433226]">朗读 AI 音色</div>
+              <div className="flex flex-wrap gap-1.5">
+                {VOICE_PRESETS.map((vp) => {
+                  const active = audio.voiceId === vp.id;
+                  return (
+                    <button
+                      key={vp.id}
+                      type="button"
+                      onClick={() => {
+                        audioEngine.setVoice(vp.id);
+                        showToast(`已切换音色：${vp.name}（${vp.tag}）`);
+                      }}
+                      className={`rounded-xl px-2.5 py-1 text-[11px] font-bold cursor-pointer ${
+                        active
+                          ? 'bg-[#34B37E] text-white'
+                          : 'bg-[var(--bg-cream)] text-[#5D493A] border border-[var(--border-soft)]'
+                      }`}
+                    >
+                      {vp.name}·{vp.tag}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
         </section>
       </div>
 

@@ -235,11 +235,11 @@ export const HomePage: React.FC<HomePageProps> = ({ onStartPractice, onGoReview,
                   <div className="flex items-center gap-1.5">
                     <span className="text-sm font-extrabold text-[#165E40]">磨耳朵连播</span>
                     <span className="rounded-md bg-white/90 px-1.5 py-0.5 text-[10px] font-extrabold text-[#1D7F57]">
-                      AI 语音 · {AI_AUDIO_ID_LIST.length}条测试
+                      5套AI音色 · {AI_AUDIO_ID_LIST.length}条测试
                     </span>
                   </div>
                   <div className="text-[11px] font-bold text-[#2E7D5B] truncate">
-                    真人播音级朗读 · 支持倍速、重复与锁屏连播
+                    温柔/播音/阳光/元气/东北味 · 自选定时与锁屏连播
                   </div>
                 </div>
               </div>

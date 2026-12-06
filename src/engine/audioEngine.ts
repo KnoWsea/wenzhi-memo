@@ -1,5 +1,11 @@
 import { useSyncExternalStore } from 'react';
-import { AI_AUDIO_IDS } from '../data/audioManifest';
+import {
+  AI_AUDIO_IDS,
+  AI_AUDIO_IDS_BY_VOICE,
+  DEFAULT_VOICE_ID,
+  VOICE_PRESETS,
+  type VoicePreset,
+} from '../data/audioManifest';
 import { DEFAULT_GITHUB_REPO } from './updateService';
 import type { KnowledgePoint } from '../types';
 
@@ -13,11 +19,13 @@ export interface AudioPlayerState {
   currentTime: number;
   duration: number;
   rate: PlaybackRate;
+  voiceId: string;
   errorMsg: string;
 }
 
-const AUDIO_CACHE_NAME = 'laodiudiu-audio-v1';
+const AUDIO_CACHE_NAME = 'laodiudiu-audio-v2';
 const RATE_STORAGE_KEY = 'wenzhi_audio_rate_v1';
+const VOICE_STORAGE_KEY = 'wenzhi_audio_voice_v1';
 
 function loadSavedRate(): PlaybackRate {
   try {
@@ -31,12 +39,38 @@ function loadSavedRate(): PlaybackRate {
   return 1.0;
 }
 
+function loadSavedVoice(): string {
+  try {
+    const saved = localStorage.getItem(VOICE_STORAGE_KEY);
+    if (saved && VOICE_PRESETS.some((v) => v.id === saved)) {
+      return saved;
+    }
+  } catch {
+    // ignore
+  }
+  return DEFAULT_VOICE_ID;
+}
+
 function shortChapter(chapter: string): string {
   return chapter.replace(/^第[一二三四五六七八九十百\d]+章\s*/, '');
 }
 
-export function hasAiAudio(pointId: string): boolean {
+export function getVoicePreset(voiceId: string): VoicePreset {
+  return VOICE_PRESETS.find((v) => v.id === voiceId) ?? VOICE_PRESETS[0];
+}
+
+export function hasAiAudio(pointId: string, voiceId?: string): boolean {
+  if (voiceId && AI_AUDIO_IDS_BY_VOICE[voiceId]?.has(pointId)) return true;
   return AI_AUDIO_IDS.has(pointId);
+}
+
+export function resolveAiVoiceForPoint(pointId: string, preferredVoiceId: string): string | null {
+  if (AI_AUDIO_IDS_BY_VOICE[preferredVoiceId]?.has(pointId)) return preferredVoiceId;
+  if (AI_AUDIO_IDS_BY_VOICE[DEFAULT_VOICE_ID]?.has(pointId)) return DEFAULT_VOICE_ID;
+  for (const vp of VOICE_PRESETS) {
+    if (AI_AUDIO_IDS_BY_VOICE[vp.id]?.has(pointId)) return vp.id;
+  }
+  return null;
 }
 
 /**
@@ -65,25 +99,25 @@ export function buildClientSpeechText(point: KnowledgePoint): string {
   return point.content.trim();
 }
 
-function buildAudioCandidateUrls(pointId: string): string[] {
+function buildAudioCandidateUrls(voiceId: string, pointId: string): string[] {
   const urls: string[] = [];
   if (typeof window !== 'undefined') {
     const host = window.location.hostname;
     if (host === '127.0.0.1' || host === 'localhost') {
-      urls.push(`/audio/${pointId}.mp3`);
-      urls.push(`./audio/${pointId}.mp3`);
+      urls.push(`/audio/${voiceId}/${pointId}.mp3`);
+      urls.push(`./audio/${voiceId}/${pointId}.mp3`);
     } else if (window.location.origin.includes('github.io')) {
-      urls.push(`https://knowsea.github.io/wenzhi-memo/audio/${pointId}.mp3`);
+      urls.push(`https://knowsea.github.io/wenzhi-memo/audio/${voiceId}/${pointId}.mp3`);
     }
   }
   const [owner, repo] = DEFAULT_GITHUB_REPO.split('/');
   const add = (u: string) => {
     if (!urls.includes(u)) urls.push(u);
   };
-  add(`https://fastly.jsdelivr.net/gh/${owner}/${repo}@main/docs/audio/${pointId}.mp3`);
-  add(`https://gcore.jsdelivr.net/gh/${owner}/${repo}@main/docs/audio/${pointId}.mp3`);
-  add(`https://${owner.toLowerCase()}.github.io/${repo}/audio/${pointId}.mp3`);
-  add(`https://gh-proxy.com/https://raw.githubusercontent.com/${owner}/${repo}/main/docs/audio/${pointId}.mp3`);
+  add(`https://fastly.jsdelivr.net/gh/${owner}/${repo}@main/docs/audio/${voiceId}/${pointId}.mp3`);
+  add(`https://gcore.jsdelivr.net/gh/${owner}/${repo}@main/docs/audio/${voiceId}/${pointId}.mp3`);
+  add(`https://${owner.toLowerCase()}.github.io/${repo}/audio/${voiceId}/${pointId}.mp3`);
+  add(`https://gh-proxy.com/https://raw.githubusercontent.com/${owner}/${repo}/main/docs/audio/${voiceId}/${pointId}.mp3`);
   return urls;
 }
 
@@ -95,6 +129,7 @@ class AudioEngine {
     currentTime: 0,
     duration: 0,
     rate: loadSavedRate(),
+    voiceId: loadSavedVoice(),
     errorMsg: '',
   };
 
@@ -103,13 +138,13 @@ class AudioEngine {
   private activeObjectUrl: string | null = null;
   private playToken = 0;
   private onEndedCallback: (() => void) | null = null;
+  private lastPoint: KnowledgePoint | null = null;
   private navHandlers: { onPrev?: () => void; onNext?: () => void } = {};
 
   private ensureAudioEl(): HTMLAudioElement {
     if (this.audioEl) return this.audioEl;
     const el = new Audio();
     el.preload = 'auto';
-    // iOS Safari / Android WebView 行内播放，配合锁屏媒体控制
     (el as HTMLAudioElement & { playsInline?: boolean }).playsInline = true;
 
     el.addEventListener('timeupdate', () => {
@@ -184,10 +219,11 @@ class AudioEngine {
     try {
       const MediaMeta = (window as Window & { MediaMetadata?: typeof MediaMetadata }).MediaMetadata;
       if (MediaMeta) {
+        const vp = getVoicePreset(this.state.voiceId);
         navigator.mediaSession.metadata = new MediaMeta({
           title: point.topic || point.title || '知识点朗读',
           artist: `老丢丢背诵 · ${shortChapter(point.chapter)}`,
-          album: 'AI 磨耳朵',
+          album: `AI 磨耳朵 · ${vp.name}`,
         });
       }
       this.bindMediaSessionActions();
@@ -253,6 +289,25 @@ class AudioEngine {
     this.patchState({ rate });
   }
 
+  setVoice(voiceId: string) {
+    if (!VOICE_PRESETS.some((v) => v.id === voiceId)) return;
+    if (this.state.voiceId === voiceId) return;
+    try {
+      localStorage.setItem(VOICE_STORAGE_KEY, voiceId);
+    } catch {
+      // ignore
+    }
+    const wasPlaying = this.state.status === 'playing' || this.state.status === 'loading';
+    const curPoint = this.lastPoint;
+    const curEnded = this.onEndedCallback ?? undefined;
+    this.patchState({ voiceId });
+
+    // 如果当前正在播，立即用新音色无缝重播当前条，方便实时试听对比风格
+    if (wasPlaying && curPoint) {
+      void this.playPoint(curPoint, { onEnded: curEnded });
+    }
+  }
+
   seek(sec: number) {
     if (!this.audioEl || this.state.sourceKind !== 'ai') return;
     const clamped = Math.max(0, Math.min(this.audioEl.duration || 0, sec));
@@ -284,6 +339,7 @@ class AudioEngine {
   stop() {
     this.playToken += 1;
     this.onEndedCallback = null;
+    this.lastPoint = null;
     this.stopTts();
     if (this.audioEl) {
       this.audioEl.pause();
@@ -300,8 +356,8 @@ class AudioEngine {
     this.updateMediaSessionPlayback('none');
   }
 
-  private async fetchAiAudioBlob(pointId: string): Promise<Blob | null> {
-    const cacheKey = `https://laodiudiu-audio.local/${pointId}.mp3`;
+  private async fetchAiAudioBlob(voiceId: string, pointId: string): Promise<Blob | null> {
+    const cacheKey = `https://laodiudiu-audio.local/${voiceId}/${pointId}.mp3`;
     if (typeof caches !== 'undefined') {
       try {
         const cache = await caches.open(AUDIO_CACHE_NAME);
@@ -315,7 +371,7 @@ class AudioEngine {
       }
     }
 
-    const urls = buildAudioCandidateUrls(pointId);
+    const urls = buildAudioCandidateUrls(voiceId, pointId);
     for (const url of urls) {
       try {
         const controller = new AbortController();
@@ -406,6 +462,7 @@ class AudioEngine {
 
   async playPoint(point: KnowledgePoint, options?: { onEnded?: () => void }): Promise<void> {
     const token = ++this.playToken;
+    this.lastPoint = point;
     this.onEndedCallback = options?.onEnded ?? null;
     this.stopTts();
     if (this.audioEl) {
@@ -414,7 +471,8 @@ class AudioEngine {
 
     this.updateMediaSessionMetadata(point);
 
-    if (!hasAiAudio(point.id)) {
+    const resolvedVoice = resolveAiVoiceForPoint(point.id, this.state.voiceId);
+    if (!resolvedVoice) {
       this.playWithSystemTts(point, token, options?.onEnded);
       return;
     }
@@ -429,7 +487,7 @@ class AudioEngine {
     });
 
     const el = this.ensureAudioEl();
-    const blob = await this.fetchAiAudioBlob(point.id);
+    const blob = await this.fetchAiAudioBlob(resolvedVoice, point.id);
     if (this.playToken !== token) return;
 
     if (blob) {
@@ -452,8 +510,7 @@ class AudioEngine {
       }
     }
 
-    // 所有镜像拉取失败时，尝试直接流式兜底或系统 TTS 兜底
-    const directUrl = buildAudioCandidateUrls(point.id)[0];
+    const directUrl = buildAudioCandidateUrls(resolvedVoice, point.id)[0];
     if (directUrl) {
       el.src = directUrl;
       el.playbackRate = this.state.rate;

@@ -1,21 +1,21 @@
 {
-  "appVersion": "1.0.17.1",
+  "appVersion": "1.0.17.2",
   "versionCode": 105,
-  "bundleVersion": "1.0.17.1",
-  "bundleUrl": "beta/ota/bundle-v1.0.17.1.zip",
+  "bundleVersion": "1.0.17.2",
+  "bundleUrl": "beta/ota/bundle-v1.0.17.2.zip",
   "bundleUrls": [
-    "https://fastly.jsdelivr.net/gh/KnoWsea/wenzhi-memo@main/docs/beta/ota/bundle-v1.0.17.1.zip",
-    "https://gcore.jsdelivr.net/gh/KnoWsea/wenzhi-memo@main/docs/beta/ota/bundle-v1.0.17.1.zip",
-    "https://knowsea.github.io/wenzhi-memo/beta/ota/bundle-v1.0.17.1.zip",
-    "https://gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/beta/ota/bundle-v1.0.17.1.zip"
+    "https://fastly.jsdelivr.net/gh/KnoWsea/wenzhi-memo@main/docs/beta/ota/bundle-v1.0.17.2.zip",
+    "https://gcore.jsdelivr.net/gh/KnoWsea/wenzhi-memo@main/docs/beta/ota/bundle-v1.0.17.2.zip",
+    "https://knowsea.github.io/wenzhi-memo/beta/ota/bundle-v1.0.17.2.zip",
+    "https://gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/beta/ota/bundle-v1.0.17.2.zip"
   ],
   "dataVersion": "2026.12.06.2",
-  "updatedAt": "2026-12-06T21:55:00+08:00",
-  "releaseTitle": "[测试版] AI 真人语音朗读 + 磨耳朵连播（30条精选）",
+  "updatedAt": "2026-12-06T22:05:00+08:00",
+  "releaseTitle": "[测试版] 5套AI语音风格切换 + 自定义定时关闭",
   "releaseNotes": [
-    "新增「磨耳朵连播」播放器：精选 30 条跨模块 AI 真人语音（10马原 + 10预测 + 10时政单/多选），支持倍速、单条重复 1~3 遍、定时停止与锁屏连播",
-    "练习页、资料库与遗忘曲线卡片新增单卡朗读按钮，已听音频自动离线缓存，未生成条目自动降级系统语音",
-    "仅面向测试通道（bingbing）推送，正式版通道（老丢丢）保持 v1.0.16 不受影响"
+    "新增 5 套风格迥异的 AI 真人音色（晓晓温柔女声、云希阳光男声、云扬播音男声、晓伊元气女声、晓北东北幽默），播放中点选可实时试听切换",
+    "定时关闭升级为独立面板：支持播完当前条、10/15/30/45/60 分钟预设，以及 1~180 分钟自定义输入",
+    "关于页同步支持切换默认朗读音色，单卡朗读与磨耳朵连播共享配置；仅推送至 bingbing 测试通道，正式版 v1.0.16 不受影响"
   ],
   "forceUpdate": false,
   "androidDownloadUrl": "https://gh-proxy.com/https://github.com/KnoWsea/wenzhi-memo/releases/download/v1.0.5/wenzhi-memo-v1.0.5.apk",
