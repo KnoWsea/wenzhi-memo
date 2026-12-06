@@ -28,6 +28,20 @@ function shuffleArray<T>(arr: T[]): T[] {
 }
 
 /**
+ * 各密度模式允许的最少挖空数（防止避重轮换把「多」模式意外塌缩成 1 空）
+ */
+function getMinBlankCount(totalCandidates: number, density: ClozeDensity): number {
+  if (totalCandidates <= 1) return totalCandidates;
+  if (density === 'hard') {
+    return Math.min(totalCandidates, Math.max(2, totalCandidates - 1));
+  }
+  if (density === 'standard') {
+    return totalCandidates >= 4 ? 2 : 1;
+  }
+  return 1;
+}
+
+/**
  * 计算本次应挖空的数量（根据难度偏好与候选数）
  */
 function pickTargetBlankCount(totalCandidates: number, density: ClozeDensity): number {
@@ -36,7 +50,9 @@ function pickTargetBlankCount(totalCandidates: number, density: ClozeDensity): n
     return totalCandidates >= 3 ? (Math.random() < 0.65 ? 1 : 2) : 1;
   }
   if (density === 'hard') {
-    return Math.min(totalCandidates, Math.max(2, Math.ceil(totalCandidates * 0.78)));
+    if (totalCandidates === 2) return 2;
+    const minHard = Math.max(2, totalCandidates - 1);
+    return Math.random() < 0.65 ? totalCandidates : minHard;
   }
   // standard: 2~3 空为主；候选只有2个时随机挖1空或2空，确保每次都能变化
   if (totalCandidates === 2) {
@@ -110,15 +126,27 @@ export function generateClozeExercise(
     }
   }
 
-  // 如果仍然撞车且有多个候选，强制轮换到另一个候选子集
+  const minCount = getMinBlankCount(candidates.length, density);
+
+  // 如果仍然撞车且有多个候选，在严格保证不低于 minCount 的前提下轮换到另一个候选子集
   if (previousSignature && signature === previousSignature && candidates.length >= 2) {
-    const prevSet = new Set(previousSignature.split(',').map(Number));
+    const prevList = previousSignature
+      .split(',')
+      .map(Number)
+      .filter((n) => Number.isInteger(n) && n >= 0 && n < candidates.length);
+    const prevSet = new Set(prevList);
     const alternative = candidates.map((_, i) => i).filter((i) => !prevSet.has(i));
+
     if (alternative.length > 0) {
-      chosenIndices = [alternative[Math.floor(Math.random() * alternative.length)]];
+      const injected = alternative[Math.floor(Math.random() * alternative.length)];
+      const desiredSize = Math.max(minCount, Math.min(candidates.length, chosenIndices.length));
+      const keepFromPrev = shuffleArray(prevList).slice(0, Math.max(0, desiredSize - 1));
+      chosenIndices = [...keepFromPrev, injected].sort((a, b) => a - b);
       signature = chosenIndices.join(',');
-    } else if (chosenIndices.length > 1) {
-      chosenIndices = [chosenIndices[Math.floor(Math.random() * chosenIndices.length)]];
+    } else if (chosenIndices.length > minCount) {
+      // 上次已挖满全部候选且当前密度允许少挖 1 空时，只减少 1 空（绝不塌缩成 1 空）
+      const dropPos = Math.floor(Math.random() * chosenIndices.length);
+      chosenIndices = chosenIndices.filter((_, i) => i !== dropPos);
       signature = chosenIndices.join(',');
     }
   }

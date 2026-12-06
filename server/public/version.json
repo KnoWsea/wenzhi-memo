@@ -1,21 +1,20 @@
 {
-  "appVersion": "1.0.15",
+  "appVersion": "1.0.16",
   "versionCode": 105,
-  "bundleVersion": "1.0.15",
-  "bundleUrl": "ota/bundle-v1.0.15.zip",
+  "bundleVersion": "1.0.16",
+  "bundleUrl": "ota/bundle-v1.0.16.zip",
   "bundleUrls": [
-    "https://fastly.jsdelivr.net/gh/KnoWsea/wenzhi-memo@main/docs/ota/bundle-v1.0.15.zip",
-    "https://gcore.jsdelivr.net/gh/KnoWsea/wenzhi-memo@main/docs/ota/bundle-v1.0.15.zip",
-    "https://knowsea.github.io/wenzhi-memo/ota/bundle-v1.0.15.zip",
-    "https://gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.15.zip"
+    "https://fastly.jsdelivr.net/gh/KnoWsea/wenzhi-memo@main/docs/ota/bundle-v1.0.16.zip",
+    "https://gcore.jsdelivr.net/gh/KnoWsea/wenzhi-memo@main/docs/ota/bundle-v1.0.16.zip",
+    "https://knowsea.github.io/wenzhi-memo/ota/bundle-v1.0.16.zip",
+    "https://gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.16.zip"
   ],
   "dataVersion": "2026.12.06.2",
-  "updatedAt": "2026-12-06T16:32:00+08:00",
-  "releaseTitle": "错题实时插队回炉 + 遗忘曲线按模块分类",
+  "updatedAt": "2026-12-06T21:00:00+08:00",
+  "releaseTitle": "修复「多」挖空密度下回炉/换空只剩 1 空的问题",
   "releaseNotes": [
-    "刷题队列支持错题实时回炉：本轮答错/模糊隔 3~5 题自动插队再考，同模块刚刚到期的短期错题也会自动穿插进当前队列",
-    "回炉与到期插队卡片带醒目标签，挖空题回炉自动换空，答对后同步在遗忘曲线中晋级，无需反复退出寻找",
-    "遗忘曲线页新增按维度（模块）分类筛选与「按模块 / 按时间」分组视图，支持单模块专项复习到期错题"
+    "修复挖空引擎在「多」密度模式下，遇错题回炉或点击换空避重时意外塌缩成仅 1 个空位的问题",
+    "优化避重轮换算法：2 候选保持满空、3+ 候选保持高密度多空轮换，确保「多」模式始终多空出题"
   ],
   "forceUpdate": false,
   "androidDownloadUrl": "https://gh-proxy.com/https://github.com/KnoWsea/wenzhi-memo/releases/download/v1.0.5/wenzhi-memo-v1.0.5.apk",
