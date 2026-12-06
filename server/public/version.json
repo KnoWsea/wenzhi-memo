@@ -1,21 +1,21 @@
 {
-  "appVersion": "1.0.22",
+  "appVersion": "1.0.24",
   "versionCode": 105,
-  "bundleVersion": "1.0.22",
-  "bundleUrl": "ota/bundle-v1.0.22.zip",
+  "bundleVersion": "1.0.24",
+  "bundleUrl": "ota/bundle-v1.0.24.zip",
   "bundleUrls": [
-    "https://fastly.jsdelivr.net/gh/KnoWsea/wenzhi-memo@main/docs/ota/bundle-v1.0.22.zip",
-    "https://gcore.jsdelivr.net/gh/KnoWsea/wenzhi-memo@main/docs/ota/bundle-v1.0.22.zip",
-    "https://knowsea.github.io/wenzhi-memo/ota/bundle-v1.0.22.zip",
-    "https://gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.22.zip"
+    "https://fastly.jsdelivr.net/gh/KnoWsea/wenzhi-memo@main/docs/ota/bundle-v1.0.24.zip",
+    "https://gcore.jsdelivr.net/gh/KnoWsea/wenzhi-memo@main/docs/ota/bundle-v1.0.24.zip",
+    "https://knowsea.github.io/wenzhi-memo/ota/bundle-v1.0.24.zip",
+    "https://gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.24.zip"
   ],
-  "dataVersion": "2026.12.06.5",
-  "updatedAt": "2026-12-06T23:02:53+08:00",
-  "releaseTitle": "资料库按考试大纲重新分类",
+  "dataVersion": "2026.12.07.1",
+  "updatedAt": "2026-12-07T00:06:24+08:00",
+  "releaseTitle": "新增政治理论冲刺讲义",
   "releaseNotes": [
-    "按军队文职公共科目大纲重排为：马克思主义理论、人文与社会、国防和军队、时事政治、考前预测五章",
-    "时政按“路线方针政策/重要会议/国家安全/国际热点/重大事件”分类，五中全会并入重要会议",
-    "编号不变，错题本与学习进度完整保留"
+    "新增463张知识卡、199道选择题",
+    "按现有大纲归入马克思主义理论和时事政治；保留原有卡片编号与学习进度",
+    "内容依据用户提供讲义整理，题目答案采用讲义答案表"
   ],
   "forceUpdate": false,
   "androidDownloadUrl": "https://gh-proxy.com/https://github.com/KnoWsea/wenzhi-memo/releases/download/v1.0.5/wenzhi-memo-v1.0.5.apk",

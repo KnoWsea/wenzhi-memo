@@ -1,21 +1,21 @@
 {
-  "appVersion": "1.0.23",
+  "appVersion": "1.0.24",
   "versionCode": 105,
-  "bundleVersion": "1.0.23",
-  "bundleUrl": "ota/bundle-v1.0.23.zip",
+  "bundleVersion": "1.0.24",
+  "bundleUrl": "ota/bundle-v1.0.24.zip",
   "bundleUrls": [
-    "https://fastly.jsdelivr.net/gh/KnoWsea/wenzhi-memo@main/docs/ota/bundle-v1.0.23.zip",
-    "https://gcore.jsdelivr.net/gh/KnoWsea/wenzhi-memo@main/docs/ota/bundle-v1.0.23.zip",
-    "https://knowsea.github.io/wenzhi-memo/ota/bundle-v1.0.23.zip",
-    "https://gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.23.zip"
+    "https://fastly.jsdelivr.net/gh/KnoWsea/wenzhi-memo@main/docs/ota/bundle-v1.0.24.zip",
+    "https://gcore.jsdelivr.net/gh/KnoWsea/wenzhi-memo@main/docs/ota/bundle-v1.0.24.zip",
+    "https://knowsea.github.io/wenzhi-memo/ota/bundle-v1.0.24.zip",
+    "https://gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.24.zip"
   ],
-  "dataVersion": "2026.12.06.5",
-  "updatedAt": "2026-12-06T23:22:00+08:00",
-  "releaseTitle": "萌宠姿态精修：搞搞自然击掌 & 九月五种新萌姿！",
+  "dataVersion": "2026.12.07.1",
+  "updatedAt": "2026-12-07T00:06:24+08:00",
+  "releaseTitle": "新增政治理论冲刺讲义",
   "releaseNotes": [
-    "重绘「搞搞」欢呼与陪学姿势：更自然的摇尾单爪击掌与双爪搭书本",
-    "「九月」升级多款全新姿势：戴耳机趴卧磨耳朵、揣手猫面包严盯错题、端坐招财爪点赞、伸大懒腰歇息",
-    "同步升级 App 桌面图标为新版趴卧陪学双宠，完整保留大纲重排后的全部题库"
+    "新增463张知识卡、199道选择题",
+    "按现有大纲归入马克思主义理论和时事政治；保留原有卡片编号与学习进度",
+    "内容依据用户提供讲义整理，题目答案采用讲义答案表"
   ],
   "forceUpdate": false,
   "androidDownloadUrl": "https://gh-proxy.com/https://github.com/KnoWsea/wenzhi-memo/releases/download/v1.0.5/wenzhi-memo-v1.0.5.apk",
