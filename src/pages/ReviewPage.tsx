@@ -48,7 +48,7 @@ function shortChapterName(chapter: string): string {
 }
 
 export const ReviewPage: React.FC<ReviewPageProps> = ({ onStartPractice }) => {
-  const { bank, ebbinghaus, pointsById, authSession, removeWrongItem, showToast } = useAppStore();
+  const { bank, ebbinghaus, snoozedUntil, pointsById, authSession, removeWrongItem, showToast } = useAppStore();
   const audioEnabled = isAudioFeatureEnabled(authSession?.usernameKey);
   const [now, setNow] = useState(() => Date.now());
   const [selectedChapter, setSelectedChapter] = useState<string>('全部');
@@ -88,7 +88,8 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({ onStartPractice }) => {
       const pt = pointsById.get(rec.pointId);
       if (!pt) continue;
       const cur = map.get(pt.chapter) ?? { active: 0, due: 0, mastered: 0 };
-      if (rec.mastered) {
+      const isSnoozed = (snoozedUntil[rec.pointId] ?? 0) > now;
+      if (rec.mastered || isSnoozed) {
         cur.mastered += 1;
       } else {
         cur.active += 1;
@@ -97,11 +98,14 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({ onStartPractice }) => {
       map.set(pt.chapter, cur);
     }
     return map;
-  }, [ebbinghaus, pointsById, now]);
+  }, [ebbinghaus, snoozedUntil, pointsById, now]);
 
   const totalActiveCount = useMemo(
-    () => Object.values(ebbinghaus).filter((r) => !r.mastered && pointsById.has(r.pointId)).length,
-    [ebbinghaus, pointsById]
+    () =>
+      Object.values(ebbinghaus).filter(
+        (r) => !r.mastered && (snoozedUntil[r.pointId] ?? 0) <= now && pointsById.has(r.pointId)
+      ).length,
+    [ebbinghaus, snoozedUntil, now, pointsById]
   );
 
   // 按选中维度过滤后的错题记录
@@ -117,7 +121,10 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({ onStartPractice }) => {
     return out;
   }, [ebbinghaus, pointsById, selectedChapter]);
 
-  const schedule = useMemo(() => buildReviewSchedule(filteredEbbinghaus, now), [filteredEbbinghaus, now]);
+  const schedule = useMemo(
+    () => buildReviewSchedule(filteredEbbinghaus, now, snoozedUntil),
+    [filteredEbbinghaus, now, snoozedUntil]
+  );
 
   const stageCounts = useMemo(() => {
     const counts = new Array(EBBINGHAUS_STAGES.length).fill(0);

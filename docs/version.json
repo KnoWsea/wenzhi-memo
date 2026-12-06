@@ -1,21 +1,22 @@
 {
-  "appVersion": "1.0.24",
+  "appVersion": "1.0.25",
   "versionCode": 105,
-  "bundleVersion": "1.0.24",
-  "bundleUrl": "ota/bundle-v1.0.24.zip",
+  "bundleVersion": "1.0.25",
+  "bundleUrl": "ota/bundle-v1.0.25.zip",
   "bundleUrls": [
-    "https://fastly.jsdelivr.net/gh/KnoWsea/wenzhi-memo@main/docs/ota/bundle-v1.0.24.zip",
-    "https://gcore.jsdelivr.net/gh/KnoWsea/wenzhi-memo@main/docs/ota/bundle-v1.0.24.zip",
-    "https://knowsea.github.io/wenzhi-memo/ota/bundle-v1.0.24.zip",
-    "https://gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.24.zip"
+    "https://fastly.jsdelivr.net/gh/KnoWsea/wenzhi-memo@main/docs/ota/bundle-v1.0.25.zip",
+    "https://gcore.jsdelivr.net/gh/KnoWsea/wenzhi-memo@main/docs/ota/bundle-v1.0.25.zip",
+    "https://knowsea.github.io/wenzhi-memo/ota/bundle-v1.0.25.zip",
+    "https://gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.25.zip"
   ],
   "dataVersion": "2026.12.07.1",
-  "updatedAt": "2026-12-07T00:06:24+08:00",
-  "releaseTitle": "新增政治理论冲刺讲义",
+  "updatedAt": "2026-12-07T00:13:00+08:00",
+  "releaseTitle": "修复重复刷题 Bug & 新增「已记熟」暂不展示功能",
   "releaseNotes": [
-    "新增463张知识卡、199道选择题",
-    "按现有大纲归入马克思主义理论和时事政治；保留原有卡片编号与学习进度",
-    "内容依据用户提供讲义整理，题目答案采用讲义答案表"
+    "修复同一天反复刷到刚答对题目的 Bug：24 小时内答对且非到期错题的卡片自动进入冷却期，不再重复出题",
+    "重构随机挖空、章节刷题与资料库随机练策略：优先未练新题 → 到期错题 → 超过 24 小时冷却老题",
+    "刷题卡片右上角新增「已记熟」：一键选 7天 / 15天 / 30天 / 永久不再展示，支持多端云同步",
+    "资料库新增「已记熟」筛选标签，随时可查看剩余天数并一键恢复出题（完整保留 2026.12.07.1 全部最新题库）"
   ],
   "forceUpdate": false,
   "androidDownloadUrl": "https://gh-proxy.com/https://github.com/KnoWsea/wenzhi-memo/releases/download/v1.0.5/wenzhi-memo-v1.0.5.apk",

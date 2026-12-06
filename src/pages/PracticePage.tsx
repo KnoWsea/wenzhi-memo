@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   ArrowLeft,
   Check,
+  CheckCheck,
   CheckCircle2,
   ChevronLeft,
   Clock,
@@ -9,6 +10,7 @@ import {
   Lightbulb,
   RefreshCw,
   RotateCcw,
+  X,
   XCircle,
 } from 'lucide-react';
 import { useAppStore } from '../store/useAppStore';
@@ -18,6 +20,7 @@ import {
   type GeneratedClozeExercise,
 } from '../engine/clozeEngine';
 import { EBBINGHAUS_STAGES, type ReviewOutcome } from '../engine/ebbinghaus';
+import { isPointSnoozed, SNOOZE_OPTIONS } from '../engine/queueBuilder';
 import { audioEngine } from '../engine/audioEngine';
 import { isAudioFeatureEnabled } from '../engine/updateService';
 import { Mascot } from '../components/Mascot';
@@ -64,11 +67,13 @@ export const PracticePage: React.FC<PracticePageProps> = ({ config, onExit, onGo
     bank,
     pointsById,
     ebbinghaus,
+    snoozedUntil,
     settings,
     lastMasks,
     authSession,
     updateSettings,
     recordAttempt,
+    snoozePoint,
     rememberMask,
   } = useAppStore();
 
@@ -96,6 +101,7 @@ export const PracticePage: React.FC<PracticePageProps> = ({ config, onExit, onGo
   const [blankResults, setBlankResults] = useState<Record<number, boolean>>({});
   const [ebbinghausHint, setEbbinghausHint] = useState<string>('');
   const [showTip, setShowTip] = useState(false);
+  const [showSnoozePicker, setShowSnoozePicker] = useState(false);
 
   const [sessionCorrect, setSessionCorrect] = useState(0);
   const [sessionWrong, setSessionWrong] = useState(0);
@@ -120,6 +126,7 @@ export const PracticePage: React.FC<PracticePageProps> = ({ config, onExit, onGo
 
   // 切题或退出练习页时自动停止单卡朗读，避免声音串到下一题
   useEffect(() => {
+    setShowSnoozePicker(false);
     return () => {
       audioEngine.stop();
     };
@@ -458,6 +465,7 @@ export const PracticePage: React.FC<PracticePageProps> = ({ config, onExit, onGo
       const dueCandidates = Object.values(ebbinghaus)
         .filter((rec) => {
           if (rec.mastered || rec.nextReviewAt > now) return false;
+          if (isPointSnoozed(snoozedUntil, rec.pointId, now)) return false;
           if (rec.pointId === currentPoint?.id) return false;
           if (aheadIds.has(rec.pointId) || recentIds.has(rec.pointId)) return false;
           if (interleavedDueIdsRef.current.has(rec.pointId)) return false;
@@ -494,6 +502,29 @@ export const PracticePage: React.FC<PracticePageProps> = ({ config, onExit, onGo
     }
 
     if (nextIdx >= queue.length) {
+      setFinished(true);
+    } else {
+      setIndex(nextIdx);
+    }
+  };
+
+  const handleSnoozeCurrent = (days: number | null) => {
+    if (!currentPoint) return;
+    const pid = currentPoint.id;
+    snoozePoint(pid, days);
+    setShowSnoozePicker(false);
+
+    // 清理队列后方同题的回炉条目，并自动前进到下一题
+    const prefix = queue.slice(0, index + 1);
+    const cleanedAhead = queue.slice(index + 1).filter((e) => e.pointId !== pid);
+    const nextQueue = [...prefix, ...cleanedAhead];
+    setQueue(nextQueue);
+    if (!submitted) {
+      setSessionCorrect((c) => c + 1);
+    }
+
+    const nextIdx = index + 1;
+    if (nextIdx >= nextQueue.length) {
       setFinished(true);
     } else {
       setIndex(nextIdx);
@@ -732,9 +763,48 @@ export const PracticePage: React.FC<PracticePageProps> = ({ config, onExit, onGo
             </div>
             <div className="flex items-center gap-1.5 shrink-0">
               {audioEnabled && <SpeakButton point={currentPoint} compact />}
+              <button
+                type="button"
+                onClick={() => setShowSnoozePicker((v) => !v)}
+                className={`inline-flex items-center gap-1 rounded-xl px-2 py-1 text-[11px] font-extrabold transition-colors cursor-pointer ${
+                  showSnoozePicker
+                    ? 'bg-[#259164] text-white'
+                    : 'bg-[#E9FBF2] text-[#1D7F57] border border-[#BDECD5]'
+                }`}
+                title="标记已记熟，一段时间内不再出现"
+              >
+                <CheckCheck className="h-3.5 w-3.5" />
+                <span>已记熟</span>
+              </button>
               <span className="text-[11px] md:text-xs font-semibold text-[#B49A86]">P.{currentPoint.page}</span>
             </div>
           </div>
+
+          {showSnoozePicker && (
+            <div className="rounded-2xl border border-[#BDECD5] bg-[#EFFCF5] px-3 py-2.5 flex items-center justify-between gap-2 flex-wrap">
+              <span className="text-[11px] font-extrabold text-[#1D7F57]">暂不展示时长：</span>
+              <div className="flex items-center gap-1.5 flex-wrap">
+                {SNOOZE_OPTIONS.map((opt) => (
+                  <button
+                    key={opt.key}
+                    type="button"
+                    onClick={() => handleSnoozeCurrent(opt.days)}
+                    className="rounded-xl bg-white border border-[#9FE2C3] px-2.5 py-1 text-[11px] font-extrabold text-[#1D7F57] hover:bg-[#259164] hover:text-white transition-colors cursor-pointer active:scale-95"
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+                <button
+                  type="button"
+                  onClick={() => setShowSnoozePicker(false)}
+                  className="rounded-full p-1 text-[#6E5949] cursor-pointer"
+                  aria-label="关闭"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            </div>
+          )}
 
           <div className="text-[17px] md:text-[20px] leading-[1.85] md:leading-[1.95] text-[#433226] font-semibold tracking-wide break-words">
             {currentPoint.content}
@@ -881,9 +951,48 @@ export const PracticePage: React.FC<PracticePageProps> = ({ config, onExit, onGo
             </div>
             <div className="flex items-center gap-1.5 shrink-0">
               {audioEnabled && <SpeakButton point={currentPoint} compact />}
+              <button
+                type="button"
+                onClick={() => setShowSnoozePicker((v) => !v)}
+                className={`inline-flex items-center gap-1 rounded-xl px-2 py-1 text-[11px] font-extrabold transition-colors cursor-pointer ${
+                  showSnoozePicker
+                    ? 'bg-[#259164] text-white'
+                    : 'bg-[#E9FBF2] text-[#1D7F57] border border-[#BDECD5]'
+                }`}
+                title="标记已记熟，一段时间内不再出现"
+              >
+                <CheckCheck className="h-3.5 w-3.5" />
+                <span>已记熟</span>
+              </button>
               <span className="text-[11px] md:text-xs font-semibold text-[#B49A86]">P.{currentPoint.page}</span>
             </div>
           </div>
+
+          {showSnoozePicker && (
+            <div className="rounded-2xl border border-[#BDECD5] bg-[#EFFCF5] px-3 py-2.5 flex items-center justify-between gap-2 flex-wrap">
+              <span className="text-[11px] font-extrabold text-[#1D7F57]">暂不展示时长：</span>
+              <div className="flex items-center gap-1.5 flex-wrap">
+                {SNOOZE_OPTIONS.map((opt) => (
+                  <button
+                    key={opt.key}
+                    type="button"
+                    onClick={() => handleSnoozeCurrent(opt.days)}
+                    className="rounded-xl bg-white border border-[#9FE2C3] px-2.5 py-1 text-[11px] font-extrabold text-[#1D7F57] hover:bg-[#259164] hover:text-white transition-colors cursor-pointer active:scale-95"
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+                <button
+                  type="button"
+                  onClick={() => setShowSnoozePicker(false)}
+                  className="rounded-full p-1 text-[#6E5949] cursor-pointer"
+                  aria-label="关闭"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            </div>
+          )}
 
           {/* 知识点正文 + 极简空位 */}
           <div className="text-[17.5px] md:text-[21px] leading-[2.08] md:leading-[2.18] text-[#433226] font-medium tracking-wide break-words">

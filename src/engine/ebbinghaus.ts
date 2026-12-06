@@ -129,7 +129,8 @@ export interface ScheduleBucket {
 
 export function buildReviewSchedule(
   records: Record<string, EbbinghausRecord>,
-  now: number = Date.now()
+  now: number = Date.now(),
+  snoozedUntil: Record<string, number> = {}
 ): {
   dueList: EbbinghausRecord[];
   activeList: EbbinghausRecord[];
@@ -137,8 +138,13 @@ export function buildReviewSchedule(
   buckets: ScheduleBucket[];
 } {
   const all = Object.values(records);
-  const masteredList = all.filter((r) => r.mastered).sort((a, b) => b.lastReviewedAt - a.lastReviewedAt);
-  const activeList = all.filter((r) => !r.mastered).sort((a, b) => a.nextReviewAt - b.nextReviewAt);
+  const isSnoozed = (id: string) => (snoozedUntil[id] ?? 0) > now;
+  const masteredList = all
+    .filter((r) => r.mastered || isSnoozed(r.pointId))
+    .sort((a, b) => b.lastReviewedAt - a.lastReviewedAt);
+  const activeList = all
+    .filter((r) => !r.mastered && !isSnoozed(r.pointId))
+    .sort((a, b) => a.nextReviewAt - b.nextReviewAt);
   const dueList = activeList.filter((r) => r.nextReviewAt <= now);
 
   const endOfToday = new Date(now);

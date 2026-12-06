@@ -2,6 +2,7 @@ import React, { useMemo } from 'react';
 import { ArrowRight, Brain, Cloud, CloudOff, Flame, Loader2, Shuffle, Target } from 'lucide-react';
 import { useAppStore } from '../store/useAppStore';
 import { buildReviewSchedule } from '../engine/ebbinghaus';
+import { isPointSnoozed, pickSmartPracticeIds } from '../engine/queueBuilder';
 import { Mascot } from '../components/Mascot';
 import type { PracticeMode } from '../types';
 
@@ -42,6 +43,8 @@ export const HomePage: React.FC<HomePageProps> = ({ onStartPractice, onGoReview 
     bank,
     ebbinghaus,
     practicedIds,
+    lastCorrectAt,
+    snoozedUntil,
     todayStats,
     streakDays,
     settings,
@@ -50,23 +53,33 @@ export const HomePage: React.FC<HomePageProps> = ({ onStartPractice, onGoReview 
     syncStatus,
     hasUnsyncedChanges,
     syncNow,
+    showToast,
   } = useAppStore();
 
-  const schedule = useMemo(() => buildReviewSchedule(ebbinghaus), [ebbinghaus]);
+  const nowTs = Date.now();
+  const schedule = useMemo(
+    () => buildReviewSchedule(ebbinghaus, nowTs, snoozedUntil),
+    [ebbinghaus, snoozedUntil, nowTs]
+  );
 
   const chapters = useMemo(() => {
-    const map = new Map<string, { name: string; shortName: string; ids: string[]; choiceCount: number }>();
+    const map = new Map<
+      string,
+      { name: string; shortName: string; items: typeof bank.items; ids: string[]; choiceCount: number }
+    >();
     for (const item of bank.items) {
       let entry = map.get(item.chapter);
       if (!entry) {
         entry = {
           name: item.chapter,
           shortName: item.chapter.replace(/^第[一二三四五六七八九十百\d]+章\s*/, ''),
+          items: [],
           ids: [],
           choiceCount: 0,
         };
         map.set(item.chapter, entry);
       }
+      entry.items.push(item);
       entry.ids.push(item.id);
       if (item.kind === 'choice') {
         entry.choiceCount += 1;
@@ -80,18 +93,26 @@ export const HomePage: React.FC<HomePageProps> = ({ onStartPractice, onGoReview 
   const launchSmartRandomSession = () => {
     const clozePool = bank.items.filter((x) => x.kind !== 'choice');
     const sourcePool = clozePool.length > 0 ? clozePool : bank.items;
-    const unpracticed = sourcePool.filter((x) => !practicedSet.has(x.id));
-    const practiced = sourcePool.filter((x) => practicedSet.has(x.id));
-    const shuffle = <T,>(arr: T[]) => [...arr].sort(() => Math.random() - 0.5);
-    const practicedPick = shuffle(practiced).slice(0, 4);
-    const unpracticedPick = shuffle(unpracticed).slice(0, 15 - practicedPick.length);
-    const chosen = shuffle([...unpracticedPick, ...practicedPick])
-      .slice(0, 15)
-      .map((x) => x.id);
+    const picked = pickSmartPracticeIds({
+      pool: sourcePool,
+      count: 15,
+      practicedSet,
+      lastCorrectAt,
+      snoozedUntil,
+      ebbinghaus,
+    });
+
+    if (picked.allSnoozed || picked.ids.length === 0) {
+      showToast('全部挖空题均已标为记熟，可在「资料库 → 已记熟」随时恢复');
+      return;
+    }
+    if (picked.usedCooldownFallback) {
+      showToast('今天所有未熟题目都已答对过，为你按最早答对顺序复盘～');
+    }
 
     onStartPractice({
       title: '随机挖空',
-      pointIds: chosen.length > 0 ? chosen : shuffle(sourcePool).slice(0, 15).map((x) => x.id),
+      pointIds: picked.ids,
       scopeKind: 'cloze',
     });
   };
@@ -231,7 +252,10 @@ export const HomePage: React.FC<HomePageProps> = ({ onStartPractice, onGoReview 
         {/* 章节列表 */}
         <section className="lg:col-span-6 space-y-2.5 md:space-y-3">
           {chapters.map((ch, idx) => {
-            const doneCount = ch.ids.filter((id) => practicedSet.has(id)).length;
+            const doneCount = ch.ids.filter(
+              (id) => practicedSet.has(id) || isPointSnoozed(snoozedUntil, id, nowTs)
+            ).length;
+            const snoozedCount = ch.ids.filter((id) => isPointSnoozed(snoozedUntil, id, nowTs)).length;
             const pct = ch.ids.length > 0 ? Math.round((doneCount / ch.ids.length) * 100) : 0;
 
             return (
@@ -239,10 +263,24 @@ export const HomePage: React.FC<HomePageProps> = ({ onStartPractice, onGoReview 
                 key={ch.name}
                 type="button"
                 onClick={() => {
-                  const shuffled = [...ch.ids].sort(() => Math.random() - 0.5).slice(0, 20);
+                  const picked = pickSmartPracticeIds({
+                    pool: ch.items,
+                    count: 20,
+                    practicedSet,
+                    lastCorrectAt,
+                    snoozedUntil,
+                    ebbinghaus,
+                  });
+                  if (picked.allSnoozed || picked.ids.length === 0) {
+                    showToast(`「${ch.shortName}」已全部标为记熟，可在「资料库 → 已记熟」恢复`);
+                    return;
+                  }
+                  if (picked.usedCooldownFallback) {
+                    showToast(`「${ch.shortName}」今天已全部过完一遍，按最早答对顺序复盘～`);
+                  }
                   onStartPractice({
                     title: ch.shortName,
-                    pointIds: shuffled,
+                    pointIds: picked.ids,
                     scopeChapter: ch.name,
                     scopeKind: ch.choiceCount === ch.ids.length ? 'choice' : 'cloze',
                   });
@@ -262,6 +300,11 @@ export const HomePage: React.FC<HomePageProps> = ({ onStartPractice, onGoReview 
                     {ch.choiceCount === ch.ids.length && ch.ids.length > 0 && (
                       <span className="shrink-0 rounded-lg bg-[#EEF5FF] px-1.5 py-0.5 text-[10px] font-extrabold text-[#3272D4]">
                         选择题
+                      </span>
+                    )}
+                    {snoozedCount > 0 && (
+                      <span className="shrink-0 rounded-lg bg-[#E9FBF2] px-1.5 py-0.5 text-[10px] font-extrabold text-[#1D7F57] tabular-nums">
+                        已熟 {snoozedCount}
                       </span>
                     )}
                   </div>

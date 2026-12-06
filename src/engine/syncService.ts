@@ -474,11 +474,19 @@ function stableProgressSignature(p: UserProgressPayload): string {
   const sortedDel = Object.keys(p.deletedWrongAt || {})
     .sort()
     .map((k) => [k, p.deletedWrongAt[k]]);
+  const sortedLastCorrect = Object.keys(p.lastCorrectAt || {})
+    .sort()
+    .map((k) => [k, p.lastCorrectAt?.[k] || 0]);
+  const sortedSnooze = Object.keys(p.snoozedUntil || {})
+    .sort()
+    .map((k) => [k, p.snoozedUntil?.[k] || 0, p.snoozedUpdatedAt?.[k] || 0]);
   return JSON.stringify({
     eb: sortedEb,
     pr: [...p.practicedIds].sort(),
     st: sortedStats,
     del: sortedDel,
+    lc: sortedLastCorrect,
+    sn: sortedSnooze,
     rst: p.resetAt || 0,
     pref: p.preferences,
   });
@@ -573,7 +581,40 @@ export function mergeUserProgress(
       }
     }
 
-    // 5. 合并上次挖空签名与偏好（以更新时间较新者优先）
+    // 5. 合并最近答对时间（取较新时间戳，保障多端 24 小时冷却同步）
+    const lastCorrectAt: Record<string, number> = { ...(remote.lastCorrectAt || {}) };
+    for (const [id, ts] of Object.entries(local.lastCorrectAt || {})) {
+      lastCorrectAt[id] = Math.max(lastCorrectAt[id] || 0, ts);
+    }
+
+    // 6. 合并「已记熟」静默截止时间（按最新操作时间 snoozedUpdatedAt 胜出，支持跨设备恢复出题）
+    const snoozedUntil: Record<string, number> = {};
+    const snoozedUpdatedAt: Record<string, number> = {};
+    const allSnoozeIds = new Set([
+      ...Object.keys(local.snoozedUntil || {}),
+      ...Object.keys(remote.snoozedUntil || {}),
+      ...Object.keys(local.snoozedUpdatedAt || {}),
+      ...Object.keys(remote.snoozedUpdatedAt || {}),
+    ]);
+    for (const id of allSnoozeIds) {
+      const lUp = local.snoozedUpdatedAt?.[id] || 0;
+      const rUp = remote.snoozedUpdatedAt?.[id] || 0;
+      const lVal = local.snoozedUntil?.[id] || 0;
+      const rVal = remote.snoozedUntil?.[id] || 0;
+      if (lUp > rUp) {
+        snoozedUpdatedAt[id] = lUp;
+        if (lVal > 0) snoozedUntil[id] = lVal;
+      } else if (rUp > lUp) {
+        snoozedUpdatedAt[id] = rUp;
+        if (rVal > 0) snoozedUntil[id] = rVal;
+      } else {
+        const bestVal = Math.max(lVal, rVal);
+        if (bestVal > 0) snoozedUntil[id] = bestVal;
+        if (lUp > 0) snoozedUpdatedAt[id] = lUp;
+      }
+    }
+
+    // 7. 合并上次挖空签名与偏好（以更新时间较新者优先）
     const localNewer = (local.updatedAt || 0) >= (remote.updatedAt || 0);
     const lastMasks = localNewer
       ? { ...(remote.lastMasks || {}), ...(local.lastMasks || {}) }
@@ -589,6 +630,9 @@ export function mergeUserProgress(
       lastMasks,
       preferences,
       deletedWrongAt,
+      lastCorrectAt,
+      snoozedUntil,
+      snoozedUpdatedAt,
       resetAt: Math.max(localReset, remoteReset),
       updatedAt: Math.max(local.updatedAt || 0, remote.updatedAt || 0),
     };

@@ -17,6 +17,7 @@ import type {
   UserProgressPayload,
 } from '../types';
 import { applyReviewOutcome, type ReviewOutcome } from '../engine/ebbinghaus';
+import { DAY_MS, PERMANENT_SNOOZE_UNTIL } from '../engine/queueBuilder';
 import {
   DEFAULT_SYNC_REPO,
   extractSyncConfigFromLocation,
@@ -59,12 +60,18 @@ const PERIODIC_SYNC_MS = 150_000;
 
 interface ProgressMeta {
   deletedWrongAt: Record<string, number>;
+  lastCorrectAt: Record<string, number>;
+  snoozedUntil: Record<string, number>;
+  snoozedUpdatedAt: Record<string, number>;
   resetAt: number;
   updatedAt: number;
 }
 
 const EMPTY_META: ProgressMeta = {
   deletedWrongAt: {},
+  lastCorrectAt: {},
+  snoozedUntil: {},
+  snoozedUpdatedAt: {},
   resetAt: 0,
   updatedAt: 0,
 };
@@ -129,6 +136,8 @@ interface AppContextValue {
   pointsById: Map<string, KnowledgePoint>;
   ebbinghaus: Record<string, EbbinghausRecord>;
   practicedIds: string[];
+  lastCorrectAt: Record<string, number>;
+  snoozedUntil: Record<string, number>;
   dailyStats: Record<string, DailyStats>;
   todayStats: DailyStats;
   streakDays: number;
@@ -158,6 +167,8 @@ interface AppContextValue {
   showToast: (msg: string) => void;
   updateSettings: (patch: Partial<AppSettings>) => void;
   recordAttempt: (pointId: string, outcome: ReviewOutcome, missedWords?: string[], isReviewSession?: boolean) => void;
+  snoozePoint: (pointId: string, days: number | null) => void;
+  unsnoozePoint: (pointId: string) => void;
   rememberMask: (pointId: string, signature: string) => void;
   removeWrongItem: (pointId: string) => void;
   resetAllProgress: () => void;
@@ -238,6 +249,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         theme: s.theme,
       },
       deletedWrongAt: meta.deletedWrongAt || {},
+      lastCorrectAt: meta.lastCorrectAt || {},
+      snoozedUntil: meta.snoozedUntil || {},
+      snoozedUpdatedAt: meta.snoozedUpdatedAt || {},
       resetAt: meta.resetAt || 0,
       updatedAt: meta.updatedAt || 0,
     };
@@ -247,6 +261,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     async (payload: UserProgressPayload, ownerKey: string) => {
       const nextMeta: ProgressMeta = {
         deletedWrongAt: payload.deletedWrongAt || {},
+        lastCorrectAt: payload.lastCorrectAt || {},
+        snoozedUntil: payload.snoozedUntil || {},
+        snoozedUpdatedAt: payload.snoozedUpdatedAt || {},
         resetAt: payload.resetAt || 0,
         updatedAt: payload.updatedAt || Date.now(),
       };
@@ -528,6 +545,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       const now = Date.now();
       const nextMeta: ProgressMeta = {
         deletedWrongAt: metaPatch?.deletedWrongAt ?? progressMetaRef.current.deletedWrongAt,
+        lastCorrectAt: metaPatch?.lastCorrectAt ?? progressMetaRef.current.lastCorrectAt,
+        snoozedUntil: metaPatch?.snoozedUntil ?? progressMetaRef.current.snoozedUntil,
+        snoozedUpdatedAt: metaPatch?.snoozedUpdatedAt ?? progressMetaRef.current.snoozedUpdatedAt,
         resetAt: metaPatch?.resetAt ?? progressMetaRef.current.resetAt,
         updatedAt: now,
       };
@@ -848,9 +868,106 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         return next;
       });
 
-      markProgressDirty();
+      if (outcome === 'correct') {
+        markProgressDirty({
+          lastCorrectAt: {
+            ...progressMetaRef.current.lastCorrectAt,
+            [pointId]: now,
+          },
+        });
+      } else {
+        if ((progressMetaRef.current.snoozedUntil?.[pointId] ?? 0) > now) {
+          const nextSnooze = { ...progressMetaRef.current.snoozedUntil };
+          delete nextSnooze[pointId];
+          markProgressDirty({
+            snoozedUntil: nextSnooze,
+            snoozedUpdatedAt: {
+              ...progressMetaRef.current.snoozedUpdatedAt,
+              [pointId]: now,
+            },
+          });
+        } else {
+          markProgressDirty();
+        }
+      }
     },
     [markProgressDirty]
+  );
+
+  const snoozePoint = useCallback(
+    (pointId: string, days: number | null) => {
+      const now = Date.now();
+      const until = days === null ? PERMANENT_SNOOZE_UNTIL : now + days * DAY_MS;
+
+      setPracticedIds((prev) => {
+        if (prev.includes(pointId)) return prev;
+        const next = [...prev, pointId];
+        practicedIdsRef.current = next;
+        void storageSet(STORAGE_KEYS.PRACTICED_IDS, JSON.stringify(next));
+        return next;
+      });
+
+      setEbbinghaus((prev) => {
+        const cur = prev[pointId];
+        if (!cur) return prev;
+        const next = {
+          ...prev,
+          [pointId]: {
+            ...cur,
+            stage: Math.max(cur.stage, 8),
+            mastered: true,
+            lastReviewedAt: now,
+            nextReviewAt: Math.max(cur.nextReviewAt, until),
+          },
+        };
+        ebbinghausRef.current = next;
+        void storageSet(STORAGE_KEYS.EBBINGHAUS, JSON.stringify(next));
+        return next;
+      });
+
+      markProgressDirty({
+        lastCorrectAt: {
+          ...progressMetaRef.current.lastCorrectAt,
+          [pointId]: now,
+        },
+        snoozedUntil: {
+          ...progressMetaRef.current.snoozedUntil,
+          [pointId]: until,
+        },
+        snoozedUpdatedAt: {
+          ...progressMetaRef.current.snoozedUpdatedAt,
+          [pointId]: now,
+        },
+      });
+
+      showToast(
+        days === null
+          ? '已标为永久记熟，后续不再展示（可在资料库恢复）'
+          : `已标为记熟，${days} 天内不再展示（可在资料库恢复）`
+      );
+    },
+    [markProgressDirty, showToast]
+  );
+
+  const unsnoozePoint = useCallback(
+    (pointId: string) => {
+      const now = Date.now();
+      const nextSnooze = { ...progressMetaRef.current.snoozedUntil };
+      delete nextSnooze[pointId];
+      const nextCorrect = { ...progressMetaRef.current.lastCorrectAt };
+      delete nextCorrect[pointId];
+
+      markProgressDirty({
+        lastCorrectAt: nextCorrect,
+        snoozedUntil: nextSnooze,
+        snoozedUpdatedAt: {
+          ...progressMetaRef.current.snoozedUpdatedAt,
+          [pointId]: now,
+        },
+      });
+      showToast('已恢复出题，后续练习将重新出现');
+    },
+    [markProgressDirty, showToast]
   );
 
   const removeWrongItem = useCallback(
@@ -889,6 +1006,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     void storageSet(STORAGE_KEYS.LAST_MASKS, '{}');
     markProgressDirty({
       deletedWrongAt: {},
+      lastCorrectAt: {},
+      snoozedUntil: {},
+      snoozedUpdatedAt: {},
       resetAt: now,
     });
     showToast('学习记录已清空，并将在稍后同步到云端');
@@ -1113,6 +1233,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       pointsById,
       ebbinghaus,
       practicedIds,
+      lastCorrectAt: progressMeta.lastCorrectAt,
+      snoozedUntil: progressMeta.snoozedUntil,
       dailyStats,
       todayStats,
       streakDays,
@@ -1140,6 +1262,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       showToast,
       updateSettings,
       recordAttempt,
+      snoozePoint,
+      unsnoozePoint,
       rememberMask,
       removeWrongItem,
       resetAllProgress,
@@ -1153,6 +1277,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       pointsById,
       ebbinghaus,
       practicedIds,
+      progressMeta.lastCorrectAt,
+      progressMeta.snoozedUntil,
       dailyStats,
       todayStats,
       streakDays,
@@ -1180,6 +1306,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       showToast,
       updateSettings,
       recordAttempt,
+      snoozePoint,
+      unsnoozePoint,
       rememberMask,
       removeWrongItem,
       resetAllProgress,

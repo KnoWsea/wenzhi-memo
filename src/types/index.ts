@@ -136,6 +136,12 @@ export interface UserProgressPayload {
   preferences: UserPreferencesSnapshot;
   /** 记录被用户主动移出错题本的条目时间戳，防多设备合并复活 */
   deletedWrongAt: Record<string, number>;
+  /** 记录每道题最近一次答对时间戳（用于 24 小时冷却防重复出题） */
+  lastCorrectAt?: Record<string, number>;
+  /** 记录被用户主动标记「已记熟」的截止时间戳（0=已恢复，超大值=永久不再展示） */
+  snoozedUntil?: Record<string, number>;
+  /** 记录「已记熟」/「恢复出题」最后操作时间戳，用于多设备云同步准确合并 */
+  snoozedUpdatedAt?: Record<string, number>;
   /** 记录全量清空进度时间戳，防多设备合并回滚 */
   resetAt: number;
   updatedAt: number;

@@ -1,7 +1,12 @@
 import React, { useMemo, useState } from 'react';
-import { Highlighter, Play, Search, X } from 'lucide-react';
+import { CheckCheck, Highlighter, Play, RotateCcw, Search, X } from 'lucide-react';
 import { useAppStore } from '../store/useAppStore';
 import { isAudioFeatureEnabled } from '../engine/updateService';
+import {
+  formatSnoozeRemaining,
+  isPointSnoozed,
+  pickSmartPracticeIds,
+} from '../engine/queueBuilder';
 import { SpeakButton } from '../components/SpeakButton';
 import type { KnowledgePoint } from '../types';
 import type { PracticeLaunchConfig } from './HomePage';
@@ -11,13 +16,32 @@ interface LibraryPageProps {
 }
 
 export const LibraryPage: React.FC<LibraryPageProps> = ({ onStartPractice }) => {
-  const { bank, ebbinghaus, authSession } = useAppStore();
+  const {
+    bank,
+    ebbinghaus,
+    practicedIds,
+    lastCorrectAt,
+    snoozedUntil,
+    authSession,
+    snoozePoint,
+    unsnoozePoint,
+    showToast,
+  } = useAppStore();
   const audioEnabled = isAudioFeatureEnabled(authSession?.usernameKey);
   const [query, setQuery] = useState('');
   const [selectedChapter, setSelectedChapter] = useState<string>('全部');
   const [selectedSection, setSelectedSection] = useState<string>('全部');
+  const [onlySnoozed, setOnlySnoozed] = useState(false);
   const [highlightBlanks, setHighlightBlanks] = useState(true);
   const [visibleLimit, setVisibleLimit] = useState(40);
+
+  const nowTs = Date.now();
+  const practicedSet = useMemo(() => new Set(practicedIds), [practicedIds]);
+
+  const snoozedTotalCount = useMemo(
+    () => bank.items.filter((item) => isPointSnoozed(snoozedUntil, item.id, nowTs)).length,
+    [bank.items, snoozedUntil, nowTs]
+  );
 
   const chapters = useMemo(() => {
     return ['全部', ...Array.from(new Set(bank.items.map((x) => x.chapter)))];
@@ -34,6 +58,7 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({ onStartPractice }) => 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return bank.items.filter((item) => {
+      if (onlySnoozed && !isPointSnoozed(snoozedUntil, item.id, nowTs)) return false;
       if (selectedChapter !== '全部' && item.chapter !== selectedChapter) return false;
       if (selectedSection !== '全部' && item.section !== selectedSection) return false;
       if (!q) return true;
@@ -46,7 +71,7 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({ onStartPractice }) => 
         item.examTip.toLowerCase().includes(q)
       );
     });
-  }, [bank.items, selectedChapter, selectedSection, query]);
+  }, [bank.items, onlySnoozed, snoozedUntil, nowTs, selectedChapter, selectedSection, query]);
 
   const renderHighlightedContent = (item: KnowledgePoint) => {
     if (!highlightBlanks || item.blanks.length === 0) {
@@ -120,27 +145,63 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({ onStartPractice }) => 
         </div>
 
         <div className="flex gap-1.5 overflow-x-auto no-scrollbar">
-          {chapters.map((ch) => (
-            <button
-              key={ch}
-              type="button"
-              onClick={() => {
-                setSelectedChapter(ch);
-                setSelectedSection('全部');
-                setVisibleLimit(40);
-              }}
-              className={`shrink-0 rounded-xl px-3 py-1.5 text-xs font-bold cursor-pointer ${
-                selectedChapter === ch
-                  ? 'bg-[var(--primary)] text-white'
-                  : 'bg-[var(--bg-cream)] text-[#836C5B] border border-[var(--border-soft)]'
-              }`}
-            >
-              {ch.replace(/^第[一二三四五六七八九十百\d]+章\s*/, '')}
-            </button>
-          ))}
+          <button
+            type="button"
+            onClick={() => {
+              setSelectedChapter('全部');
+              setSelectedSection('全部');
+              setOnlySnoozed(false);
+              setVisibleLimit(40);
+            }}
+            className={`shrink-0 rounded-xl px-3 py-1.5 text-xs font-bold cursor-pointer ${
+              !onlySnoozed && selectedChapter === '全部'
+                ? 'bg-[var(--primary)] text-white'
+                : 'bg-[var(--bg-cream)] text-[#836C5B] border border-[var(--border-soft)]'
+            }`}
+          >
+            全部
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setOnlySnoozed((v) => !v);
+              setSelectedChapter('全部');
+              setSelectedSection('全部');
+              setVisibleLimit(40);
+            }}
+            className={`shrink-0 inline-flex items-center gap-1 rounded-xl px-3 py-1.5 text-xs font-bold cursor-pointer ${
+              onlySnoozed
+                ? 'bg-[#259164] text-white'
+                : 'bg-[#E9FBF2] text-[#1D7F57] border border-[#BDECD5]'
+            }`}
+          >
+            <CheckCheck className="h-3.5 w-3.5" />
+            <span>已记熟 ({snoozedTotalCount})</span>
+          </button>
+          {chapters
+            .filter((ch) => ch !== '全部')
+            .map((ch) => (
+              <button
+                key={ch}
+                type="button"
+                onClick={() => {
+                  setSelectedChapter(ch);
+                  setSelectedSection('全部');
+                  setOnlySnoozed(false);
+                  setVisibleLimit(40);
+                }}
+                className={`shrink-0 rounded-xl px-3 py-1.5 text-xs font-bold cursor-pointer ${
+                  !onlySnoozed && selectedChapter === ch
+                    ? 'bg-[var(--primary)] text-white'
+                    : 'bg-[var(--bg-cream)] text-[#836C5B] border border-[var(--border-soft)]'
+                }`}
+              >
+                {ch.replace(/^第[一二三四五六七八九十百\d]+章\s*/, '')}
+              </button>
+            ))}
         </div>
 
-        {sections.length > 2 && (
+        {!onlySnoozed && sections.length > 2 && (
           <div className="flex gap-1.5 overflow-x-auto no-scrollbar">
             {sections.map((sec) => (
               <button
@@ -165,20 +226,31 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({ onStartPractice }) => 
 
       <div className="flex items-center justify-between px-1">
         <span className="text-xs font-bold text-[#A08A78] tabular-nums">{filtered.length} 条</span>
-        {filtered.length > 0 && (
+        {filtered.length > 0 && !onlySnoozed && (
           <button
             type="button"
             onClick={() => {
-              const ids = [...filtered]
-                .sort(() => Math.random() - 0.5)
-                .slice(0, 20)
-                .map((x) => x.id);
+              const picked = pickSmartPracticeIds({
+                pool: filtered,
+                count: 20,
+                practicedSet,
+                lastCorrectAt,
+                snoozedUntil,
+                ebbinghaus,
+              });
+              if (picked.allSnoozed || picked.ids.length === 0) {
+                showToast('当前筛选范围内题目均已标为记熟，可在「已记熟」标签恢复');
+                return;
+              }
+              if (picked.usedCooldownFallback) {
+                showToast('当前筛选内未熟题今天已全刷完，按最早答对顺序复盘～');
+              }
               onStartPractice({
                 title:
                   selectedChapter === '全部'
                     ? '专项练习'
                     : selectedChapter.replace(/^第[一二三四五六七八九十百\d]+章\s*/, ''),
-                pointIds: ids,
+                pointIds: picked.ids,
                 scopeChapter: selectedChapter !== '全部' ? selectedChapter : undefined,
               });
             }}
@@ -193,6 +265,8 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({ onStartPractice }) => 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 md:gap-3.5">
         {filtered.slice(0, visibleLimit).map((item) => {
           const eb = ebbinghaus[item.id];
+          const snoozeUntilVal = snoozedUntil[item.id] ?? 0;
+          const isSnoozed = snoozeUntilVal > nowTs;
           const isChoice = item.kind === 'choice' && (item.options?.length ?? 0) > 0;
           const correctSet = new Set(item.correctAnswers ?? []);
           return (
@@ -218,7 +292,12 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({ onStartPractice }) => 
                       答 {item.correctAnswers.join('')}
                     </span>
                   )}
-                  {eb && !eb.mastered && (
+                  {isSnoozed && (
+                    <span className="rounded-md bg-[#E9FBF2] border border-[#BDECD5] px-1.5 py-0.5 text-[10px] font-extrabold text-[#1D7F57]">
+                      已记熟 · {formatSnoozeRemaining(snoozeUntilVal, nowTs)}
+                    </span>
+                  )}
+                  {eb && !eb.mastered && !isSnoozed && (
                     <span className="rounded-md bg-[#FFF0F3] px-1.5 py-0.5 text-[10px] font-bold text-[#E54865]">
                       错题
                     </span>
@@ -227,6 +306,25 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({ onStartPractice }) => 
 
                 <div className="flex items-center gap-1.5 shrink-0">
                   {audioEnabled && <SpeakButton point={item} compact />}
+                  {isSnoozed ? (
+                    <button
+                      type="button"
+                      onClick={() => unsnoozePoint(item.id)}
+                      className="shrink-0 inline-flex items-center gap-0.5 rounded-xl bg-[#FFF6E8] border border-[#F5E0BE] px-2.5 py-1 text-[11px] font-extrabold text-[#C8761A] cursor-pointer active:scale-95"
+                    >
+                      <RotateCcw className="h-3 w-3" />
+                      恢复
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => snoozePoint(item.id, 15)}
+                      title="标记已记熟，15天内不再出现"
+                      className="shrink-0 rounded-xl bg-[#E9FBF2] px-2 py-1 text-[11px] font-extrabold text-[#1D7F57] cursor-pointer active:scale-95"
+                    >
+                      已熟
+                    </button>
+                  )}
                   <button
                     type="button"
                     onClick={() => onStartPractice({ title: item.topic, pointIds: [item.id] })}
