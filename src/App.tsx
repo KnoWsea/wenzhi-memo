@@ -11,13 +11,14 @@ import { LibraryPage } from './pages/LibraryPage';
 import { AboutPage } from './pages/AboutPage';
 import { AuthGatePage } from './pages/AuthGatePage';
 import { buildReviewSchedule } from './engine/ebbinghaus';
+import { isAudioFeatureEnabled } from './engine/updateService';
 import { Mascot } from './components/Mascot';
 
 const MainShell: React.FC = () => {
   const { ready, authSession, ebbinghaus, updateCheck, toastMessage } = useAppStore();
   const [activeTab, setActiveTab] = useState<TabKey>('home');
   const [practiceConfig, setPracticeConfig] = useState<PracticeLaunchConfig | null>(null);
-  const [audioPlayerOpen, setAudioPlayerOpen] = useState(false);
+  const audioEnabled = isAudioFeatureEnabled(authSession?.usernameKey);
 
   const dueCount = useMemo(() => buildReviewSchedule(ebbinghaus).dueList.length, [ebbinghaus]);
   const hasUpdateDot = Boolean(
@@ -64,9 +65,7 @@ const MainShell: React.FC = () => {
       )}
 
       {/* 页面视图 */}
-      {audioPlayerOpen ? (
-        <AudioPlayerPage onExit={() => setAudioPlayerOpen(false)} />
-      ) : practiceConfig ? (
+      {practiceConfig ? (
         <PracticePage
           config={practiceConfig}
           onExit={() => setPracticeConfig(null)}
@@ -82,9 +81,9 @@ const MainShell: React.FC = () => {
               <HomePage
                 onStartPractice={(cfg) => setPracticeConfig(cfg)}
                 onGoReview={() => setActiveTab('review')}
-                onOpenAudio={() => setAudioPlayerOpen(true)}
               />
             )}
+            {activeTab === 'audio' && audioEnabled && <AudioPlayerPage />}
             {activeTab === 'review' && (
               <ReviewPage onStartPractice={(cfg) => setPracticeConfig(cfg)} />
             )}
@@ -100,6 +99,7 @@ const MainShell: React.FC = () => {
             onChange={setActiveTab}
             dueCount={dueCount}
             hasUpdateDot={hasUpdateDot}
+            showAudioTab={audioEnabled}
           />
         </>
       )}

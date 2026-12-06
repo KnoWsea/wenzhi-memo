@@ -9,8 +9,8 @@ import {
 import { DEFAULT_GITHUB_REPO } from './updateService';
 import type { KnowledgePoint } from '../types';
 
-export type PlaybackRate = 0.8 | 1.0 | 1.25 | 1.5;
-export const PLAYBACK_RATES: PlaybackRate[] = [0.8, 1.0, 1.25, 1.5];
+export type PlaybackRate = 0.8 | 1.0 | 1.25 | 1.5 | 2.0;
+export const PLAYBACK_RATES: PlaybackRate[] = [0.8, 1.0, 1.25, 1.5, 2.0];
 
 export interface AudioPlayerState {
   activePointId: string | null;

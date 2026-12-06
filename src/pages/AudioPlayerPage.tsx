@@ -32,7 +32,7 @@ import { VOICE_PRESETS } from '../data/audioManifest';
 import type { KnowledgePoint } from '../types';
 
 interface AudioPlayerPageProps {
-  onExit: () => void;
+  onExit?: () => void;
 }
 
 type PlaylistKey = 'ai_sample' | 'wrong_book' | string;
@@ -341,28 +341,38 @@ export const AudioPlayerPage: React.FC<AudioPlayerPageProps> = ({ onExit }) => {
         : '定时';
 
   return (
-    <div className="mx-auto max-w-md md:max-w-2xl lg:max-w-3xl px-4 md:px-6 pt-3 md:pt-6 pb-14 space-y-4">
+    <div className="mx-auto max-w-md md:max-w-3xl lg:max-w-4xl px-4 md:px-6 pt-4 md:pt-6 pb-28 md:pb-10 space-y-4">
       {/* 顶栏 */}
       <div className="flex items-center justify-between gap-2">
-        <button
-          type="button"
-          onClick={() => {
-            clearGapTimer();
-            audioEngine.stop();
-            onExit();
-          }}
-          className="flex h-10 w-10 items-center justify-center rounded-2xl border border-[#F1E3D5] bg-white text-[#433226] cursor-pointer active:scale-95"
-          aria-label="返回"
-        >
-          <ArrowLeft className="h-5 w-5" />
-        </button>
-
-        <div className="flex items-center gap-1.5">
-          <Headphones className="h-4 w-4 text-[#4F92F5]" />
-          <h1 className="text-base font-extrabold text-[#433226]">磨耳朵连播</h1>
-          <span className="rounded-full bg-[#EEF5FF] px-2 py-0.5 text-[10px] font-extrabold text-[#3272D4]">
-            BETA
-          </span>
+        <div className="flex items-center gap-2">
+          {onExit && (
+            <button
+              type="button"
+              onClick={() => {
+                clearGapTimer();
+                audioEngine.stop();
+                onExit();
+              }}
+              className="flex h-10 w-10 items-center justify-center rounded-2xl border border-[#F1E3D5] bg-white text-[#433226] cursor-pointer active:scale-95"
+              aria-label="返回"
+            >
+              <ArrowLeft className="h-5 w-5" />
+            </button>
+          )}
+          <div className="flex h-9 w-9 items-center justify-center rounded-2xl bg-[#E9FBF2] text-[#259164]">
+            <Headphones className="h-5 w-5" />
+          </div>
+          <div>
+            <div className="flex items-center gap-1.5">
+              <h1 className="text-lg font-extrabold text-[#433226] leading-tight">磨耳朵连播</h1>
+              <span className="rounded-full bg-[#EEF5FF] px-2 py-0.5 text-[10px] font-extrabold text-[#3272D4]">
+                BETA
+              </span>
+            </div>
+            <div className="text-[11px] font-bold text-[#836C5B]">
+              5 套 AI 播音风格 · 锁屏可听
+            </div>
+          </div>
         </div>
 
         <span className="rounded-xl bg-[#FFF6E8] px-2.5 py-1 text-xs font-extrabold text-[#C8761A] tabular-nums">

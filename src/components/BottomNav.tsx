@@ -1,14 +1,15 @@
 import React from 'react';
-import { BookOpen, CalendarClock, Home, Info } from 'lucide-react';
+import { BookOpen, CalendarClock, Headphones, Home, Info } from 'lucide-react';
 import { Mascot } from './Mascot';
 
-export type TabKey = 'home' | 'review' | 'library' | 'about';
+export type TabKey = 'home' | 'audio' | 'review' | 'library' | 'about';
 
 interface BottomNavProps {
   activeTab: TabKey;
   onChange: (tab: TabKey) => void;
   dueCount: number;
   hasUpdateDot: boolean;
+  showAudioTab?: boolean;
 }
 
 /**
@@ -21,9 +22,13 @@ export const BottomNav: React.FC<BottomNavProps> = ({
   onChange,
   dueCount,
   hasUpdateDot,
+  showAudioTab = false,
 }) => {
   const tabs: Array<{ key: TabKey; label: string; icon: React.ReactNode; badge?: number; dot?: boolean }> = [
     { key: 'home', label: '背诵', icon: <Home className="h-5 w-5" strokeWidth={2.3} /> },
+    ...(showAudioTab
+      ? [{ key: 'audio' as TabKey, label: '磨耳朵', icon: <Headphones className="h-5 w-5" strokeWidth={2.3} /> }]
+      : []),
     {
       key: 'review',
       label: '遗忘曲线',
@@ -46,7 +51,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
         className="md:hidden fixed inset-x-0 bottom-0 z-40 border-t border-[var(--border-soft)] bg-white/95 backdrop-blur-md safe-bottom"
         aria-label="主导航"
       >
-        <div className="mx-auto flex max-w-md items-center justify-around px-2 pt-2 pb-1">
+        <div className="mx-auto flex max-w-md items-center justify-around gap-0.5 px-1.5 pt-2 pb-1">
           {tabs.map((tab) => {
             const active = activeTab === tab.key;
             return (
@@ -54,7 +59,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                 key={tab.key}
                 type="button"
                 onClick={() => onChange(tab.key)}
-                className={`relative flex min-h-[48px] min-w-[68px] flex-col items-center justify-center gap-0.5 rounded-2xl px-3 py-1.5 transition-all cursor-pointer ${
+                className={`relative flex flex-1 min-h-[48px] min-w-0 flex-col items-center justify-center gap-0.5 rounded-2xl px-1.5 py-1.5 transition-all cursor-pointer ${
                   active
                     ? 'bg-[var(--primary-soft)] text-[var(--primary)] font-bold'
                     : 'text-[#836C5B] hover:bg-[var(--bg-cream)] font-medium'
@@ -71,7 +76,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                     <span className="absolute -right-1 -top-0.5 h-2.5 w-2.5 rounded-full bg-[var(--primary)] ring-2 ring-white" />
                   )}
                 </div>
-                <span className="text-[11px] leading-tight">{tab.label}</span>
+                <span className="text-[11px] leading-tight whitespace-nowrap">{tab.label}</span>
               </button>
             );
           })}
