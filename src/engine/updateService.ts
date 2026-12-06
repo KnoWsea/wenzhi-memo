@@ -2,9 +2,9 @@ import { Capacitor, registerPlugin, type PluginListenerHandle } from '@capacitor
 import { Browser } from '@capacitor/browser';
 import type { KnowledgeBank, UpdateCheckResult, VersionManifest } from '../types';
 
-export const CURRENT_APP_VERSION = '1.0.16';
+export const CURRENT_APP_VERSION = '1.0.18';
 export const CURRENT_VERSION_CODE = 105;
-export const CURRENT_BUNDLE_VERSION = '1.0.16';
+export const CURRENT_BUNDLE_VERSION = '1.0.18';
 export const DEFAULT_GITHUB_REPO = 'KnoWsea/wenzhi-memo';
 
 const envMeta = (import.meta as ImportMeta & { env?: Record<string, string | undefined> }).env ?? {};
@@ -20,15 +20,10 @@ export function isCanaryAccount(usernameKey?: string | null): boolean {
 }
 
 /**
- * 音频朗读与磨耳朵连播灰度开关：
- * - beta 测试通道构建，或登录测试账号 bingbing 时开启
- * - 正式通道下的普通账号（如老丢丢）不受影响，待验证满意后全量开放
+ * 音频朗读与磨耳朵连播已正式全量开放给所有账号
  */
-export function isAudioFeatureEnabled(usernameKey?: string | null): boolean {
-  if (IS_BETA_CHANNEL) return true;
-  if (isCanaryAccount(usernameKey)) return true;
-  if (typeof window !== 'undefined' && window.location.pathname.includes('/beta')) return true;
-  return false;
+export function isAudioFeatureEnabled(_usernameKey?: string | null): boolean {
+  return true;
 }
 
 export interface ApkDownloadProgress {
@@ -219,11 +214,11 @@ function isRemoteVersionNewer(remote?: string, local?: string): boolean {
 export async function checkServerUpdate(
   source: string,
   currentDataVersion: string,
-  usernameKey?: string | null
+  _usernameKey?: string | null
 ): Promise<UpdateCheckResult> {
   const checkedAt = Date.now();
   const effectiveSource = normalizeSource(source) || DEFAULT_GITHUB_REPO;
-  const useBeta = IS_BETA_CHANNEL || isCanaryAccount(usernameKey);
+  const useBeta = IS_BETA_CHANNEL;
   const urls = buildVersionCandidateUrls(effectiveSource, checkedAt, useBeta);
   let lastError = '网络异常';
 

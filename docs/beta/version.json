@@ -1,21 +1,19 @@
 {
-  "appVersion": "1.0.17.3",
+  "appVersion": "1.0.18",
   "versionCode": 105,
-  "bundleVersion": "1.0.17.3",
-  "bundleUrl": "beta/ota/bundle-v1.0.17.3.zip",
+  "bundleVersion": "1.0.18",
+  "bundleUrl": "ota/bundle-v1.0.18.zip",
   "bundleUrls": [
-    "https://fastly.jsdelivr.net/gh/KnoWsea/wenzhi-memo@main/docs/beta/ota/bundle-v1.0.17.3.zip",
-    "https://gcore.jsdelivr.net/gh/KnoWsea/wenzhi-memo@main/docs/beta/ota/bundle-v1.0.17.3.zip",
-    "https://knowsea.github.io/wenzhi-memo/beta/ota/bundle-v1.0.17.3.zip",
-    "https://gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/beta/ota/bundle-v1.0.17.3.zip"
+    "https://fastly.jsdelivr.net/gh/KnoWsea/wenzhi-memo@main/docs/ota/bundle-v1.0.18.zip",
+    "https://gcore.jsdelivr.net/gh/KnoWsea/wenzhi-memo@main/docs/ota/bundle-v1.0.18.zip",
+    "https://knowsea.github.io/wenzhi-memo/ota/bundle-v1.0.18.zip",
+    "https://gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.18.zip"
   ],
   "dataVersion": "2026.12.06.2",
-  "updatedAt": "2026-12-06T22:09:00+08:00",
-  "releaseTitle": "[测试版] 磨耳朵入口移至底部栏第 2 位 + 新增 2.0x 倍速",
+  "updatedAt": "2026-12-06T22:15:00+08:00",
+  "releaseTitle": "已同步升级至正式版 v1.0.18（磨耳朵 AI 语音全量上线）",
   "releaseNotes": [
-    "底部导航栏与 iPad 侧边栏新增独立「磨耳朵」入口，位于「背诵」后面第 2 位，首页回归清爽布局",
-    "朗读倍速新增 2x 二倍速选项（0.8x / 1x / 1.25x / 1.5x / 2x）",
-    "仅推送至 bingbing 测试通道，正式版 v1.0.16 不受影响"
+    "音频朗读与磨耳朵连播已正式转正为 v1.0.18，测试通道同步升级至正式包"
   ],
   "forceUpdate": false,
   "androidDownloadUrl": "https://gh-proxy.com/https://github.com/KnoWsea/wenzhi-memo/releases/download/v1.0.5/wenzhi-memo-v1.0.5.apk",
@@ -26,6 +24,6 @@
     "https://gcore.jsdelivr.net/gh/KnoWsea/wenzhi-memo@main/docs/releases/wenzhi-memo-v1.0.5.apk",
     "https://knowsea.github.io/wenzhi-memo/releases/wenzhi-memo-v1.0.5.apk"
   ],
-  "iosDownloadUrl": "https://knowsea.github.io/wenzhi-memo/beta/",
+  "iosDownloadUrl": "https://knowsea.github.io/wenzhi-memo/app/",
   "dataUrl": "knowledge-bank.json"
 }

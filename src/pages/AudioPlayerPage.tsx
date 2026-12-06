@@ -29,6 +29,7 @@ import {
   type PlaybackRate,
 } from '../engine/audioEngine';
 import { VOICE_PRESETS } from '../data/audioManifest';
+import { IS_BETA_CHANNEL } from '../engine/updateService';
 import type { KnowledgePoint } from '../types';
 
 interface AudioPlayerPageProps {
@@ -365,9 +366,11 @@ export const AudioPlayerPage: React.FC<AudioPlayerPageProps> = ({ onExit }) => {
           <div>
             <div className="flex items-center gap-1.5">
               <h1 className="text-lg font-extrabold text-[#433226] leading-tight">磨耳朵连播</h1>
-              <span className="rounded-full bg-[#EEF5FF] px-2 py-0.5 text-[10px] font-extrabold text-[#3272D4]">
-                BETA
-              </span>
+              {IS_BETA_CHANNEL && (
+                <span className="rounded-full bg-[#EEF5FF] px-2 py-0.5 text-[10px] font-extrabold text-[#3272D4]">
+                  BETA
+                </span>
+              )}
             </div>
             <div className="text-[11px] font-bold text-[#836C5B]">
               5 套 AI 播音风格 · 锁屏可听
