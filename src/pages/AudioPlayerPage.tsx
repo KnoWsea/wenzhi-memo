@@ -361,7 +361,7 @@ export const AudioPlayerPage: React.FC<AudioPlayerPageProps> = ({ onExit }) => {
             </button>
           )}
           <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#E9FBF2] border border-[#CBEFD9] p-0.5 shrink-0">
-            <Mascot mood="audio" size={44} />
+            <Mascot mood="audio" seed={`${selectedList}-${currentIdx}`} size={44} />
           </div>
           <div>
             <div className="flex items-center gap-1.5">

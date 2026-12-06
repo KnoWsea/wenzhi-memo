@@ -1,20 +1,20 @@
 {
-  "appVersion": "1.0.26",
+  "appVersion": "1.0.27",
   "versionCode": 105,
-  "bundleVersion": "1.0.26",
-  "bundleUrl": "ota/bundle-v1.0.26.zip",
+  "bundleVersion": "1.0.27",
+  "bundleUrl": "ota/bundle-v1.0.27.zip",
   "bundleUrls": [
-    "https://fastly.jsdelivr.net/gh/KnoWsea/wenzhi-memo@main/docs/ota/bundle-v1.0.26.zip",
-    "https://gcore.jsdelivr.net/gh/KnoWsea/wenzhi-memo@main/docs/ota/bundle-v1.0.26.zip",
-    "https://knowsea.github.io/wenzhi-memo/ota/bundle-v1.0.26.zip",
-    "https://gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.26.zip"
+    "https://fastly.jsdelivr.net/gh/KnoWsea/wenzhi-memo@main/docs/ota/bundle-v1.0.27.zip",
+    "https://gcore.jsdelivr.net/gh/KnoWsea/wenzhi-memo@main/docs/ota/bundle-v1.0.27.zip",
+    "https://knowsea.github.io/wenzhi-memo/ota/bundle-v1.0.27.zip",
+    "https://gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.27.zip"
   ],
   "dataVersion": "2026.12.07.1",
-  "updatedAt": "2026-12-07T00:28:30+08:00",
-  "releaseTitle": "遗忘曲线 8 阶段支持点选筛选与一键复习",
+  "updatedAt": "2026-12-07T00:57:00+08:00",
+  "releaseTitle": "搞搞与九月全场景升级为多姿势随机萌宠贴纸",
   "releaseNotes": [
-    "遗忘曲线页「5分钟 / 30分钟 / 12小时 / 1天…15天」8 个阶段卡片升级为可点选筛选按钮",
-    "点中任意阶段后高亮选中，下方仅展示该阶段错题，主按钮同步联动为一键复习该阶段，再点一次或点「清除」恢复全部"
+    "参考九月实拍名场面与全新绘制的搞搞姿势，扩充至 23 张透明底双宠贴纸（陪学、答对欢呼、错题督学、磨耳朵、歇息全覆盖）",
+    "每个场景每次进入/切题/切音频自动随机展示不同姿势，点击任意小猫小狗贴纸还可以手动切换下一张姿势"
   ],
   "forceUpdate": false,
   "androidDownloadUrl": "https://gh-proxy.com/https://github.com/KnoWsea/wenzhi-memo/releases/download/v1.0.5/wenzhi-memo-v1.0.5.apk",

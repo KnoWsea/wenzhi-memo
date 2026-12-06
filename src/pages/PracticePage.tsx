@@ -883,6 +883,7 @@ export const PracticePage: React.FC<PracticePageProps> = ({ config, onExit, onGo
                   <Mascot
                     mood={lastOutcome === 'correct' ? 'celebrate' : 'oops'}
                     solo
+                    seed={`${index}-${currentEntry?.pointId ?? ''}`}
                     size={48}
                     className="shrink-0"
                   />
@@ -891,7 +892,7 @@ export const PracticePage: React.FC<PracticePageProps> = ({ config, onExit, onGo
                       {lastOutcome === 'correct' ? (
                         <>
                           <CheckCircle2 className="h-4 w-4 text-[#259164]" />
-                          <span className="text-[#1D7F57]">答对啦 · 搞搞欢呼</span>
+                          <span className="text-[#1D7F57]">答对啦 · 搞搞九月欢呼</span>
                         </>
                       ) : (
                         <>
@@ -1150,6 +1151,7 @@ export const PracticePage: React.FC<PracticePageProps> = ({ config, onExit, onGo
                   <Mascot
                     mood={lastOutcome === 'correct' ? 'celebrate' : 'oops'}
                     solo
+                    seed={`${index}-${currentEntry?.pointId ?? ''}`}
                     size={48}
                     className="shrink-0"
                   />
@@ -1158,7 +1160,7 @@ export const PracticePage: React.FC<PracticePageProps> = ({ config, onExit, onGo
                       {lastOutcome === 'correct' ? (
                         <>
                           <CheckCircle2 className="h-4 w-4 text-[#259164]" />
-                          <span className="text-[#1D7F57]">答对啦 · 搞搞欢呼</span>
+                          <span className="text-[#1D7F57]">答对啦 · 搞搞九月欢呼</span>
                         </>
                       ) : (
                         <>

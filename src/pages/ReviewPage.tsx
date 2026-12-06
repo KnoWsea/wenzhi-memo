@@ -299,7 +299,11 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({ onStartPractice }) => {
               复习中 {schedule.activeList.length} · 已牢记 {schedule.masteredList.length}
             </div>
           </div>
-          <Mascot mood={schedule.dueList.length > 0 ? 'oops' : 'happy'} size={62} />
+          <Mascot
+            mood={schedule.dueList.length > 0 ? 'oops' : 'happy'}
+            seed={`${selectedChapter}-${selectedStage ?? 'all'}`}
+            size={62}
+          />
         </div>
 
         {/* 按维度（模块）分类筛选胶囊 */}
