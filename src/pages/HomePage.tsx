@@ -158,7 +158,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onStartPractice, onGoReview 
             </span>
           </div>
         </div>
-        <Mascot mood={mascotMood} size={66} className="shrink-0 animate-float-gentle md:scale-110" />
+        <Mascot mood={mascotMood} size={74} className="shrink-0 animate-float-gentle md:scale-110" />
       </header>
 
       {/* 平板双栏布局：左侧开刷主卡 + 到期复习，右侧三大章节 */}

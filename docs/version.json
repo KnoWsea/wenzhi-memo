@@ -1,19 +1,22 @@
 {
-  "appVersion": "1.0.20",
+  "appVersion": "1.0.21",
   "versionCode": 105,
-  "bundleVersion": "1.0.20",
-  "bundleUrl": "ota/bundle-v1.0.20.zip",
+  "bundleVersion": "1.0.21",
+  "bundleUrl": "ota/bundle-v1.0.21.zip",
   "bundleUrls": [
-    "https://fastly.jsdelivr.net/gh/KnoWsea/wenzhi-memo@main/docs/ota/bundle-v1.0.20.zip",
-    "https://gcore.jsdelivr.net/gh/KnoWsea/wenzhi-memo@main/docs/ota/bundle-v1.0.20.zip",
-    "https://knowsea.github.io/wenzhi-memo/ota/bundle-v1.0.20.zip",
-    "https://gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.20.zip"
+    "https://fastly.jsdelivr.net/gh/KnoWsea/wenzhi-memo@main/docs/ota/bundle-v1.0.21.zip",
+    "https://gcore.jsdelivr.net/gh/KnoWsea/wenzhi-memo@main/docs/ota/bundle-v1.0.21.zip",
+    "https://knowsea.github.io/wenzhi-memo/ota/bundle-v1.0.21.zip",
+    "https://gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.21.zip"
   ],
   "dataVersion": "2026.12.06.4",
-  "updatedAt": "2026-12-06T22:45:17+08:00",
-  "releaseTitle": "补充：五中全会《决定》全文考点",
+  "updatedAt": "2026-12-06T23:02:00+08:00",
+  "releaseTitle": "专属萌宠升级：搞搞陪学 & 九月督学上线！",
   "releaseNotes": [
-    "第六章新增45条《决定》全文考点，含四大考验、四种危险、干部四练等"
+    "全面上线你家雪纳瑞「搞搞」与美短「九月」专属手绘卡通形象",
+    "首页/登录/关于页：戴金边眼镜的搞搞 + 戴耳机大爷坐的九月双宠陪学",
+    "答题反馈与复习页：答对时搞搞举双爪欢呼，答错/待复习时九月大爷臭脸督学",
+    "磨耳朵连播页与桌面 PWA 图标同步升级为搞搞 & 九月专属版"
   ],
   "forceUpdate": false,
   "androidDownloadUrl": "https://gh-proxy.com/https://github.com/KnoWsea/wenzhi-memo/releases/download/v1.0.5/wenzhi-memo-v1.0.5.apk",

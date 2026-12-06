@@ -266,7 +266,7 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({ onStartPractice }) => {
               复习中 {schedule.activeList.length} · 已牢记 {schedule.masteredList.length}
             </div>
           </div>
-          <Mascot mood={schedule.dueList.length > 0 ? 'study' : 'happy'} size={52} />
+          <Mascot mood={schedule.dueList.length > 0 ? 'oops' : 'happy'} size={62} />
         </div>
 
         {/* 按维度（模块）分类筛选胶囊 */}
@@ -448,10 +448,11 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({ onStartPractice }) => {
 
       {schedule.activeList.length === 0 && schedule.masteredList.length === 0 && (
         <div className="mochi-card p-8 text-center space-y-2.5">
-          <Mascot mood="celebrate" size={74} className="mx-auto" />
+          <Mascot mood="celebrate" size={88} className="mx-auto" />
           <div className="text-sm font-extrabold text-[#433226]">
             {selectedShortName ? `「${selectedShortName}」暂无错题` : '暂无错题'}
           </div>
+          <p className="text-xs font-bold text-[#836C5B]">搞搞和九月为你点个大赞～</p>
         </div>
       )}
 

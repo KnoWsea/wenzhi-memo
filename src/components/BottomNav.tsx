@@ -90,10 +90,10 @@ export const BottomNav: React.FC<BottomNavProps> = ({
       >
         <div className="space-y-5">
           <div className="flex items-center gap-2.5 px-1 pt-1">
-            <Mascot mood="happy" size={44} className="shrink-0" />
+            <Mascot mood="happy" size={46} className="shrink-0" />
             <div className="min-w-0">
               <div className="text-base font-extrabold text-[#433226] truncate">老丢丢背诵</div>
-              <div className="text-[11px] font-bold text-[#A08A78]">公共科目</div>
+              <div className="text-[11px] font-bold text-[#A08A78]">搞搞 &amp; 九月陪学</div>
             </div>
           </div>
 

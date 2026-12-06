@@ -4,7 +4,6 @@ import {
   Check,
   ChevronDown,
   ChevronUp,
-  Headphones,
   ListMusic,
   Loader2,
   Mic2,
@@ -20,6 +19,7 @@ import {
   X,
 } from 'lucide-react';
 import { useAppStore } from '../store/useAppStore';
+import { Mascot } from '../components/Mascot';
 import {
   audioEngine,
   getVoicePreset,
@@ -360,8 +360,8 @@ export const AudioPlayerPage: React.FC<AudioPlayerPageProps> = ({ onExit }) => {
               <ArrowLeft className="h-5 w-5" />
             </button>
           )}
-          <div className="flex h-9 w-9 items-center justify-center rounded-2xl bg-[#E9FBF2] text-[#259164]">
-            <Headphones className="h-5 w-5" />
+          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#E9FBF2] border border-[#CBEFD9] p-0.5 shrink-0">
+            <Mascot mood="audio" size={44} />
           </div>
           <div>
             <div className="flex items-center gap-1.5">
@@ -373,7 +373,7 @@ export const AudioPlayerPage: React.FC<AudioPlayerPageProps> = ({ onExit }) => {
               )}
             </div>
             <div className="text-[11px] font-bold text-[#836C5B]">
-              5 套 AI 播音风格 · 锁屏可听
+              九月戴耳机陪听 · 5 套 AI 播音风格 · 锁屏可听
             </div>
           </div>
         </div>

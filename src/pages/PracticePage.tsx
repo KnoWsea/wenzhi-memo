@@ -525,8 +525,15 @@ export const PracticePage: React.FC<PracticePageProps> = ({ config, onExit, onGo
     return (
       <div className="mx-auto max-w-md md:max-w-xl px-4 md:px-6 pt-12 pb-20 text-center">
         <div className="mochi-card p-6 space-y-5">
-          <Mascot mood={acc >= 70 ? 'celebrate' : 'study'} size={92} className="mx-auto animate-float-gentle" />
-          <h2 className="text-xl font-extrabold text-[#433226]">本轮完成</h2>
+          <Mascot mood={acc >= 70 ? 'celebrate' : 'study'} size={102} className="mx-auto animate-float-gentle" />
+          <div className="space-y-1">
+            <h2 className="text-xl font-extrabold text-[#433226]">本轮完成</h2>
+            <p className="text-xs font-bold text-[#836C5B]">
+              {acc >= 70
+                ? '搞搞举爪欢呼！九月大爷满意点赞～'
+                : '九月大爷盯着错题，搞搞陪你再来一轮！'}
+            </p>
+          </div>
 
           <div className="grid grid-cols-3 gap-2">
             <div className="rounded-2xl bg-[#FFF9F2] border border-[#F1E3D5] p-3">
@@ -802,19 +809,24 @@ export const PracticePage: React.FC<PracticePageProps> = ({ config, onExit, onGo
             >
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2 min-w-0">
-                  <Mascot mood={lastOutcome === 'correct' ? 'celebrate' : 'oops'} size={38} className="shrink-0" />
+                  <Mascot
+                    mood={lastOutcome === 'correct' ? 'celebrate' : 'oops'}
+                    solo
+                    size={48}
+                    className="shrink-0"
+                  />
                   <div className="min-w-0">
                     <div className="flex items-center gap-1.5 text-sm font-extrabold flex-wrap">
                       {lastOutcome === 'correct' ? (
                         <>
                           <CheckCircle2 className="h-4 w-4 text-[#259164]" />
-                          <span className="text-[#1D7F57]">答对啦</span>
+                          <span className="text-[#1D7F57]">答对啦 · 搞搞欢呼</span>
                         </>
                       ) : (
                         <>
                           <XCircle className="h-4 w-4 text-[#D13352]" />
                           <span className="text-[#D13352]">
-                            正确答案 {(currentPoint.correctAnswers ?? []).join('')}
+                            正确答案 {(currentPoint.correctAnswers ?? []).join('')} · 九月督学中
                           </span>
                         </>
                       )}
@@ -1025,19 +1037,24 @@ export const PracticePage: React.FC<PracticePageProps> = ({ config, onExit, onGo
             >
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2 min-w-0">
-                  <Mascot mood={lastOutcome === 'correct' ? 'celebrate' : 'oops'} size={38} className="shrink-0" />
+                  <Mascot
+                    mood={lastOutcome === 'correct' ? 'celebrate' : 'oops'}
+                    solo
+                    size={48}
+                    className="shrink-0"
+                  />
                   <div className="min-w-0">
                     <div className="flex items-center gap-1 text-sm font-extrabold">
                       {lastOutcome === 'correct' ? (
                         <>
                           <CheckCircle2 className="h-4 w-4 text-[#259164]" />
-                          <span className="text-[#1D7F57]">答对啦</span>
+                          <span className="text-[#1D7F57]">答对啦 · 搞搞欢呼</span>
                         </>
                       ) : (
                         <>
                           <XCircle className="h-4 w-4 text-[#D13352]" />
                           <span className="text-[#D13352]">
-                            {lastOutcome === 'fuzzy' ? '已标记模糊' : '记错啦'}
+                            {lastOutcome === 'fuzzy' ? '已标记模糊 · 九月盯着复盘' : '记错啦 · 九月盯着再背一遍'}
                           </span>
                         </>
                       )}
