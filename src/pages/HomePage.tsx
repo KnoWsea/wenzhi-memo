@@ -9,6 +9,10 @@ export interface PracticeLaunchConfig {
   title: string;
   pointIds: string[];
   isReviewSession?: boolean;
+  /** 限定自动插队到期错题的章节范围 */
+  scopeChapter?: string;
+  /** 限定自动插队到期错题的题型范围 */
+  scopeKind?: 'cloze' | 'choice';
 }
 
 interface HomePageProps {
@@ -88,6 +92,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onStartPractice, onGoReview 
     onStartPractice({
       title: '随机挖空',
       pointIds: chosen.length > 0 ? chosen : shuffle(sourcePool).slice(0, 15).map((x) => x.id),
+      scopeKind: 'cloze',
     });
   };
 
@@ -235,7 +240,12 @@ export const HomePage: React.FC<HomePageProps> = ({ onStartPractice, onGoReview 
                 type="button"
                 onClick={() => {
                   const shuffled = [...ch.ids].sort(() => Math.random() - 0.5).slice(0, 20);
-                  onStartPractice({ title: ch.shortName, pointIds: shuffled });
+                  onStartPractice({
+                    title: ch.shortName,
+                    pointIds: shuffled,
+                    scopeChapter: ch.name,
+                    scopeKind: ch.choiceCount === ch.ids.length ? 'choice' : 'cloze',
+                  });
                 }}
                 className="mochi-card w-full px-4 md:px-5 py-3.5 md:py-4 text-left transition-transform active:scale-[0.99] cursor-pointer space-y-2.5"
               >

@@ -4,6 +4,7 @@ import {
   Check,
   CheckCircle2,
   ChevronLeft,
+  Clock,
   Eye,
   Lightbulb,
   RefreshCw,
@@ -28,6 +29,16 @@ interface PracticePageProps {
 }
 
 const CIRCLED_NUMS = ['①', '②', '③', '④', '⑤', '⑥'];
+const MAX_SESSION_RETRIES = 3;
+const MAX_DUE_INTERLEAVES = 5;
+const WRONG_REQUEUE_GAP = 3;
+const FUZZY_REQUEUE_GAP = 5;
+
+interface QueueEntry {
+  pointId: string;
+  requeueReason?: 'session_retry' | 'due_interleave';
+  retryRound?: number;
+}
 
 interface CardSnapshot {
   pointId: string;
@@ -57,9 +68,17 @@ export const PracticePage: React.FC<PracticePageProps> = ({ config, onExit, onGo
     rememberMask,
   } = useAppStore();
 
-  const [queue] = useState<string[]>(() => config.pointIds.filter((id) => pointsById.has(id)));
+  const initialEntriesRef = useRef<QueueEntry[]>(
+    config.pointIds.filter((id) => pointsById.has(id)).map((pointId) => ({ pointId }))
+  );
+  const [queue, setQueue] = useState<QueueEntry[]>(() => initialEntriesRef.current);
   const [index, setIndex] = useState(0);
   const [rerollTick, setRerollTick] = useState(0);
+
+  const requeueCountsRef = useRef<Record<string, number>>({});
+  const interleavedDueIdsRef = useRef<Set<string>>(new Set());
+  const allowInSessionRequeue =
+    initialEntriesRef.current.length > 1 || Boolean(config.isReviewSession);
 
   const [answers, setAnswers] = useState<Record<number, string>>({});
   const [fillOrder, setFillOrder] = useState<number[]>([]);
@@ -76,7 +95,8 @@ export const PracticePage: React.FC<PracticePageProps> = ({ config, onExit, onGo
   const [sessionWrong, setSessionWrong] = useState(0);
   const [finished, setFinished] = useState(false);
 
-  const currentPoint = queue[index] ? pointsById.get(queue[index]) : undefined;
+  const currentEntry = queue[index];
+  const currentPoint = currentEntry ? pointsById.get(currentEntry.pointId) : undefined;
   const isChoiceQuestion = Boolean(
     currentPoint?.kind === 'choice' && (currentPoint.options?.length ?? 0) > 0
   );
@@ -261,7 +281,8 @@ export const PracticePage: React.FC<PracticePageProps> = ({ config, onExit, onGo
   const finalizeAttempt = (outcome: ReviewOutcome, missedWords: string[]) => {
     if (!currentPoint) return;
     const prevRec = ebbinghaus[currentPoint.id];
-    recordAttempt(currentPoint.id, outcome, missedWords, Boolean(config.isReviewSession));
+    const isReviewHit = Boolean(config.isReviewSession || currentEntry?.requeueReason);
+    recordAttempt(currentPoint.id, outcome, missedWords, isReviewHit);
     setSubmitted(true);
     setLastOutcome(outcome);
 
@@ -277,12 +298,47 @@ export const PracticePage: React.FC<PracticePageProps> = ({ config, onExit, onGo
       } else {
         setEbbinghausHint('');
       }
+      return;
+    }
+
+    setSessionWrong((w) => w + 1);
+
+    // 本轮答错 / 点模糊：自动插队回炉（隔 3~5 张卡重新考一次，不用退去遗忘曲线找）
+    const pid = currentPoint.id;
+    const prevRetries = requeueCountsRef.current[pid] ?? 0;
+    const alreadyQueuedAhead = queue.slice(index + 1).some((e) => e.pointId === pid);
+    let insertedGap: number | null = null;
+
+    if (allowInSessionRequeue && !alreadyQueuedAhead && prevRetries < MAX_SESSION_RETRIES) {
+      const offset = outcome === 'wrong' ? WRONG_REQUEUE_GAP : FUZZY_REQUEUE_GAP;
+      const insertPos = Math.min(queue.length, index + 1 + offset);
+      const nextRound = prevRetries + 1;
+      requeueCountsRef.current[pid] = nextRound;
+      insertedGap = insertPos - index - 1;
+
+      setQueue((prev) => {
+        if (prev.slice(index + 1).some((e) => e.pointId === pid)) return prev;
+        const safePos = Math.min(prev.length, index + 1 + offset);
+        const copy = [...prev];
+        copy.splice(safePos, 0, {
+          pointId: pid,
+          requeueReason: 'session_retry',
+          retryRound: nextRound,
+        });
+        return copy;
+      });
+    }
+
+    if (insertedGap !== null) {
+      setEbbinghausHint(
+        insertedGap === 0
+          ? '下题立即回炉 · 已入错题'
+          : `隔 ${insertedGap} 题自动回炉 · 已入错题`
+      );
     } else if (outcome === 'fuzzy') {
-      setSessionWrong((w) => w + 1);
       const nextStage = prevRec ? Math.max(0, prevRec.stage - 1) : 1;
       setEbbinghausHint(`${EBBINGHAUS_STAGES[nextStage].shortLabel}后复`);
     } else {
-      setSessionWrong((w) => w + 1);
       setEbbinghausHint('已入错题 · 5分钟后复');
     }
   };
@@ -371,10 +427,63 @@ export const PracticePage: React.FC<PracticePageProps> = ({ config, onExit, onGo
 
   const handleNextCard = () => {
     saveCurrentSnapshot();
-    if (index + 1 >= queue.length) {
+
+    // 刷题过程中如果遗忘曲线里有同范围刚刚到期的错题（如满5分钟到期），自动插队到下一张
+    const nextIdx = index + 1;
+    const isRevisitingForward = Boolean(historyRef.current[nextIdx]);
+    if (
+      allowInSessionRequeue &&
+      !isRevisitingForward &&
+      interleavedDueIdsRef.current.size < MAX_DUE_INTERLEAVES &&
+      (index >= 1 || nextIdx >= queue.length) &&
+      currentEntry?.requeueReason !== 'due_interleave'
+    ) {
+      const now = Date.now();
+      const aheadIds = new Set(queue.slice(nextIdx).map((e) => e.pointId));
+      const recentIds = new Set(queue.slice(Math.max(0, index - 2), index + 1).map((e) => e.pointId));
+
+      const dueCandidates = Object.values(ebbinghaus)
+        .filter((rec) => {
+          if (rec.mastered || rec.nextReviewAt > now) return false;
+          if (rec.pointId === currentPoint?.id) return false;
+          if (aheadIds.has(rec.pointId) || recentIds.has(rec.pointId)) return false;
+          if (interleavedDueIdsRef.current.has(rec.pointId)) return false;
+          const pt = pointsById.get(rec.pointId);
+          if (!pt) return false;
+          if (config.scopeChapter && pt.chapter !== config.scopeChapter) return false;
+          if (config.scopeKind) {
+            const ptKind = pt.kind === 'choice' ? 'choice' : 'cloze';
+            if (ptKind !== config.scopeKind) return false;
+          }
+          return true;
+        })
+        .sort((a, b) => {
+          // 优先插 5 分钟短期错题（stage 0），再按最早到期排序
+          if (a.stage === 0 && b.stage !== 0) return -1;
+          if (b.stage === 0 && a.stage !== 0) return 1;
+          return a.nextReviewAt - b.nextReviewAt;
+        });
+
+      const picked = dueCandidates[0];
+      if (picked) {
+        interleavedDueIdsRef.current.add(picked.pointId);
+        setQueue((prev) => {
+          const copy = [...prev];
+          copy.splice(Math.min(nextIdx, copy.length), 0, {
+            pointId: picked.pointId,
+            requeueReason: 'due_interleave',
+          });
+          return copy;
+        });
+        setIndex(nextIdx);
+        return;
+      }
+    }
+
+    if (nextIdx >= queue.length) {
       setFinished(true);
     } else {
-      setIndex((i) => i + 1);
+      setIndex(nextIdx);
     }
   };
 
@@ -426,6 +535,9 @@ export const PracticePage: React.FC<PracticePageProps> = ({ config, onExit, onGo
               type="button"
               onClick={() => {
                 historyRef.current = {};
+                requeueCountsRef.current = {};
+                interleavedDueIdsRef.current = new Set();
+                setQueue(initialEntriesRef.current);
                 setIndex(0);
                 setSessionCorrect(0);
                 setSessionWrong(0);
@@ -435,7 +547,7 @@ export const PracticePage: React.FC<PracticePageProps> = ({ config, onExit, onGo
               className="mochi-btn-primary w-full py-3.5 text-sm font-extrabold flex items-center justify-center gap-1.5"
             >
               <RefreshCw className="h-4 w-4" />
-              {queue.every((id) => pointsById.get(id)?.kind === 'choice') ? '再练一轮' : '换空再练'}
+              {queue.every((e) => pointsById.get(e.pointId)?.kind === 'choice') ? '再练一轮' : '换空再练'}
             </button>
             <button
               type="button"
@@ -580,10 +692,22 @@ export const PracticePage: React.FC<PracticePageProps> = ({ config, onExit, onGo
       {isChoiceQuestion && currentPoint && (
         <article className="mochi-card p-5 md:p-7 space-y-4 md:space-y-5">
           <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-1.5 min-w-0">
-              <span className="text-xs md:text-sm font-bold text-[#C8761A] bg-[#FFF6E8] rounded-lg px-2.5 py-0.5 truncate">
+            <div className="flex items-center gap-1.5 min-w-0 flex-wrap">
+              <span className="text-xs md:text-sm font-bold text-[#C8761A] bg-[#FFF6E8] rounded-lg px-2.5 py-0.5 truncate max-w-[220px]">
                 {currentPoint.section} · {currentPoint.topic}
               </span>
+              {currentEntry?.requeueReason === 'session_retry' && (
+                <span className="shrink-0 inline-flex items-center gap-0.5 rounded-lg bg-[#FFF0F3] border border-[#FAD2DB] px-2 py-0.5 text-[10px] md:text-xs font-extrabold text-[#D94B63]">
+                  <RotateCcw className="h-3 w-3" />
+                  {(currentEntry.retryRound ?? 1) > 1 ? `第${currentEntry.retryRound}次回炉` : '错题回炉'}
+                </span>
+              )}
+              {currentEntry?.requeueReason === 'due_interleave' && (
+                <span className="shrink-0 inline-flex items-center gap-0.5 rounded-lg bg-[#EEF5FF] border border-[#C7DFFC] px-2 py-0.5 text-[10px] md:text-xs font-extrabold text-[#3272D4]">
+                  <Clock className="h-3 w-3" />
+                  到期插队
+                </span>
+              )}
             </div>
             <span className="text-[11px] md:text-xs font-semibold text-[#B49A86] shrink-0">P.{currentPoint.page}</span>
           </div>
@@ -709,9 +833,23 @@ export const PracticePage: React.FC<PracticePageProps> = ({ config, onExit, onGo
       {!isChoiceQuestion && exercise && currentPoint && (
         <article className="mochi-card p-5 md:p-7 space-y-4 md:space-y-5">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs md:text-sm font-bold text-[#C8761A] bg-[#FFF6E8] rounded-lg px-2.5 py-0.5 truncate">
-              {currentPoint.topic}
-            </span>
+            <div className="flex items-center gap-1.5 min-w-0 flex-wrap">
+              <span className="text-xs md:text-sm font-bold text-[#C8761A] bg-[#FFF6E8] rounded-lg px-2.5 py-0.5 truncate max-w-[200px]">
+                {currentPoint.topic}
+              </span>
+              {currentEntry?.requeueReason === 'session_retry' && (
+                <span className="shrink-0 inline-flex items-center gap-0.5 rounded-lg bg-[#FFF0F3] border border-[#FAD2DB] px-2 py-0.5 text-[10px] md:text-xs font-extrabold text-[#D94B63]">
+                  <RotateCcw className="h-3 w-3" />
+                  {(currentEntry.retryRound ?? 1) > 1 ? `第${currentEntry.retryRound}次回炉` : '错题回炉'}
+                </span>
+              )}
+              {currentEntry?.requeueReason === 'due_interleave' && (
+                <span className="shrink-0 inline-flex items-center gap-0.5 rounded-lg bg-[#EEF5FF] border border-[#C7DFFC] px-2 py-0.5 text-[10px] md:text-xs font-extrabold text-[#3272D4]">
+                  <Clock className="h-3 w-3" />
+                  到期插队
+                </span>
+              )}
+            </div>
             <span className="text-[11px] md:text-xs font-semibold text-[#B49A86] shrink-0">P.{currentPoint.page}</span>
           </div>
 

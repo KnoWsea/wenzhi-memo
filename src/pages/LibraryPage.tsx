@@ -170,7 +170,14 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({ onStartPractice }) => 
                 .sort(() => Math.random() - 0.5)
                 .slice(0, 20)
                 .map((x) => x.id);
-              onStartPractice({ title: '专项挖空', pointIds: ids });
+              onStartPractice({
+                title:
+                  selectedChapter === '全部'
+                    ? '专项练习'
+                    : selectedChapter.replace(/^第[一二三四五六七八九十百\d]+章\s*/, ''),
+                pointIds: ids,
+                scopeChapter: selectedChapter !== '全部' ? selectedChapter : undefined,
+              });
             }}
             className="inline-flex items-center gap-1 rounded-xl bg-[var(--primary)] px-3 py-1.5 text-xs font-extrabold text-white cursor-pointer active:scale-95"
           >

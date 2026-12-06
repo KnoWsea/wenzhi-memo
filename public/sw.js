@@ -1,4 +1,4 @@
-const CACHE_NAME = 'laodiudiu-pwa-v1014';
+const CACHE_NAME = 'laodiudiu-pwa-v1015';
 
 self.addEventListener('install', () => {
   self.skipWaiting();
