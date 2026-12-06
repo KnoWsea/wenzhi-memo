@@ -511,7 +511,8 @@ export const PracticePage: React.FC<PracticePageProps> = ({ config, onExit, onGo
   if (queue.length === 0) {
     return (
       <div className="mx-auto max-w-md px-4 pt-16 text-center space-y-4">
-        <Mascot mood="happy" size={76} className="mx-auto" />
+        <Mascot mood="relax" size={88} className="mx-auto" />
+        <p className="text-xs font-bold text-[#836C5B]">九月伸个懒腰，当前没有待练习题目啦～</p>
         <button type="button" onClick={onExit} className="mochi-btn-primary px-6 py-3 text-sm font-bold">
           返回
         </button>
