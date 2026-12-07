@@ -1,20 +1,20 @@
 {
-  "appVersion": "1.0.28",
+  "appVersion": "1.0.29",
   "versionCode": 105,
-  "bundleVersion": "1.0.28",
-  "bundleUrl": "ota/bundle-v1.0.28.zip",
+  "bundleVersion": "1.0.29",
+  "bundleUrl": "ota/bundle-v1.0.29.zip",
   "bundleUrls": [
-    "https://fastly.jsdelivr.net/gh/KnoWsea/wenzhi-memo@main/docs/ota/bundle-v1.0.28.zip",
-    "https://gcore.jsdelivr.net/gh/KnoWsea/wenzhi-memo@main/docs/ota/bundle-v1.0.28.zip",
-    "https://knowsea.github.io/wenzhi-memo/ota/bundle-v1.0.28.zip",
-    "https://gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.28.zip"
+    "https://fastly.jsdelivr.net/gh/KnoWsea/wenzhi-memo@main/docs/ota/bundle-v1.0.29.zip",
+    "https://gcore.jsdelivr.net/gh/KnoWsea/wenzhi-memo@main/docs/ota/bundle-v1.0.29.zip",
+    "https://knowsea.github.io/wenzhi-memo/ota/bundle-v1.0.29.zip",
+    "https://gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.29.zip"
   ],
   "dataVersion": "2026.12.07.1",
-  "updatedAt": "2026-12-07T10:05:00+08:00",
-  "releaseTitle": "固定全部萌宠贴纸统一尺寸，切换姿势零排版抖动",
+  "updatedAt": "2026-12-07T16:26:00+08:00",
+  "releaseTitle": "分享改为「复制下载链接」，自动带同步口令免手填",
   "releaseNotes": [
-    "统一全部双宠贴纸画布比例（640×440）与单宠画布比例（440×440），并在组件层锁死固定像素宽高",
-    "支持同场景贴纸自动预加载，点击小猫小狗切换任意姿势都瞬间切换、绝不挤动旁边文字排版"
+    "关于页「复制激活链接」升级为「复制下载链接」，自动附带云同步口令发给好友或新设备",
+    "打开下载页安装或使用后自动填入同步口令（支持 iPhone/网页直通与 Android 自动识别剪贴板），可直接注册或登录"
   ],
   "forceUpdate": false,
   "androidDownloadUrl": "https://gh-proxy.com/https://github.com/KnoWsea/wenzhi-memo/releases/download/v1.0.5/wenzhi-memo-v1.0.5.apk",

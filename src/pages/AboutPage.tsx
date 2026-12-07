@@ -27,7 +27,7 @@ import {
 import { audioEngine, useAudioState } from '../engine/audioEngine';
 import { VOICE_PRESETS } from '../data/audioManifest';
 import {
-  buildSyncInviteLink,
+  buildDownloadLinkWithSync,
   DEFAULT_SYNC_REPO,
   encodeSyncCode,
 } from '../engine/syncService';
@@ -141,11 +141,18 @@ export const AboutPage: React.FC = () => {
     showToast(ok ? '已复制同步口令，在新设备登录页粘贴即可' : '复制失败，请手动重试');
   };
 
-  const handleCopyInviteLink = async () => {
-    if (!syncConfig) return;
-    const link = buildSyncInviteLink(syncConfig.repo, syncConfig.token);
+  const handleCopyDownloadLink = async () => {
+    const link = syncConfig
+      ? buildDownloadLinkWithSync(syncConfig.repo, syncConfig.token)
+      : buildDownloadLinkWithSync();
     const ok = await copyText(link);
-    showToast(ok ? '已复制 iOS/网页一键激活链接' : '复制失败，请手动重试');
+    showToast(
+      ok
+        ? syncConfig
+          ? '已复制下载链接（已附带同步口令，下载后可直接注册登录）'
+          : '已复制 App 下载链接'
+        : '复制失败，请手动重试'
+    );
   };
 
   const handleConfirmLogout = async () => {
@@ -283,9 +290,17 @@ export const AboutPage: React.FC = () => {
               {showShareSync && (
                 <div className="mt-2.5 space-y-2">
                   <p className="text-[11px] font-semibold text-[#836C5B] leading-relaxed">
-                    换手机、iPad 或给朋友用时，复制口令或专属链接发过去，只需绑定一次即永久记住，每人在云端独立维护进度。
+                    复制下载链接发给好友或新设备（自动附带同步口令），下载打开后会自动填好口令，可直接注册或登录。
                   </p>
                   <div className="grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      onClick={() => void handleCopyDownloadLink()}
+                      className="mochi-btn-primary py-2 px-2.5 text-xs font-extrabold flex items-center justify-center gap-1.5"
+                    >
+                      <Link2 className="h-3.5 w-3.5" />
+                      复制下载链接
+                    </button>
                     <button
                       type="button"
                       onClick={() => void handleCopySyncCode()}
@@ -293,14 +308,6 @@ export const AboutPage: React.FC = () => {
                     >
                       <Copy className="h-3.5 w-3.5" />
                       复制同步口令
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => void handleCopyInviteLink()}
-                      className="mochi-btn-soft py-2 px-2.5 text-xs font-extrabold text-[var(--primary-dark)] flex items-center justify-center gap-1.5"
-                    >
-                      <Link2 className="h-3.5 w-3.5" />
-                      复制激活链接
                     </button>
                   </div>
                 </div>

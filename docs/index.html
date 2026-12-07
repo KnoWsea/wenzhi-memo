@@ -10,7 +10,10 @@
     .card { background:#fff; border:1.5px solid #F1E3D5; border-radius:24px; padding:28px 22px; max-width:390px; width:100%; text-align:center; box-shadow:0 8px 24px rgba(139,94,60,0.08); }
     .logo { width:72px; height:72px; border-radius:18px; margin-bottom:10px; }
     h1 { margin:0 0 6px; font-size:21px; }
-    .pill { display:inline-block; background:#FFF0F3; color:#D94B63; border-radius:99px; padding:4px 12px; font-size:12px; font-weight:700; margin-bottom:16px; }
+    .pill { display:inline-block; background:#FFF0F3; color:#D94B63; border-radius:99px; padding:4px 12px; font-size:12px; font-weight:700; margin-bottom:12px; }
+    .sync-badge { display:none; background:#E9FBF2; border:1px solid #B7EBD2; color:#1E7F55; border-radius:14px; padding:10px 12px; font-size:12px; font-weight:700; line-height:1.5; margin-bottom:14px; text-align:left; }
+    .sync-badge.show { display:block; }
+    .sync-copy-btn { margin-top:6px; display:inline-block; background:#fff; border:1px solid #9ADCB9; color:#1E7F55; border-radius:10px; padding:4px 10px; font-size:11px; font-weight:800; cursor:pointer; }
     a.btn { display:block; background:#F2667D; color:#fff; text-decoration:none; font-weight:800; padding:13px; border-radius:16px; box-shadow:0 4px 0 #D94B63; margin-bottom:12px; font-size:14px; }
     a.btn-ios { background:#34B37E; box-shadow:0 4px 0 #238F62; }
     .tip { font-size:12px; color:#836C5B; line-height:1.6; background:#FFF9F2; border:1px solid #F1E3D5; border-radius:14px; padding:10px 12px; text-align:left; margin:8px 0 14px; }
@@ -23,7 +26,12 @@
     <h1>老丢丢背诵</h1>
     <div id="ver" class="pill">加载版本中...</div>
 
-    <a class="btn btn-ios" href="./app/">iPhone / iPad 立即使用（全屏桌面版）</a>
+    <div id="syncBadge" class="sync-badge">
+      <div id="syncBadgeText">✅ 已附带专属云同步口令，下载或打开后将自动填入，直接注册登录即可！</div>
+      <button id="copySyncBtn" type="button" class="sync-copy-btn">复制同步口令（备用）</button>
+    </div>
+
+    <a id="iosBtn" class="btn btn-ios" href="./app/">iPhone / iPad 立即使用（全屏桌面版）</a>
     <div class="tip">
       <strong>苹果手机安装为桌面 App：</strong><br />
       用 <strong>Safari</strong> 点上方绿色按钮打开 → 点底部「分享」图标 → 选择「添加到主屏幕」，即可离线全屏使用且永久自动更新。
@@ -33,10 +41,51 @@
     <a class="sub" href="https://github.com/KnoWsea/wenzhi-memo/releases">备用下载 / 全部版本 →</a>
   </div>
   <script>
-    fetch('./version.json?t=' + Date.now()).then(r => r.json()).then(d => {
-      document.getElementById('ver').textContent = 'v' + d.appVersion + ' · 题库 ' + d.dataVersion;
-      if (d.androidDownloadUrl) document.getElementById('apkBtn').href = d.androidDownloadUrl;
-    }).catch(() => {});
+    (function () {
+      var hash = location.hash || '';
+      var m = hash.match(/sync=([^&]+)/);
+      var syncCode = m ? decodeURIComponent(m[1]) : '';
+      var iosBtn = document.getElementById('iosBtn');
+      var apkBtn = document.getElementById('apkBtn');
+      var badge = document.getElementById('syncBadge');
+      var badgeText = document.getElementById('syncBadgeText');
+      var copyBtn = document.getElementById('copySyncBtn');
+
+      function copyStr(text) {
+        if (!text) return;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).catch(function () {});
+        }
+        try {
+          var ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+        } catch (e) {}
+      }
+
+      if (syncCode) {
+        badge.classList.add('show');
+        iosBtn.href = './app/#sync=' + encodeURIComponent(syncCode);
+        apkBtn.addEventListener('click', function () {
+          copyStr(syncCode);
+          badgeText.textContent = '✅ 已自动复制同步口令到剪贴板！安装完打开 App 会自动填入，直接注册登录即可。';
+        });
+        copyBtn.addEventListener('click', function () {
+          copyStr(syncCode);
+          copyBtn.textContent = '✓ 已复制口令';
+        });
+      }
+
+      fetch('./version.json?t=' + Date.now()).then(function (r) { return r.json(); }).then(function (d) {
+        document.getElementById('ver').textContent = 'v' + d.appVersion + ' · 题库 ' + d.dataVersion;
+        if (d.androidDownloadUrl) apkBtn.href = d.androidDownloadUrl;
+      }).catch(function () {});
+    })();
   </script>
 </body>
 </html>

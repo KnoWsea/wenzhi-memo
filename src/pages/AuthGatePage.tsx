@@ -1,6 +1,7 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import {
   CheckCircle2,
+  ClipboardPaste,
   Cloud,
   Eye,
   EyeOff,
@@ -10,11 +11,11 @@ import {
   User,
 } from 'lucide-react';
 import { useAppStore } from '../store/useAppStore';
-import { DEFAULT_SYNC_REPO } from '../engine/syncService';
+import { DEFAULT_SYNC_REPO, parseSyncInput } from '../engine/syncService';
 import { Mascot } from '../components/Mascot';
 
 export const AuthGatePage: React.FC = () => {
-  const { syncConfig, loginAccount, registerAccount } = useAppStore();
+  const { syncConfig, saveSyncConfig, loginAccount, registerAccount, showToast } = useAppStore();
 
   const [mode, setMode] = useState<'login' | 'register'>('login');
   const [username, setUsername] = useState('');
@@ -24,12 +25,46 @@ export const AuthGatePage: React.FC = () => {
 
   const [syncInput, setSyncInput] = useState('');
   const [editingSyncKey, setEditingSyncKey] = useState(!syncConfig);
+  const [autoFilledNotice, setAutoFilledNotice] = useState(false);
+
+  const tryApplyClipboardSync = useCallback(
+    async (silent = true) => {
+      try {
+        if (!navigator.clipboard?.readText) {
+          if (!silent) showToast('请长按下方输入框手动粘贴同步口令');
+          return;
+        }
+        const txt = (await navigator.clipboard.readText()) || '';
+        const parsed = parseSyncInput(txt);
+        if (!parsed) {
+          if (!silent) showToast('剪贴板里暂未识别到同步口令');
+          return;
+        }
+        setSyncInput(txt.trim());
+        await saveSyncConfig(txt.trim());
+        setEditingSyncKey(false);
+        setAutoFilledNotice(true);
+        showToast('已自动填入同步口令，直接注册或登录即可！');
+      } catch {
+        if (!silent) showToast('请长按下方输入框手动粘贴同步口令');
+      }
+    },
+    [saveSyncConfig, showToast]
+  );
 
   useEffect(() => {
     if (syncConfig) {
       setEditingSyncKey(false);
+      return;
     }
-  }, [syncConfig]);
+    // 刚通过带口令的下载页安装打开时，自动尝试从剪贴板识别并填入同步口令
+    void tryApplyClipboardSync(true);
+    const onFocus = () => {
+      if (!syncConfig) void tryApplyClipboardSync(true);
+    };
+    window.addEventListener('focus', onFocus);
+    return () => window.removeEventListener('focus', onFocus);
+  }, [syncConfig, tryApplyClipboardSync]);
 
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -133,7 +168,9 @@ export const AuthGatePage: React.FC = () => {
             <div className="flex items-center justify-between gap-2 rounded-2xl border border-[#CBEFD9] bg-[#EFFCF4] px-3.5 py-2.5 text-xs">
               <div className="flex items-center gap-1.5 font-bold text-[#259164] min-w-0">
                 <CheckCircle2 className="h-4 w-4 shrink-0" />
-                <span className="truncate">已连接云端 ({syncConfig.repo})</span>
+                <span className="truncate">
+                  {autoFilledNotice ? '已自动填入同步口令，可直接注册/登录' : `已连接云端 (${syncConfig.repo})`}
+                </span>
               </div>
               <button
                 type="button"
@@ -145,23 +182,33 @@ export const AuthGatePage: React.FC = () => {
             </div>
           ) : (
             <div className="rounded-2xl border-2 border-[#C7DFFC] bg-[#F4F8FF] p-3.5 space-y-2">
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-1.5 text-xs font-extrabold text-[#2B4C7E]">
                   <KeyRound className="h-3.5 w-3.5 text-[#4F92F5]" />
                   <span>{syncConfig ? '更换云同步口令' : '首次绑定云同步口令'}</span>
                 </div>
-                {syncConfig && (
+                <div className="flex items-center gap-2">
                   <button
                     type="button"
-                    onClick={() => {
-                      setEditingSyncKey(false);
-                      setSyncInput('');
-                    }}
-                    className="text-[11px] font-bold text-[#836C5B] cursor-pointer"
+                    onClick={() => void tryApplyClipboardSync(false)}
+                    className="inline-flex items-center gap-1 text-[11px] font-extrabold text-[#3272D4] cursor-pointer"
                   >
-                    取消
+                    <ClipboardPaste className="h-3 w-3" />
+                    一键粘贴
                   </button>
-                )}
+                  {syncConfig && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditingSyncKey(false);
+                        setSyncInput('');
+                      }}
+                      className="text-[11px] font-bold text-[#836C5B] cursor-pointer"
+                    >
+                      取消
+                    </button>
+                  )}
+                </div>
               </div>
               <input
                 type="password"

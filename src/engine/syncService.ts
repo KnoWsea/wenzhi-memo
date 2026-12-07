@@ -12,6 +12,7 @@ export const DEFAULT_SYNC_REPO = 'KnoWsea/wenzhi-memo-sync';
 const SYNC_BRANCH = 'main';
 const INVITE_PREFIX = 'LDD1:';
 const PWA_BASE_URL = 'https://knowsea.github.io/wenzhi-memo/app/';
+export const DOWNLOAD_BASE_URL = 'https://knowsea.github.io/wenzhi-memo/';
 
 // ============================================================
 // 纯 TypeScript 标准 SHA-256（跨 Android/iOS/Web/HTTP 100% 一致）
@@ -173,9 +174,16 @@ export function buildSyncInviteLink(repo: string, token: string): string {
   return `${PWA_BASE_URL}#sync=${encodeSyncCode(repo, token)}`;
 }
 
+export function buildDownloadLinkWithSync(repo?: string, token?: string): string {
+  if (token && token.trim()) {
+    return `${DOWNLOAD_BASE_URL}#sync=${encodeSyncCode(repo || DEFAULT_SYNC_REPO, token)}`;
+  }
+  return DOWNLOAD_BASE_URL;
+}
+
 /**
  * 兼容 4 种输入：
- * 1) 完整专属链接：https://knowsea.github.io/wenzhi-memo/app/#sync=LDD1:...
+ * 1) 完整下载/专属链接：https://knowsea.github.io/wenzhi-memo/#sync=LDD1:...
  * 2) 紧凑同步口令：LDD1:...
  * 3) 原始 GitHub Token：github_pat_... / ghp_...（自动绑定默认私有库 KnoWsea/wenzhi-memo-sync）
  * 4) owner/repo|token
@@ -185,9 +193,13 @@ export function parseSyncInput(raw: string, fallbackRepo = DEFAULT_SYNC_REPO): S
   if (!text) return null;
 
   // 若用户粘贴了一整段带文字的分享消息，优先提取里面的 LDD1: 或 github_pat_ 或 #sync=
-  const hashMatch = text.match(/#sync=([A-Za-z0-9:_-]+)/);
+  const hashMatch = text.match(/#sync=([A-Za-z0-9:%._-]+)/);
   if (hashMatch) {
-    text = hashMatch[1];
+    try {
+      text = decodeURIComponent(hashMatch[1]);
+    } catch {
+      text = hashMatch[1];
+    }
   } else {
     const lddMatch = text.match(/LDD1:[A-Za-z0-9_-]+/);
     if (lddMatch) {
