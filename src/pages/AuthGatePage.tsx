@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { useAppStore } from '../store/useAppStore';
 import { DEFAULT_SYNC_REPO, parseSyncInput } from '../engine/syncService';
+import { readClipboardTextSafe } from '../engine/updateService';
 import { Mascot } from '../components/Mascot';
 
 export const AuthGatePage: React.FC = () => {
@@ -30,23 +31,23 @@ export const AuthGatePage: React.FC = () => {
   const tryApplyClipboardSync = useCallback(
     async (silent = true) => {
       try {
-        if (!navigator.clipboard?.readText) {
-          if (!silent) showToast('请长按下方输入框手动粘贴同步口令');
+        const txt = await readClipboardTextSafe();
+        if (!txt) {
+          if (!silent) showToast('请长按下方输入框手动粘贴邀请链接');
           return;
         }
-        const txt = (await navigator.clipboard.readText()) || '';
         const parsed = parseSyncInput(txt);
         if (!parsed) {
-          if (!silent) showToast('剪贴板里暂未识别到同步口令');
+          if (!silent) showToast('剪贴板里暂未识别到邀请链接');
           return;
         }
         setSyncInput(txt.trim());
         await saveSyncConfig(txt.trim());
         setEditingSyncKey(false);
         setAutoFilledNotice(true);
-        showToast('已自动填入同步口令，直接注册或登录即可！');
+        showToast('已一键激活家庭配置，直接注册或登录即可！');
       } catch {
-        if (!silent) showToast('请长按下方输入框手动粘贴同步口令');
+        if (!silent) showToast('请长按下方输入框手动粘贴邀请链接');
       }
     },
     [saveSyncConfig, showToast]
@@ -94,7 +95,7 @@ export const AuthGatePage: React.FC = () => {
       }
     }
     if (needSyncInput && !syncInput.trim() && !syncConfig) {
-      setErrorMsg('首次使用请先粘贴云同步口令（仅需输入一次）');
+      setErrorMsg('首次使用请先粘贴家人发来的下载链接激活（仅需一次，免填 Token）');
       return;
     }
 
@@ -163,13 +164,13 @@ export const AuthGatePage: React.FC = () => {
             </button>
           </div>
 
-          {/* 同步口令状态 / 首次绑定输入 */}
+          {/* 家庭免填激活状态 / 首次粘贴链接激活 */}
           {syncConfig && !editingSyncKey ? (
             <div className="flex items-center justify-between gap-2 rounded-2xl border border-[#CBEFD9] bg-[#EFFCF4] px-3.5 py-2.5 text-xs">
               <div className="flex items-center gap-1.5 font-bold text-[#259164] min-w-0">
                 <CheckCircle2 className="h-4 w-4 shrink-0" />
                 <span className="truncate">
-                  {autoFilledNotice ? '已自动填入同步口令，可直接注册/登录' : `已连接云端 (${syncConfig.repo})`}
+                  {autoFilledNotice ? '已免填激活云同步，直接注册/登录即可' : `已激活家庭云同步 (${syncConfig.repo})`}
                 </span>
               </div>
               <button
@@ -185,7 +186,7 @@ export const AuthGatePage: React.FC = () => {
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-1.5 text-xs font-extrabold text-[#2B4C7E]">
                   <KeyRound className="h-3.5 w-3.5 text-[#4F92F5]" />
-                  <span>{syncConfig ? '更换云同步口令' : '首次绑定云同步口令'}</span>
+                  <span>{syncConfig ? '更换家庭同步配置' : '粘贴邀请链接激活（免填 Token）'}</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <button
@@ -194,7 +195,7 @@ export const AuthGatePage: React.FC = () => {
                     className="inline-flex items-center gap-1 text-[11px] font-extrabold text-[#3272D4] cursor-pointer"
                   >
                     <ClipboardPaste className="h-3 w-3" />
-                    一键粘贴
+                    粘贴链接激活
                   </button>
                   {syncConfig && (
                     <button
@@ -211,16 +212,16 @@ export const AuthGatePage: React.FC = () => {
                 </div>
               </div>
               <input
-                type="password"
+                type="text"
                 value={syncInput}
                 onChange={(e) => setSyncInput(e.target.value)}
-                placeholder="粘贴同步口令（LDD1:... 或 github_pat_...）"
+                placeholder="粘贴收到的下载链接或 LDD1:... 口令"
                 autoComplete="off"
                 spellCheck={false}
                 className="w-full rounded-xl border border-[#C7DFFC] bg-white px-3 py-2 text-xs font-semibold text-[#433226] placeholder:text-[#B39E8C] outline-none focus:border-[#4F92F5]"
               />
               <p className="text-[11px] font-semibold text-[#5E7BA3] leading-relaxed">
-                默认同步至私有仓 {syncConfig?.repo || DEFAULT_SYNC_REPO}，本设备只需粘贴一次即永久记住。
+                在已登录设备点「关于 → 邀请家人 → 复制下载链接」发过来即可免填激活（默认同步 {syncConfig?.repo || DEFAULT_SYNC_REPO}，激活一次永久生效）。
               </p>
             </div>
           )}

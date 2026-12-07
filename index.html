@@ -10,9 +10,21 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="老丢丢背诵" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
     <link rel="icon" type="image/png" href="./icon-192.png" />
+    <script>
+      (function () {
+        var ua = navigator.userAgent || '';
+        var isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        var hasInvite = /[?#&](?:sync|setup)=/.test(location.search + location.hash);
+        if (!(isIOS && hasInvite)) {
+          var link = document.createElement('link');
+          link.rel = 'manifest';
+          link.href = './manifest.webmanifest';
+          document.head.appendChild(link);
+        }
+      })();
+    </script>
     <title>老丢丢背诵 · 公共科目随机挖空</title>
   </head>
   <body>

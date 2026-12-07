@@ -37,6 +37,7 @@ import {
   getUpdateKey,
   performAppPackageUpdate,
   performWebBundleOtaUpdate,
+  readClipboardTextSafe,
   retryInstallDownloadedApk,
   type ApkDownloadProgress,
 } from '../engine/updateService';
@@ -415,7 +416,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
       setReady(true);
       if (urlSyncConfig) {
-        showToast('已自动绑定云同步口令');
+        showToast('已自动激活家庭云同步（免填 Token）！');
       }
     })();
 
@@ -425,7 +426,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       syncConfigRef.current = cfg;
       setSyncConfig(cfg);
       void storageSet(STORAGE_KEYS.SYNC_CONFIG, JSON.stringify(cfg));
-      showToast('已自动绑定云同步口令');
+      showToast('已自动激活家庭云同步（免填 Token）！');
     };
     window.addEventListener('hashchange', onHashChange);
 
@@ -434,6 +435,49 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       window.removeEventListener('hashchange', onHashChange);
     };
   }, [showToast]);
+
+  // 首次在未配置状态打开（如刚从带配置的下载页装完 APK）：通过原生剪贴板静默读取 LDD1:... 自动激活
+  useEffect(() => {
+    if (!ready || syncConfig?.token) return;
+    let cancelled = false;
+    const tryClipboard = async () => {
+      try {
+        const txt = await readClipboardTextSafe();
+        if (cancelled || !txt) return;
+        if (!txt.includes('LDD1:') && !/(?:sync|setup)=/.test(txt)) return;
+        const parsed = parseSyncInput(txt);
+        if (!parsed?.token) return;
+        syncConfigRef.current = parsed;
+        setSyncConfig(parsed);
+        await storageSet(STORAGE_KEYS.SYNC_CONFIG, JSON.stringify(parsed));
+        showToast('已自动识别家庭配置，免填 Token 激活成功！');
+      } catch {
+        // ignore
+      }
+    };
+    void tryClipboard();
+    const onFocus = () => {
+      if (!syncConfigRef.current?.token) void tryClipboard();
+    };
+    window.addEventListener('focus', onFocus);
+    let capHandle: { remove: () => Promise<void> } | null = null;
+    if (getRuntimePlatform() !== 'web') {
+      void CapApp.addListener('appStateChange', ({ isActive }) => {
+        if (isActive && !syncConfigRef.current?.token) {
+          void tryClipboard();
+        }
+      })
+        .then((h) => {
+          capHandle = h;
+        })
+        .catch(() => {});
+    }
+    return () => {
+      cancelled = true;
+      window.removeEventListener('focus', onFocus);
+      if (capHandle) void capHandle.remove();
+    };
+  }, [ready, syncConfig?.token, showToast]);
 
   // 应用当前主题 CSS 变量 + 原生状态栏背景色
   useEffect(() => {

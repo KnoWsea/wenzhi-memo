@@ -4,9 +4,9 @@ import {
   CheckCircle2,
   ChevronDown,
   ChevronUp,
+  ClipboardPaste,
   Cloud,
   CloudOff,
-  Copy,
   KeyRound,
   Link2,
   Loader2,
@@ -23,13 +23,14 @@ import {
   IS_BETA_CHANNEL,
   isAudioFeatureEnabled,
   isCanaryAccount,
+  readClipboardTextSafe,
 } from '../engine/updateService';
 import { audioEngine, useAudioState } from '../engine/audioEngine';
 import { VOICE_PRESETS } from '../data/audioManifest';
 import {
   buildDownloadLinkWithSync,
   DEFAULT_SYNC_REPO,
-  encodeSyncCode,
+  parseSyncInput,
 } from '../engine/syncService';
 import { THEMES } from '../data/themes';
 import { Mascot } from '../components/Mascot';
@@ -94,7 +95,9 @@ export const AboutPage: React.FC = () => {
   const [serverDraft, setServerDraft] = useState(settings.updateServerUrl || DEFAULT_GITHUB_REPO);
   const [syncInputDraft, setSyncInputDraft] = useState('');
   const [savingSyncKey, setSavingSyncKey] = useState(false);
-  const [showShareSync, setShowShareSync] = useState(false);
+  const [showPasteBox, setShowPasteBox] = useState(false);
+  const [invitePaste, setInvitePaste] = useState('');
+  const [activatingInvite, setActivatingInvite] = useState(false);
   const [showAdvanced, setShowAdvanced] = useState(false);
   const [confirmLogout, setConfirmLogout] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
@@ -134,25 +137,50 @@ export const AboutPage: React.FC = () => {
     }
   };
 
-  const handleCopySyncCode = async () => {
-    if (!syncConfig) return;
-    const code = encodeSyncCode(syncConfig.repo, syncConfig.token);
-    const ok = await copyText(code);
-    showToast(ok ? '已复制同步口令，在新设备登录页粘贴即可' : '复制失败，请手动重试');
-  };
-
   const handleCopyDownloadLink = async () => {
-    const link = syncConfig
-      ? buildDownloadLinkWithSync(syncConfig.repo, syncConfig.token)
+    const hasCfg = Boolean(syncConfig?.token);
+    const link = hasCfg
+      ? buildDownloadLinkWithSync(syncConfig!.repo, syncConfig!.token)
       : buildDownloadLinkWithSync();
     const ok = await copyText(link);
     showToast(
       ok
-        ? syncConfig
-          ? '已复制下载链接（已附带同步口令，下载后可直接注册登录）'
-          : '已复制 App 下载链接'
+        ? hasCfg
+          ? '已复制下载链接（已附带家庭免填配置）'
+          : '已复制下载链接（绑定云同步后再复制可自动免填 Token）'
         : '复制失败，请手动重试'
     );
+  };
+
+  const applyInviteRaw = async (rawText: string) => {
+    const raw = rawText.trim();
+    const parsed = parseSyncInput(raw);
+    if (!parsed?.token) {
+      showToast('未识别到有效邀请链接');
+      setShowPasteBox(true);
+      return;
+    }
+    setActivatingInvite(true);
+    try {
+      await saveSyncConfig(raw);
+      setInvitePaste('');
+      setShowPasteBox(false);
+      showToast('已一键激活，以后永久免填！');
+      void syncNow(false);
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : '云同步校验失败');
+    } finally {
+      setActivatingInvite(false);
+    }
+  };
+
+  const handleQuickPasteInvite = async () => {
+    const txt = await readClipboardTextSafe();
+    if (txt && (txt.includes('LDD1:') || /(?:sync|setup)=/.test(txt) || /(?:github_pat_|gh[pous]_)/.test(txt))) {
+      await applyInviteRaw(txt);
+      return;
+    }
+    setShowPasteBox((v) => !v);
   };
 
   const handleConfirmLogout = async () => {
@@ -271,51 +299,59 @@ export const AboutPage: React.FC = () => {
               </div>
             )}
           </div>
-
-          {/* 折叠：跨设备 / 给朋友发激活口令 */}
-          {syncConfig && (
-            <div className="pt-1 border-t border-[var(--border-soft)]">
-              <button
-                type="button"
-                onClick={() => setShowShareSync((v) => !v)}
-                className="w-full pt-2 flex items-center justify-between text-xs font-extrabold text-[#836C5B] cursor-pointer"
-              >
-                <span className="inline-flex items-center gap-1.5">
-                  <KeyRound className="h-3.5 w-3.5 text-[#4F92F5]" />
-                  新设备 / 好友云同步配置
-                </span>
-                {showShareSync ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
-              </button>
-
-              {showShareSync && (
-                <div className="mt-2.5 space-y-2">
-                  <p className="text-[11px] font-semibold text-[#836C5B] leading-relaxed">
-                    复制下载链接发给好友或新设备（自动附带同步口令），下载打开后会自动填好口令，可直接注册或登录。
-                  </p>
-                  <div className="grid grid-cols-2 gap-2">
-                    <button
-                      type="button"
-                      onClick={() => void handleCopyDownloadLink()}
-                      className="mochi-btn-primary py-2 px-2.5 text-xs font-extrabold flex items-center justify-center gap-1.5"
-                    >
-                      <Link2 className="h-3.5 w-3.5" />
-                      复制下载链接
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => void handleCopySyncCode()}
-                      className="mochi-btn-soft py-2 px-2.5 text-xs font-extrabold text-[#2B4C7E] flex items-center justify-center gap-1.5"
-                    >
-                      <Copy className="h-3.5 w-3.5" />
-                      复制同步口令
-                    </button>
-                  </div>
-                </div>
-              )}
-            </div>
-          )}
         </section>
       )}
+
+      {/* 邀请家人（免填 Token） */}
+      <section className="mochi-card p-4 space-y-2.5">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-1.5">
+            <KeyRound className="h-4 w-4 text-[#F59E3F]" />
+            <h2 className="text-sm font-extrabold text-[#433226]">邀请家人（免填 Token）</h2>
+          </div>
+          <span className="text-[11px] font-bold text-[#9A8472]">激活一次永久生效</span>
+        </div>
+
+        <div className="grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            onClick={() => void handleCopyDownloadLink()}
+            className="mochi-btn-primary py-2.5 text-xs font-extrabold flex items-center justify-center gap-1.5"
+          >
+            <Link2 className="h-3.5 w-3.5" />
+            复制下载链接
+          </button>
+          <button
+            type="button"
+            disabled={activatingInvite}
+            onClick={() => void handleQuickPasteInvite()}
+            className="mochi-btn-soft py-2.5 text-xs font-extrabold flex items-center justify-center gap-1.5 text-[#433226] disabled:opacity-60"
+          >
+            <ClipboardPaste className="h-3.5 w-3.5" />
+            {activatingInvite ? '激活中...' : '粘贴链接激活'}
+          </button>
+        </div>
+
+        {showPasteBox && (
+          <div className="flex gap-2 pt-1">
+            <input
+              type="text"
+              value={invitePaste}
+              onChange={(e) => setInvitePaste(e.target.value)}
+              placeholder="粘贴收到的下载链接或 LDD1:... 口令"
+              className="flex-1 min-w-0 rounded-xl border border-[var(--border-soft)] bg-[var(--bg-cream)] px-3 py-2 text-xs font-semibold text-[#433226] outline-none focus:border-[var(--primary)]"
+            />
+            <button
+              type="button"
+              disabled={activatingInvite}
+              onClick={() => void applyInviteRaw(invitePaste)}
+              className="mochi-btn-primary shrink-0 px-3.5 py-2 text-xs font-extrabold disabled:opacity-60"
+            >
+              激活
+            </button>
+          </div>
+        )}
+      </section>
 
       {/* 极简品牌与版本 */}
       <header className="mochi-card p-5 md:p-6 text-center space-y-2.5">

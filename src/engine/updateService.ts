@@ -2,9 +2,9 @@ import { Capacitor, registerPlugin, type PluginListenerHandle } from '@capacitor
 import { Browser } from '@capacitor/browser';
 import type { KnowledgeBank, UpdateCheckResult, VersionManifest } from '../types';
 
-export const CURRENT_APP_VERSION = '1.0.30';
+export const CURRENT_APP_VERSION = '1.0.31';
 export const CURRENT_VERSION_CODE = 105;
-export const CURRENT_BUNDLE_VERSION = '1.0.30';
+export const CURRENT_BUNDLE_VERSION = '1.0.31';
 export const DEFAULT_GITHUB_REPO = 'KnoWsea/wenzhi-memo';
 
 const envMeta = (import.meta as ImportMeta & { env?: Record<string, string | undefined> }).env ?? {};
@@ -57,6 +57,7 @@ interface ApkUpdaterPlugin {
     bundleVersion: string;
   }): Promise<WebBundleApplyResult>;
   installDownloaded(options: { fileName?: string }): Promise<ApkInstallResult>;
+  readClipboardText(): Promise<{ text?: string }>;
   addListener(
     eventName: 'downloadProgress',
     listenerFunc: (data: ApkDownloadProgress) => void
@@ -64,6 +65,31 @@ interface ApkUpdaterPlugin {
 }
 
 const ApkUpdater = registerPlugin<ApkUpdaterPlugin>('ApkUpdater');
+
+/**
+ * 优先走 Android 原生 ClipboardManager（绕过 WebView 静默权限拦截），
+ * 网页/iOS 退回 navigator.clipboard.readText()
+ */
+export async function readClipboardTextSafe(): Promise<string> {
+  if (Capacitor.isNativePlatform() && Capacitor.isPluginAvailable('ApkUpdater')) {
+    try {
+      const res = await ApkUpdater.readClipboardText();
+      if (res && typeof res.text === 'string' && res.text.trim()) {
+        return res.text;
+      }
+    } catch {
+      // fallback to browser clipboard API
+    }
+  }
+  try {
+    if (navigator.clipboard?.readText) {
+      return (await navigator.clipboard.readText()) || '';
+    }
+  } catch {
+    // ignore permission denied
+  }
+  return '';
+}
 
 export function getRuntimePlatform(): 'android' | 'ios' | 'web' {
   const p = Capacitor.getPlatform();

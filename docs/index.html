@@ -27,23 +27,31 @@
     <div id="ver" class="pill">加载版本中...</div>
 
     <div id="syncBadge" class="sync-badge">
-      <div id="syncBadgeText">✅ 已附带专属云同步口令，下载或打开后将自动填入，直接注册登录即可！</div>
-      <button id="copySyncBtn" type="button" class="sync-copy-btn">复制同步口令（备用）</button>
+      <div id="syncBadgeText">✅ 已附带家庭专属配置（免填 Token），下载安装或直接打开后直接注册/登录即可！</div>
+      <button id="copySyncBtn" type="button" class="sync-copy-btn">复制激活口令（备用）</button>
     </div>
 
-    <a id="iosBtn" class="btn btn-ios" href="./app/">iPhone / iPad 立即使用（全屏桌面版）</a>
+    <a id="apkBtn" class="btn" href="https://gh-proxy.org/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/releases/wenzhi-memo-v1.0.31.apk">Android 下载安装 APK（国内高速）</a>
     <div class="tip">
-      <strong>苹果手机安装为桌面 App：</strong><br />
-      用 <strong>Safari</strong> 点上方绿色按钮打开 → 点底部「分享」图标 → 选择「添加到主屏幕」，即可离线全屏使用且永久自动更新。
+      <strong>安卓安装提示：</strong><br />
+      点击上方粉色按钮直接下载安装（已内置免填配置自动识别与秒级热更新）；安装完打开 App 即可自动激活！
     </div>
 
-    <a id="apkBtn" class="btn" href="https://gh-proxy.com/https://github.com/KnoWsea/wenzhi-memo/releases/download/v1.0.5/wenzhi-memo-v1.0.5.apk">Android 下载最新 APK（国内加速）</a>
-    <a class="sub" href="https://github.com/KnoWsea/wenzhi-memo/releases">备用下载 / 全部版本 →</a>
+    <a id="iosBtn" class="btn btn-ios" href="./app/">iPhone / iPad / 网页直接打开</a>
+    <div class="tip">
+      <strong>苹果手机添加到桌面：</strong><br />
+      用 <strong>Safari</strong> 点上方绿色按钮打开 → 点底部「分享」图标 → 选择「添加到主屏幕」，即可离线全屏使用并自动保留家庭配置。
+    </div>
+
+    <div style="display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin-top:4px;">
+      <a id="mirrorPages" class="sub" href="./releases/wenzhi-memo-v1.0.31.apk">备用线路 1（Pages 直下）</a>
+      <a class="sub" href="https://github.com/KnoWsea/wenzhi-memo/releases">备用线路 2（GitHub Releases）</a>
+    </div>
   </div>
   <script>
     (function () {
-      var hash = location.hash || '';
-      var m = hash.match(/sync=([^&]+)/);
+      var combined = (location.hash || '') + '&' + (location.search || '');
+      var m = combined.match(/(?:sync|setup)=([^&#]+)/);
       var syncCode = m ? decodeURIComponent(m[1]) : '';
       var iosBtn = document.getElementById('iosBtn');
       var apkBtn = document.getElementById('apkBtn');
@@ -71,13 +79,16 @@
       if (syncCode) {
         badge.classList.add('show');
         iosBtn.href = './app/#sync=' + encodeURIComponent(syncCode);
+        iosBtn.addEventListener('click', function () {
+          copyStr(syncCode);
+        });
         apkBtn.addEventListener('click', function () {
           copyStr(syncCode);
-          badgeText.textContent = '✅ 已自动复制同步口令到剪贴板！安装完打开 App 会自动填入，直接注册登录即可。';
+          badgeText.textContent = '✅ 已自动复制家庭免配置口令到剪贴板！安装完打开 App 会自动激活，无需手填 Token。';
         });
         copyBtn.addEventListener('click', function () {
           copyStr(syncCode);
-          copyBtn.textContent = '✓ 已复制口令';
+          copyBtn.textContent = '✓ 已复制激活口令';
         });
       }
 

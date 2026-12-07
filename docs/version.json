@@ -1,32 +1,32 @@
 {
-  "appVersion": "1.0.30",
+  "appVersion": "1.0.31",
   "versionCode": 105,
-  "bundleVersion": "1.0.30",
-  "bundleUrl": "ota/bundle-v1.0.30.zip",
+  "bundleVersion": "1.0.31",
+  "bundleUrl": "ota/bundle-v1.0.31.zip",
   "bundleUrls": [
-    "https://gh-proxy.org/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.30.zip",
-    "https://gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.30.zip",
-    "https://hk.gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.30.zip",
-    "https://edgeone.gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.30.zip",
-    "https://knowsea.github.io/wenzhi-memo/ota/bundle-v1.0.30.zip",
-    "https://ghfast.top/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.30.zip"
+    "https://gh-proxy.org/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.31.zip",
+    "https://gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.31.zip",
+    "https://hk.gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.31.zip",
+    "https://edgeone.gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.31.zip",
+    "https://knowsea.github.io/wenzhi-memo/ota/bundle-v1.0.31.zip",
+    "https://ghfast.top/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.31.zip"
   ],
   "dataVersion": "2026.12.07.1",
-  "updatedAt": "2026-12-07T16:50:00+08:00",
-  "releaseTitle": "更新链路全面提速 · 多节点并发竞速与瘦身",
+  "updatedAt": "2026-12-07T18:35:00+08:00",
+  "releaseTitle": "升级「邀请家人（免填 Token）」全链路免配置体验",
   "releaseNotes": [
-    "检查更新升级为多节点并发竞速（约 0.5 秒出结果），淘汰超时失效节点并优先走国内高速线路",
-    "萌宠图包与图标无损观感瘦身 60%+，后续每次热更新秒级下载完成"
+    "「关于」页新增醒目的「邀请家人（免填 Token）」卡片，支持一键复制家庭下载链接或粘贴链接激活",
+    "Android 原生剪贴板自动识别 + iPhone Safari「添加到主屏幕」保留配置，新设备打开零手动填 Token"
   ],
   "forceUpdate": false,
-  "androidDownloadUrl": "https://gh-proxy.org/https://github.com/KnoWsea/wenzhi-memo/releases/download/v1.0.5/wenzhi-memo-v1.0.5.apk",
+  "androidDownloadUrl": "https://gh-proxy.org/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/releases/wenzhi-memo-v1.0.31.apk",
   "androidDownloadUrls": [
-    "https://gh-proxy.org/https://github.com/KnoWsea/wenzhi-memo/releases/download/v1.0.5/wenzhi-memo-v1.0.5.apk",
-    "https://gh-proxy.com/https://github.com/KnoWsea/wenzhi-memo/releases/download/v1.0.5/wenzhi-memo-v1.0.5.apk",
-    "https://hk.gh-proxy.com/https://github.com/KnoWsea/wenzhi-memo/releases/download/v1.0.5/wenzhi-memo-v1.0.5.apk",
-    "https://edgeone.gh-proxy.com/https://github.com/KnoWsea/wenzhi-memo/releases/download/v1.0.5/wenzhi-memo-v1.0.5.apk",
-    "https://ghfast.top/https://github.com/KnoWsea/wenzhi-memo/releases/download/v1.0.5/wenzhi-memo-v1.0.5.apk",
-    "https://knowsea.github.io/wenzhi-memo/releases/wenzhi-memo-v1.0.5.apk"
+    "https://gh-proxy.org/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/releases/wenzhi-memo-v1.0.31.apk",
+    "https://gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/releases/wenzhi-memo-v1.0.31.apk",
+    "https://hk.gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/releases/wenzhi-memo-v1.0.31.apk",
+    "https://edgeone.gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/releases/wenzhi-memo-v1.0.31.apk",
+    "https://knowsea.github.io/wenzhi-memo/releases/wenzhi-memo-v1.0.31.apk",
+    "https://ghfast.top/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/releases/wenzhi-memo-v1.0.31.apk"
   ],
   "iosDownloadUrl": "https://knowsea.github.io/wenzhi-memo/app/",
   "dataUrl": "knowledge-bank.json"

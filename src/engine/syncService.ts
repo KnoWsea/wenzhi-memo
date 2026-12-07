@@ -192,8 +192,8 @@ export function parseSyncInput(raw: string, fallbackRepo = DEFAULT_SYNC_REPO): S
   let text = raw.trim();
   if (!text) return null;
 
-  // 若用户粘贴了一整段带文字的分享消息，优先提取里面的 LDD1: 或 github_pat_ 或 #sync=
-  const hashMatch = text.match(/#sync=([A-Za-z0-9:%._-]+)/);
+  // 若用户粘贴了一整段带文字的分享消息，优先提取里面的 #sync= / #setup= / LDD1: / github_pat_
+  const hashMatch = text.match(/[?#&](?:sync|setup)=([A-Za-z0-9:%._-]+)/);
   if (hashMatch) {
     try {
       text = decodeURIComponent(hashMatch[1]);
@@ -255,19 +255,29 @@ export function parseSyncInput(raw: string, fallbackRepo = DEFAULT_SYNC_REPO): S
 }
 
 /**
- * 页面打开时检查 URL #sync=...，自动导入后立即清理地址栏（不留敏感参数）
+ * 页面打开时检查 URL #sync=... / #setup=...，自动导入后按端安全清理地址栏
+ * （iOS Safari 浏览器态保留地址栏参数，确保「添加到主屏幕」时桌面图标自带家庭配置）
  */
 export function extractSyncConfigFromLocation(): SyncConfig | null {
   if (typeof window === 'undefined') return null;
-  const hash = window.location.hash || '';
-  if (!hash.includes('sync=')) return null;
-  const parsed = parseSyncInput(hash);
+  const combined = `${window.location.hash || ''}&${window.location.search || ''}`;
+  if (!/(?:sync|setup)=/.test(combined)) return null;
+  const parsed = parseSyncInput(`#${combined.replace(/^[?#&]+/, '')}`);
   if (parsed) {
-    try {
-      const cleanUrl = `${window.location.pathname}${window.location.search}`;
-      window.history.replaceState(null, '', cleanUrl);
-    } catch {
-      // ignore
+    const ua = typeof navigator !== 'undefined' ? navigator.userAgent || '' : '';
+    const isIOS =
+      /iPhone|iPad|iPod/i.test(ua) ||
+      (typeof navigator !== 'undefined' && navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const isStandalone =
+      Boolean(window.matchMedia?.('(display-mode: standalone)')?.matches) ||
+      Boolean(typeof navigator !== 'undefined' && (navigator as { standalone?: boolean }).standalone);
+    if (!(isIOS && !isStandalone)) {
+      try {
+        const cleanUrl = `${window.location.pathname}`;
+        window.history.replaceState(null, '', cleanUrl);
+      } catch {
+        // ignore
+      }
     }
   }
   return parsed;
