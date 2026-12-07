@@ -113,9 +113,13 @@ function pickRandomIndex(poolKey: PoolKey, length: number, avoid?: number): numb
   return idx;
 }
 
+const DUO_ASPECT_RATIO = 640 / 440; // 与全部双宠 640x440 标准化画布严格一致
+const preloadedSrcs = new Set<string>();
+
 /**
  * 原创专属双宠吉祥物「搞搞 & 九月」（V3 全场景多姿势随机版）
  * - 每个场景自动从专属图库随机挑一张贴纸展示（避免连续重复）
+ * - 固定严格像素宽高（杜绝 width: auto 造成的点击切换排版抖动），并自动预加载同场景全部姿势
  * - 支持点击贴纸手动切换下一个姿势，切题/切音频时自动换新姿势
  */
 export const Mascot: React.FC<MascotProps> = ({
@@ -140,8 +144,20 @@ export const Mascot: React.FC<MascotProps> = ({
     }
   }, [poolKey, seed, poses.length]);
 
+  useEffect(() => {
+    for (const p of poses) {
+      if (!preloadedSrcs.has(p.src)) {
+        preloadedSrcs.add(p.src);
+        const img = new Image();
+        img.src = p.src;
+      }
+    }
+  }, [poses]);
+
   const entry = poses[poseIdx % poses.length] ?? poses[0];
   const canCycle = interactive && poses.length > 1;
+  const boxWidth = isDuo ? Math.round(size * DUO_ASPECT_RATIO) : size;
+  const boxHeight = size;
 
   const handleClick = canCycle
     ? (e: React.MouseEvent<HTMLImageElement>) => {
@@ -161,8 +177,10 @@ export const Mascot: React.FC<MascotProps> = ({
       title={canCycle ? '点一下换个姿势～' : undefined}
       onClick={handleClick}
       draggable={false}
-      style={isDuo ? { height: size, width: 'auto' } : { width: size, height: size }}
-      className={`select-none object-contain drop-shadow-[0_3px_6px_rgba(67,50,38,0.12)] ${
+      width={boxWidth}
+      height={boxHeight}
+      style={{ width: boxWidth, height: boxHeight }}
+      className={`shrink-0 select-none object-contain object-center drop-shadow-[0_3px_6px_rgba(67,50,38,0.12)] ${
         canCycle ? 'cursor-pointer transition-transform active:scale-95' : ''
       } ${className}`}
     />

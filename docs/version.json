@@ -1,20 +1,20 @@
 {
-  "appVersion": "1.0.27",
+  "appVersion": "1.0.28",
   "versionCode": 105,
-  "bundleVersion": "1.0.27",
-  "bundleUrl": "ota/bundle-v1.0.27.zip",
+  "bundleVersion": "1.0.28",
+  "bundleUrl": "ota/bundle-v1.0.28.zip",
   "bundleUrls": [
-    "https://fastly.jsdelivr.net/gh/KnoWsea/wenzhi-memo@main/docs/ota/bundle-v1.0.27.zip",
-    "https://gcore.jsdelivr.net/gh/KnoWsea/wenzhi-memo@main/docs/ota/bundle-v1.0.27.zip",
-    "https://knowsea.github.io/wenzhi-memo/ota/bundle-v1.0.27.zip",
-    "https://gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.27.zip"
+    "https://fastly.jsdelivr.net/gh/KnoWsea/wenzhi-memo@main/docs/ota/bundle-v1.0.28.zip",
+    "https://gcore.jsdelivr.net/gh/KnoWsea/wenzhi-memo@main/docs/ota/bundle-v1.0.28.zip",
+    "https://knowsea.github.io/wenzhi-memo/ota/bundle-v1.0.28.zip",
+    "https://gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.28.zip"
   ],
   "dataVersion": "2026.12.07.1",
-  "updatedAt": "2026-12-07T00:57:00+08:00",
-  "releaseTitle": "搞搞与九月全场景升级为多姿势随机萌宠贴纸",
+  "updatedAt": "2026-12-07T10:05:00+08:00",
+  "releaseTitle": "固定全部萌宠贴纸统一尺寸，切换姿势零排版抖动",
   "releaseNotes": [
-    "参考九月实拍名场面与全新绘制的搞搞姿势，扩充至 23 张透明底双宠贴纸（陪学、答对欢呼、错题督学、磨耳朵、歇息全覆盖）",
-    "每个场景每次进入/切题/切音频自动随机展示不同姿势，点击任意小猫小狗贴纸还可以手动切换下一张姿势"
+    "统一全部双宠贴纸画布比例（640×440）与单宠画布比例（440×440），并在组件层锁死固定像素宽高",
+    "支持同场景贴纸自动预加载，点击小猫小狗切换任意姿势都瞬间切换、绝不挤动旁边文字排版"
   ],
   "forceUpdate": false,
   "androidDownloadUrl": "https://gh-proxy.com/https://github.com/KnoWsea/wenzhi-memo/releases/download/v1.0.5/wenzhi-memo-v1.0.5.apk",
