@@ -122,6 +122,16 @@ export interface SyncConfig {
   updatedAt: number;
 }
 
+export interface ConfuseGroup {
+  id: string;
+  name: string;
+  pointIds: string[];
+  /** 可选辨析口诀或区分要点 */
+  tip?: string;
+  createdAt: number;
+  updatedAt: number;
+}
+
 export interface UserPreferencesSnapshot {
   practiceMode: PracticeMode;
   clozeDensity: ClozeDensity;
@@ -146,6 +156,10 @@ export interface UserProgressPayload {
   notes?: Record<string, string>;
   /** 每道题备注最后更新时间戳（用于多设备准确合并与清空同步） */
   notesUpdatedAt?: Record<string, number>;
+  /** 易混对比组（按组 ID 索引），支持多设备云同步 */
+  confuseGroups?: Record<string, ConfuseGroup>;
+  /** 已删除易混对比组的时间戳墓碑，防多设备合并复活 */
+  deletedConfuseGroupAt?: Record<string, number>;
   /** 记录全量清空进度时间戳，防多设备合并回滚 */
   resetAt: number;
   updatedAt: number;

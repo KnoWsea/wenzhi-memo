@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { ArrowRight, Brain, Cloud, CloudOff, Flame, Loader2, Shuffle, Target } from 'lucide-react';
+import { ArrowRight, Brain, Cloud, CloudOff, Flame, GitCompareArrows, Loader2, Shuffle, Target } from 'lucide-react';
 import { useAppStore } from '../store/useAppStore';
 import { buildReviewSchedule } from '../engine/ebbinghaus';
 import { isPointSnoozed, pickSmartPracticeIds } from '../engine/queueBuilder';
@@ -41,10 +41,12 @@ const CHAPTER_DOTS = [
 export const HomePage: React.FC<HomePageProps> = ({ onStartPractice, onGoReview }) => {
   const {
     bank,
+    pointsById,
     ebbinghaus,
     practicedIds,
     lastCorrectAt,
     snoozedUntil,
+    confuseGroups,
     todayStats,
     streakDays,
     settings,
@@ -89,6 +91,23 @@ export const HomePage: React.FC<HomePageProps> = ({ onStartPractice, onGoReview 
   }, [bank.items]);
 
   const practicedSet = useMemo(() => new Set(practicedIds), [practicedIds]);
+
+  const confuseSummary = useMemo(() => {
+    const ids: string[] = [];
+    const seen = new Set<string>();
+    let activeGroups = 0;
+    for (const g of confuseGroups) {
+      const valid = g.pointIds.filter((id) => pointsById.has(id));
+      if (valid.length > 0) activeGroups += 1;
+      for (const id of valid) {
+        if (!seen.has(id)) {
+          seen.add(id);
+          ids.push(id);
+        }
+      }
+    }
+    return { groupCount: activeGroups, pointIds: ids };
+  }, [confuseGroups, pointsById]);
 
   const launchSmartRandomSession = () => {
     const clozePool = bank.items.filter((x) => x.kind !== 'choice');
@@ -206,6 +225,29 @@ export const HomePage: React.FC<HomePageProps> = ({ onStartPractice, onGoReview 
                 </span>
               </div>
               <ArrowRight className="h-4 w-4 text-[#4F92F5]" />
+            </button>
+          )}
+
+          {/* 易混对比专练入口（建组后显示） */}
+          {confuseSummary.pointIds.length > 0 && (
+            <button
+              type="button"
+              onClick={() =>
+                onStartPractice({
+                  title: '易混对比强化',
+                  pointIds: confuseSummary.pointIds,
+                })
+              }
+              className="w-full rounded-[20px] border-2 border-[#D4C3FA] bg-[#F6F2FF] px-4 py-3 flex items-center justify-between cursor-pointer active:scale-[0.99]"
+            >
+              <div className="flex items-center gap-2.5">
+                <GitCompareArrows className="h-5 w-5 text-[#7B52E6]" />
+                <span className="text-sm font-extrabold text-[#5E38C4]">易混对比专练</span>
+                <span className="rounded-full bg-[#7B52E6] px-2 py-0.5 text-[11px] font-extrabold text-white tabular-nums">
+                  {confuseSummary.groupCount} 组 · {confuseSummary.pointIds.length} 题
+                </span>
+              </div>
+              <ArrowRight className="h-4 w-4 text-[#7B52E6]" />
             </button>
           )}
 

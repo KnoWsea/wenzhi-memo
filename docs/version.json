@@ -1,22 +1,23 @@
 {
-  "appVersion": "1.0.32",
+  "appVersion": "1.0.33",
   "versionCode": 105,
-  "bundleVersion": "1.0.32",
-  "bundleUrl": "ota/bundle-v1.0.32.zip",
+  "bundleVersion": "1.0.33",
+  "bundleUrl": "ota/bundle-v1.0.33.zip",
   "bundleUrls": [
-    "https://gh-proxy.org/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.32.zip",
-    "https://gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.32.zip",
-    "https://hk.gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.32.zip",
-    "https://edgeone.gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.32.zip",
-    "https://knowsea.github.io/wenzhi-memo/ota/bundle-v1.0.32.zip",
-    "https://ghfast.top/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.32.zip"
+    "https://gh-proxy.org/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.33.zip",
+    "https://gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.33.zip",
+    "https://hk.gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.33.zip",
+    "https://edgeone.gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.33.zip",
+    "https://knowsea.github.io/wenzhi-memo/ota/bundle-v1.0.33.zip",
+    "https://ghfast.top/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.33.zip"
   ],
   "dataVersion": "2026.12.07.1",
-  "updatedAt": "2026-12-07T19:20:00+08:00",
-  "releaseTitle": "新增每题专属备注功能（多端云同步）",
+  "updatedAt": "2026-12-07T22:36:00+08:00",
+  "releaseTitle": "新增「易混对比组」功能 + 题目备注默认折叠",
   "releaseNotes": [
-    "练习、错题复习与题库页面全部支持给每道题添加个人备注（不懂的词查完随时记上，以后每次刷到自动展示）",
-    "题库新增「有备注」快捷筛选并支持按备注内容搜索，备注自动随账号跨手机和平板云同步"
+    "新增「易混对比组」：练习、复习、题库均可一键归组，刷题时默认收起、点开立刻并排高亮对比同组易混题并支持写辨析口诀",
+    "题库新增「易混对比」集中对比视图与「专练本组」，首页同步显示易混对比强化入口，支持多端云同步",
+    "题目备注改为默认折叠隐藏（避免做题剧透），点击「查看我的备注」即可展开阅览和编辑"
   ],
   "forceUpdate": false,
   "androidDownloadUrl": "https://gh-proxy.org/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/releases/wenzhi-memo-v1.0.31.apk",

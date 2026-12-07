@@ -1,6 +1,7 @@
 import type {
   AuthSession,
   CloudUserFile,
+  ConfuseGroup,
   DailyStats,
   EbbinghausRecord,
   SyncConfig,
@@ -505,6 +506,15 @@ function stableProgressSignature(p: UserProgressPayload): string {
   const sortedNotes = Object.keys(p.notes || {})
     .sort()
     .map((k) => [k, p.notes?.[k] || '', p.notesUpdatedAt?.[k] || 0]);
+  const sortedConfuse = Object.keys(p.confuseGroups || {})
+    .sort()
+    .map((k) => {
+      const g = p.confuseGroups![k];
+      return [k, g.name, g.tip || '', g.pointIds.join(','), g.updatedAt];
+    });
+  const sortedDelConfuse = Object.keys(p.deletedConfuseGroupAt || {})
+    .sort()
+    .map((k) => [k, p.deletedConfuseGroupAt?.[k] || 0]);
   return JSON.stringify({
     eb: sortedEb,
     pr: [...p.practicedIds].sort(),
@@ -513,6 +523,8 @@ function stableProgressSignature(p: UserProgressPayload): string {
     lc: sortedLastCorrect,
     sn: sortedSnooze,
     nt: sortedNotes,
+    cg: sortedConfuse,
+    dcg: sortedDelConfuse,
     rst: p.resetAt || 0,
     pref: p.preferences,
   });
@@ -667,7 +679,30 @@ export function mergeUserProgress(
       }
     }
 
-    // 8. 合并上次挖空签名与偏好（以更新时间较新者优先）
+    // 8. 合并易混对比组（按最新 updatedAt 胜出，剔除已被更晚删除的组）
+    const deletedConfuseGroupAt: Record<string, number> = { ...(remote.deletedConfuseGroupAt || {}) };
+    for (const [id, ts] of Object.entries(local.deletedConfuseGroupAt || {})) {
+      deletedConfuseGroupAt[id] = Math.max(deletedConfuseGroupAt[id] || 0, ts);
+    }
+    const confuseGroups: Record<string, ConfuseGroup> = {};
+    const allGroupIds = new Set([
+      ...Object.keys(local.confuseGroups || {}),
+      ...Object.keys(remote.confuseGroups || {}),
+    ]);
+    for (const id of allGroupIds) {
+      const a = local.confuseGroups?.[id];
+      const b = remote.confuseGroups?.[id];
+      let chosen: ConfuseGroup | undefined;
+      if (a && !b) chosen = a;
+      else if (!a && b) chosen = b;
+      else if (a && b) chosen = (a.updatedAt || 0) >= (b.updatedAt || 0) ? a : b;
+      if (!chosen) continue;
+      const delTs = deletedConfuseGroupAt[id] || 0;
+      if (delTs > (chosen.updatedAt || 0)) continue;
+      confuseGroups[id] = chosen;
+    }
+
+    // 9. 合并上次挖空签名与偏好（以更新时间较新者优先）
     const localNewer = (local.updatedAt || 0) >= (remote.updatedAt || 0);
     const lastMasks = localNewer
       ? { ...(remote.lastMasks || {}), ...(local.lastMasks || {}) }
@@ -688,6 +723,8 @@ export function mergeUserProgress(
       snoozedUpdatedAt,
       notes,
       notesUpdatedAt,
+      confuseGroups,
+      deletedConfuseGroupAt,
       resetAt: Math.max(localReset, remoteReset),
       updatedAt: Math.max(local.updatedAt || 0, remote.updatedAt || 0),
     };

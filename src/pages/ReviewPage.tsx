@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { AlertCircle, CheckCircle2, Clock, FolderKanban, Play, StickyNote, Trash2, X } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Clock, FolderKanban, GitCompareArrows, Play, StickyNote, Trash2, X } from 'lucide-react';
 import { useAppStore } from '../store/useAppStore';
 import {
   buildReviewSchedule,
@@ -8,6 +8,7 @@ import {
   formatRelativeReviewTime,
 } from '../engine/ebbinghaus';
 import { Mascot } from '../components/Mascot';
+import { ConfuseCompareBar, ConfusePickerPanel } from '../components/ConfuseGroupBox';
 import { PointNoteBox } from '../components/PointNoteBox';
 import { SpeakButton } from '../components/SpeakButton';
 import { isAudioFeatureEnabled } from '../engine/updateService';
@@ -49,7 +50,7 @@ function shortChapterName(chapter: string): string {
 }
 
 export const ReviewPage: React.FC<ReviewPageProps> = ({ onStartPractice }) => {
-  const { bank, ebbinghaus, snoozedUntil, notes, pointsById, authSession, removeWrongItem, savePointNote, showToast } = useAppStore();
+  const { bank, ebbinghaus, snoozedUntil, notes, confuseGroups, pointsById, authSession, removeWrongItem, savePointNote, showToast } = useAppStore();
   const audioEnabled = isAudioFeatureEnabled(authSession?.usernameKey);
   const [now, setNow] = useState(() => Date.now());
   const [selectedChapter, setSelectedChapter] = useState<string>('全部');
@@ -57,6 +58,7 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({ onStartPractice }) => {
   const [groupMode, setGroupMode] = useState<'chapter' | 'time'>('chapter');
   const [showMastered, setShowMastered] = useState(false);
   const [editingNoteId, setEditingNoteId] = useState<string | null>(null);
+  const [confusePickerId, setConfusePickerId] = useState<string | null>(null);
 
   useEffect(() => {
     const timer = window.setInterval(() => setNow(Date.now()), 20_000);
@@ -219,6 +221,21 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({ onStartPractice }) => {
             {audioEnabled && <SpeakButton point={pt} compact />}
             <button
               type="button"
+              onClick={() => setConfusePickerId((cur) => (cur === pt.id ? null : pt.id))}
+              className={`flex h-7 w-7 items-center justify-center rounded-lg cursor-pointer ${
+                confusePickerId === pt.id
+                  ? 'bg-[#7B52E6] text-white'
+                  : confuseGroups.some((g) => g.pointIds.includes(pt.id))
+                    ? 'bg-[#F3EEFF] text-[#5E38C4]'
+                    : 'text-[#B49A86] hover:text-[#5E38C4]'
+              }`}
+              aria-label="加入易混对比组"
+              title="加入易混对比组"
+            >
+              <GitCompareArrows className="h-3.5 w-3.5" />
+            </button>
+            <button
+              type="button"
               onClick={() => setEditingNoteId((cur) => (cur === pt.id ? null : pt.id))}
               className={`flex h-7 w-7 items-center justify-center rounded-lg cursor-pointer ${
                 editingNoteId === pt.id
@@ -268,17 +285,31 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({ onStartPractice }) => {
           <span className="text-[11px] font-semibold text-[#9B8574] truncate">{subLabel}</span>
         </div>
 
+        {confusePickerId === pt.id && (
+          <ConfusePickerPanel
+            pointId={pt.id}
+            onClose={() => setConfusePickerId(null)}
+          />
+        )}
+
         <p className="text-sm font-medium text-[#433226] line-clamp-2 leading-relaxed">
           {pt.content}
         </p>
 
         <PointNoteBox
           compact
+          pointKey={pt.id}
           note={notes[pt.id] || ''}
           editing={editingNoteId === pt.id}
           onStartEdit={() => setEditingNoteId(pt.id)}
           onCloseEdit={() => setEditingNoteId(null)}
           onSave={(val) => savePointNote(pt.id, val)}
+        />
+
+        <ConfuseCompareBar
+          compact
+          pointId={pt.id}
+          onStartPractice={onStartPractice}
         />
 
         <div className="flex items-center justify-between gap-2 pt-0.5">

@@ -7,6 +7,7 @@ import {
   ChevronLeft,
   Clock,
   Eye,
+  GitCompareArrows,
   Lightbulb,
   RefreshCw,
   RotateCcw,
@@ -25,6 +26,7 @@ import { isPointSnoozed, SNOOZE_OPTIONS } from '../engine/queueBuilder';
 import { audioEngine } from '../engine/audioEngine';
 import { isAudioFeatureEnabled } from '../engine/updateService';
 import { Mascot } from '../components/Mascot';
+import { ConfuseCompareBar, ConfusePickerPanel } from '../components/ConfuseGroupBox';
 import { PointNoteBox } from '../components/PointNoteBox';
 import { SpeakButton } from '../components/SpeakButton';
 import type { ClozeDensity, PracticeMode } from '../types';
@@ -71,6 +73,7 @@ export const PracticePage: React.FC<PracticePageProps> = ({ config, onExit, onGo
     ebbinghaus,
     snoozedUntil,
     notes,
+    confuseGroups,
     settings,
     lastMasks,
     authSession,
@@ -106,6 +109,7 @@ export const PracticePage: React.FC<PracticePageProps> = ({ config, onExit, onGo
   const [ebbinghausHint, setEbbinghausHint] = useState<string>('');
   const [showTip, setShowTip] = useState(false);
   const [showSnoozePicker, setShowSnoozePicker] = useState(false);
+  const [showConfusePicker, setShowConfusePicker] = useState(false);
   const [editingNote, setEditingNote] = useState(false);
 
   const [sessionCorrect, setSessionCorrect] = useState(0);
@@ -132,6 +136,7 @@ export const PracticePage: React.FC<PracticePageProps> = ({ config, onExit, onGo
   // 切题或退出练习页时自动停止单卡朗读，避免声音串到下一题
   useEffect(() => {
     setShowSnoozePicker(false);
+    setShowConfusePicker(false);
     setEditingNote(false);
     return () => {
       audioEngine.stop();
@@ -771,6 +776,24 @@ export const PracticePage: React.FC<PracticePageProps> = ({ config, onExit, onGo
               {audioEnabled && <SpeakButton point={currentPoint} compact />}
               <button
                 type="button"
+                onClick={() => {
+                  setShowConfusePicker((v) => !v);
+                  setShowSnoozePicker(false);
+                }}
+                className={`inline-flex items-center gap-1 rounded-xl px-2 py-1 text-[11px] font-extrabold transition-colors cursor-pointer ${
+                  showConfusePicker
+                    ? 'bg-[#7B52E6] text-white'
+                    : confuseGroups.some((g) => g.pointIds.includes(currentPoint.id))
+                      ? 'bg-[#F3EEFF] text-[#5E38C4] border border-[#D4C3FA]'
+                      : 'bg-[#FFF9F2] text-[#836C5B] border border-[#F1E3D5]'
+                }`}
+                title="加入易混对比组，方便和多道易混题对照"
+              >
+                <GitCompareArrows className="h-3.5 w-3.5" />
+                <span>易混</span>
+              </button>
+              <button
+                type="button"
                 onClick={() => setEditingNote((v) => !v)}
                 className={`inline-flex items-center gap-1 rounded-xl px-2 py-1 text-[11px] font-extrabold transition-colors cursor-pointer ${
                   editingNote
@@ -786,7 +809,10 @@ export const PracticePage: React.FC<PracticePageProps> = ({ config, onExit, onGo
               </button>
               <button
                 type="button"
-                onClick={() => setShowSnoozePicker((v) => !v)}
+                onClick={() => {
+                  setShowSnoozePicker((v) => !v);
+                  setShowConfusePicker(false);
+                }}
                 className={`inline-flex items-center gap-1 rounded-xl px-2 py-1 text-[11px] font-extrabold transition-colors cursor-pointer ${
                   showSnoozePicker
                     ? 'bg-[#259164] text-white'
@@ -797,9 +823,16 @@ export const PracticePage: React.FC<PracticePageProps> = ({ config, onExit, onGo
                 <CheckCheck className="h-3.5 w-3.5" />
                 <span>已记熟</span>
               </button>
-              <span className="text-[11px] md:text-xs font-semibold text-[#B49A86]">P.{currentPoint.page}</span>
+              <span className="hidden sm:inline text-[11px] md:text-xs font-semibold text-[#B49A86]">P.{currentPoint.page}</span>
             </div>
           </div>
+
+          {showConfusePicker && (
+            <ConfusePickerPanel
+              pointId={currentPoint.id}
+              onClose={() => setShowConfusePicker(false)}
+            />
+          )}
 
           {showSnoozePicker && (
             <div className="rounded-2xl border border-[#BDECD5] bg-[#EFFCF5] px-3 py-2.5 flex items-center justify-between gap-2 flex-wrap">
@@ -949,12 +982,15 @@ export const PracticePage: React.FC<PracticePageProps> = ({ config, onExit, onGo
           )}
 
           <PointNoteBox
+            pointKey={currentPoint.id}
             note={notes[currentPoint.id] || ''}
             editing={editingNote}
             onStartEdit={() => setEditingNote(true)}
             onCloseEdit={() => setEditingNote(false)}
             onSave={(val) => savePointNote(currentPoint.id, val)}
           />
+
+          <ConfuseCompareBar pointId={currentPoint.id} />
         </article>
       )}
 
@@ -983,6 +1019,24 @@ export const PracticePage: React.FC<PracticePageProps> = ({ config, onExit, onGo
               {audioEnabled && <SpeakButton point={currentPoint} compact />}
               <button
                 type="button"
+                onClick={() => {
+                  setShowConfusePicker((v) => !v);
+                  setShowSnoozePicker(false);
+                }}
+                className={`inline-flex items-center gap-1 rounded-xl px-2 py-1 text-[11px] font-extrabold transition-colors cursor-pointer ${
+                  showConfusePicker
+                    ? 'bg-[#7B52E6] text-white'
+                    : confuseGroups.some((g) => g.pointIds.includes(currentPoint.id))
+                      ? 'bg-[#F3EEFF] text-[#5E38C4] border border-[#D4C3FA]'
+                      : 'bg-[#FFF9F2] text-[#836C5B] border border-[#F1E3D5]'
+                }`}
+                title="加入易混对比组，方便和多道易混题对照"
+              >
+                <GitCompareArrows className="h-3.5 w-3.5" />
+                <span>易混</span>
+              </button>
+              <button
+                type="button"
                 onClick={() => setEditingNote((v) => !v)}
                 className={`inline-flex items-center gap-1 rounded-xl px-2 py-1 text-[11px] font-extrabold transition-colors cursor-pointer ${
                   editingNote
@@ -998,7 +1052,10 @@ export const PracticePage: React.FC<PracticePageProps> = ({ config, onExit, onGo
               </button>
               <button
                 type="button"
-                onClick={() => setShowSnoozePicker((v) => !v)}
+                onClick={() => {
+                  setShowSnoozePicker((v) => !v);
+                  setShowConfusePicker(false);
+                }}
                 className={`inline-flex items-center gap-1 rounded-xl px-2 py-1 text-[11px] font-extrabold transition-colors cursor-pointer ${
                   showSnoozePicker
                     ? 'bg-[#259164] text-white'
@@ -1009,9 +1066,16 @@ export const PracticePage: React.FC<PracticePageProps> = ({ config, onExit, onGo
                 <CheckCheck className="h-3.5 w-3.5" />
                 <span>已记熟</span>
               </button>
-              <span className="text-[11px] md:text-xs font-semibold text-[#B49A86]">P.{currentPoint.page}</span>
+              <span className="hidden sm:inline text-[11px] md:text-xs font-semibold text-[#B49A86]">P.{currentPoint.page}</span>
             </div>
           </div>
+
+          {showConfusePicker && (
+            <ConfusePickerPanel
+              pointId={currentPoint.id}
+              onClose={() => setShowConfusePicker(false)}
+            />
+          )}
 
           {showSnoozePicker && (
             <div className="rounded-2xl border border-[#BDECD5] bg-[#EFFCF5] px-3 py-2.5 flex items-center justify-between gap-2 flex-wrap">
@@ -1240,12 +1304,15 @@ export const PracticePage: React.FC<PracticePageProps> = ({ config, onExit, onGo
           )}
 
           <PointNoteBox
+            pointKey={currentPoint.id}
             note={notes[currentPoint.id] || ''}
             editing={editingNote}
             onStartEdit={() => setEditingNote(true)}
             onCloseEdit={() => setEditingNote(false)}
             onSave={(val) => savePointNote(currentPoint.id, val)}
           />
+
+          <ConfuseCompareBar pointId={currentPoint.id} />
         </article>
       )}
 

@@ -7,6 +7,7 @@ import { getThemeOption } from '../data/themes';
 import type {
   AppSettings,
   AuthSession,
+  ConfuseGroup,
   DailyStats,
   EbbinghausRecord,
   KnowledgeBank,
@@ -66,6 +67,8 @@ interface ProgressMeta {
   snoozedUpdatedAt: Record<string, number>;
   notes: Record<string, string>;
   notesUpdatedAt: Record<string, number>;
+  confuseGroups: Record<string, ConfuseGroup>;
+  deletedConfuseGroupAt: Record<string, number>;
   resetAt: number;
   updatedAt: number;
 }
@@ -77,6 +80,8 @@ const EMPTY_META: ProgressMeta = {
   snoozedUpdatedAt: {},
   notes: {},
   notesUpdatedAt: {},
+  confuseGroups: {},
+  deletedConfuseGroupAt: {},
   resetAt: 0,
   updatedAt: 0,
 };
@@ -144,6 +149,7 @@ interface AppContextValue {
   lastCorrectAt: Record<string, number>;
   snoozedUntil: Record<string, number>;
   notes: Record<string, string>;
+  confuseGroups: ConfuseGroup[];
   dailyStats: Record<string, DailyStats>;
   todayStats: DailyStats;
   streakDays: number;
@@ -176,6 +182,10 @@ interface AppContextValue {
   snoozePoint: (pointId: string, days: number | null) => void;
   unsnoozePoint: (pointId: string) => void;
   savePointNote: (pointId: string, note: string) => void;
+  createConfuseGroup: (name: string, initialPointId?: string, tip?: string) => ConfuseGroup;
+  togglePointInConfuseGroup: (groupId: string, pointId: string) => void;
+  updateConfuseGroup: (groupId: string, patch: { name?: string; tip?: string }) => void;
+  deleteConfuseGroup: (groupId: string) => void;
   rememberMask: (pointId: string, signature: string) => void;
   removeWrongItem: (pointId: string) => void;
   resetAllProgress: () => void;
@@ -261,6 +271,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       snoozedUpdatedAt: meta.snoozedUpdatedAt || {},
       notes: meta.notes || {},
       notesUpdatedAt: meta.notesUpdatedAt || {},
+      confuseGroups: meta.confuseGroups || {},
+      deletedConfuseGroupAt: meta.deletedConfuseGroupAt || {},
       resetAt: meta.resetAt || 0,
       updatedAt: meta.updatedAt || 0,
     };
@@ -275,6 +287,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         snoozedUpdatedAt: payload.snoozedUpdatedAt || {},
         notes: payload.notes || {},
         notesUpdatedAt: payload.notesUpdatedAt || {},
+        confuseGroups: payload.confuseGroups || {},
+        deletedConfuseGroupAt: payload.deletedConfuseGroupAt || {},
         resetAt: payload.resetAt || 0,
         updatedAt: payload.updatedAt || Date.now(),
       };
@@ -604,6 +618,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         snoozedUpdatedAt: metaPatch?.snoozedUpdatedAt ?? progressMetaRef.current.snoozedUpdatedAt,
         notes: metaPatch?.notes ?? progressMetaRef.current.notes,
         notesUpdatedAt: metaPatch?.notesUpdatedAt ?? progressMetaRef.current.notesUpdatedAt,
+        confuseGroups: metaPatch?.confuseGroups ?? progressMetaRef.current.confuseGroups,
+        deletedConfuseGroupAt:
+          metaPatch?.deletedConfuseGroupAt ?? progressMetaRef.current.deletedConfuseGroupAt,
         resetAt: metaPatch?.resetAt ?? progressMetaRef.current.resetAt,
         updatedAt: now,
       };
@@ -1043,7 +1060,111 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           [pointId]: now,
         },
       });
-      showToast(cleaned ? '备注已保存，以后看到这题会自动展示' : '已清空这道题的备注');
+      showToast(cleaned ? '备注已保存（默认收起，点击可展开）' : '已清空这道题的备注');
+    },
+    [markProgressDirty, showToast]
+  );
+
+  const createConfuseGroup = useCallback(
+    (rawName: string, initialPointId?: string, rawTip?: string): ConfuseGroup => {
+      const now = Date.now();
+      const existing = progressMetaRef.current.confuseGroups || {};
+      const nextNum = Object.keys(existing).length + 1;
+      const name = rawName.trim() || `易混组 ${nextNum}`;
+      const id = `cg-${now.toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+      const group: ConfuseGroup = {
+        id,
+        name,
+        pointIds: initialPointId ? [initialPointId] : [],
+        ...(rawTip?.trim() ? { tip: rawTip.trim() } : {}),
+        createdAt: now,
+        updatedAt: now,
+      };
+      markProgressDirty({
+        confuseGroups: {
+          ...existing,
+          [id]: group,
+        },
+      });
+      showToast(
+        initialPointId
+          ? `已新建易混组「${name}」并加入本题`
+          : `已新建易混组「${name}」`
+      );
+      return group;
+    },
+    [markProgressDirty, showToast]
+  );
+
+  const togglePointInConfuseGroup = useCallback(
+    (groupId: string, pointId: string) => {
+      const existing = progressMetaRef.current.confuseGroups || {};
+      const target = existing[groupId];
+      if (!target) return;
+      const now = Date.now();
+      const has = target.pointIds.includes(pointId);
+      const nextPointIds = has
+        ? target.pointIds.filter((id) => id !== pointId)
+        : [...target.pointIds, pointId];
+      markProgressDirty({
+        confuseGroups: {
+          ...existing,
+          [groupId]: {
+            ...target,
+            pointIds: nextPointIds,
+            updatedAt: now,
+          },
+        },
+      });
+      showToast(
+        has
+          ? `已从「${target.name}」移出`
+          : `已加入易混组「${target.name}」（共 ${nextPointIds.length} 题）`
+      );
+    },
+    [markProgressDirty, showToast]
+  );
+
+  const updateConfuseGroup = useCallback(
+    (groupId: string, patch: { name?: string; tip?: string }) => {
+      const existing = progressMetaRef.current.confuseGroups || {};
+      const target = existing[groupId];
+      if (!target) return;
+      const now = Date.now();
+      const nextName = patch.name !== undefined ? patch.name.trim() || target.name : target.name;
+      const nextTip = patch.tip !== undefined ? patch.tip.trim() : target.tip || '';
+      markProgressDirty({
+        confuseGroups: {
+          ...existing,
+          [groupId]: {
+            ...target,
+            name: nextName,
+            ...(nextTip ? { tip: nextTip } : { tip: undefined }),
+            updatedAt: now,
+          },
+        },
+      });
+      showToast('易混组已更新');
+    },
+    [markProgressDirty, showToast]
+  );
+
+  const deleteConfuseGroup = useCallback(
+    (groupId: string) => {
+      const existing = progressMetaRef.current.confuseGroups || {};
+      const target = existing[groupId];
+      if (!target) return;
+      const now = Date.now();
+      const nextGroups = { ...existing };
+      delete nextGroups[groupId];
+      markProgressDirty({
+        confuseGroups: nextGroups,
+        deletedConfuseGroupAt: {
+          ...progressMetaRef.current.deletedConfuseGroupAt,
+          [groupId]: now,
+        },
+      });
+      showToast(`已删除易混组「${target.name}」`);
     },
     [markProgressDirty, showToast]
   );
@@ -1302,6 +1423,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     return streak;
   }, [dailyStats]);
 
+  const confuseGroupsList = useMemo<ConfuseGroup[]>(
+    () =>
+      Object.values(progressMeta.confuseGroups || {}).sort(
+        (a, b) => (b.updatedAt || b.createdAt) - (a.updatedAt || a.createdAt)
+      ),
+    [progressMeta.confuseGroups]
+  );
+
   const lastSyncedAt = authSession?.lastSyncedAt ?? null;
 
   const value = useMemo<AppContextValue>(
@@ -1314,6 +1443,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       lastCorrectAt: progressMeta.lastCorrectAt,
       snoozedUntil: progressMeta.snoozedUntil,
       notes: progressMeta.notes,
+      confuseGroups: confuseGroupsList,
       dailyStats,
       todayStats,
       streakDays,
@@ -1344,6 +1474,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       snoozePoint,
       unsnoozePoint,
       savePointNote,
+      createConfuseGroup,
+      togglePointInConfuseGroup,
+      updateConfuseGroup,
+      deleteConfuseGroup,
       rememberMask,
       removeWrongItem,
       resetAllProgress,
@@ -1360,6 +1494,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       progressMeta.lastCorrectAt,
       progressMeta.snoozedUntil,
       progressMeta.notes,
+      confuseGroupsList,
       dailyStats,
       todayStats,
       streakDays,
@@ -1390,6 +1525,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       snoozePoint,
       unsnoozePoint,
       savePointNote,
+      createConfuseGroup,
+      togglePointInConfuseGroup,
+      updateConfuseGroup,
+      deleteConfuseGroup,
       rememberMask,
       removeWrongItem,
       resetAllProgress,

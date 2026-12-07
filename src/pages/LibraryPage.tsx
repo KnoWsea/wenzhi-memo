@@ -1,5 +1,18 @@
 import React, { useMemo, useState } from 'react';
-import { CheckCheck, Highlighter, Play, RotateCcw, Search, StickyNote, X } from 'lucide-react';
+import {
+  CheckCheck,
+  GitCompareArrows,
+  Highlighter,
+  Lightbulb,
+  Pencil,
+  Play,
+  Plus,
+  RotateCcw,
+  Search,
+  StickyNote,
+  Trash2,
+  X,
+} from 'lucide-react';
 import { useAppStore } from '../store/useAppStore';
 import { isAudioFeatureEnabled } from '../engine/updateService';
 import {
@@ -7,6 +20,11 @@ import {
   isPointSnoozed,
   pickSmartPracticeIds,
 } from '../engine/queueBuilder';
+import {
+  ConfuseCompareBar,
+  ConfusePickerPanel,
+  renderHighlightedPointText,
+} from '../components/ConfuseGroupBox';
 import { PointNoteBox } from '../components/PointNoteBox';
 import { SpeakButton } from '../components/SpeakButton';
 import type { KnowledgePoint } from '../types';
@@ -19,15 +37,21 @@ interface LibraryPageProps {
 export const LibraryPage: React.FC<LibraryPageProps> = ({ onStartPractice }) => {
   const {
     bank,
+    pointsById,
     ebbinghaus,
     practicedIds,
     lastCorrectAt,
     snoozedUntil,
     notes,
+    confuseGroups,
     authSession,
     snoozePoint,
     unsnoozePoint,
     savePointNote,
+    createConfuseGroup,
+    togglePointInConfuseGroup,
+    updateConfuseGroup,
+    deleteConfuseGroup,
     showToast,
   } = useAppStore();
   const audioEnabled = isAudioFeatureEnabled(authSession?.usernameKey);
@@ -36,7 +60,13 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({ onStartPractice }) => 
   const [selectedSection, setSelectedSection] = useState<string>('全部');
   const [onlySnoozed, setOnlySnoozed] = useState(false);
   const [onlyNoted, setOnlyNoted] = useState(false);
+  const [onlyConfuse, setOnlyConfuse] = useState(false);
   const [editingNoteId, setEditingNoteId] = useState<string | null>(null);
+  const [confusePickerId, setConfusePickerId] = useState<string | null>(null);
+  const [newGroupName, setNewGroupName] = useState('');
+  const [editingGroupId, setEditingGroupId] = useState<string | null>(null);
+  const [groupNameDraft, setGroupNameDraft] = useState('');
+  const [groupTipDraft, setGroupTipDraft] = useState('');
   const [highlightBlanks, setHighlightBlanks] = useState(true);
   const [visibleLimit, setVisibleLimit] = useState(40);
 
@@ -164,10 +194,11 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({ onStartPractice }) => 
               setSelectedSection('全部');
               setOnlySnoozed(false);
               setOnlyNoted(false);
+              setOnlyConfuse(false);
               setVisibleLimit(40);
             }}
             className={`shrink-0 rounded-xl px-3 py-1.5 text-xs font-bold cursor-pointer ${
-              !onlySnoozed && !onlyNoted && selectedChapter === '全部'
+              !onlySnoozed && !onlyNoted && !onlyConfuse && selectedChapter === '全部'
                 ? 'bg-[var(--primary)] text-white'
                 : 'bg-[var(--bg-cream)] text-[#836C5B] border border-[var(--border-soft)]'
             }`}
@@ -177,8 +208,28 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({ onStartPractice }) => 
           <button
             type="button"
             onClick={() => {
+              setOnlyConfuse((v) => !v);
+              setOnlyNoted(false);
+              setOnlySnoozed(false);
+              setSelectedChapter('全部');
+              setSelectedSection('全部');
+              setVisibleLimit(40);
+            }}
+            className={`shrink-0 inline-flex items-center gap-1 rounded-xl px-3 py-1.5 text-xs font-bold cursor-pointer ${
+              onlyConfuse
+                ? 'bg-[#7B52E6] text-white'
+                : 'bg-[#F6F2FF] text-[#5E38C4] border border-[#D9CCF8]'
+            }`}
+          >
+            <GitCompareArrows className="h-3.5 w-3.5" />
+            <span>易混对比 ({confuseGroups.length})</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => {
               setOnlyNoted((v) => !v);
               setOnlySnoozed(false);
+              setOnlyConfuse(false);
               setSelectedChapter('全部');
               setSelectedSection('全部');
               setVisibleLimit(40);
@@ -197,6 +248,7 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({ onStartPractice }) => 
             onClick={() => {
               setOnlySnoozed((v) => !v);
               setOnlyNoted(false);
+              setOnlyConfuse(false);
               setSelectedChapter('全部');
               setSelectedSection('全部');
               setVisibleLimit(40);
@@ -221,10 +273,11 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({ onStartPractice }) => 
                   setSelectedSection('全部');
                   setOnlySnoozed(false);
                   setOnlyNoted(false);
+                  setOnlyConfuse(false);
                   setVisibleLimit(40);
                 }}
                 className={`shrink-0 rounded-xl px-3 py-1.5 text-xs font-bold cursor-pointer ${
-                  !onlySnoozed && !onlyNoted && selectedChapter === ch
+                  !onlySnoozed && !onlyNoted && !onlyConfuse && selectedChapter === ch
                     ? 'bg-[var(--primary)] text-white'
                     : 'bg-[var(--bg-cream)] text-[#836C5B] border border-[var(--border-soft)]'
                 }`}
@@ -234,7 +287,7 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({ onStartPractice }) => 
             ))}
         </div>
 
-        {!onlySnoozed && sections.length > 2 && (
+        {!onlySnoozed && !onlyConfuse && sections.length > 2 && (
           <div className="flex gap-1.5 overflow-x-auto no-scrollbar">
             {sections.map((sec) => (
               <button
@@ -257,6 +310,240 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({ onStartPractice }) => 
         )}
       </header>
 
+      {onlyConfuse ? (
+        <section className="space-y-3.5">
+          {/* 快速新建易混组 */}
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              createConfuseGroup(newGroupName);
+              setNewGroupName('');
+            }}
+            className="mochi-card p-3.5 flex gap-2"
+          >
+            <input
+              type="text"
+              value={newGroupName}
+              onChange={(e) => setNewGroupName(e.target.value)}
+              placeholder="新建易混对比组，如 重要会议 / 年限数字（留空自动命名）"
+              maxLength={24}
+              className="flex-1 min-w-0 rounded-xl border border-[#D9CCF8] bg-[#F8F5FF] px-3 py-2 text-xs font-semibold text-[#433226] placeholder:text-[#A998CC] outline-none focus:border-[#7B52E6]"
+            />
+            <button
+              type="submit"
+              className="shrink-0 inline-flex items-center gap-1 rounded-xl bg-[#7B52E6] px-3.5 py-2 text-xs font-extrabold text-white shadow-[0_2px_0_#5D37C2] active:translate-y-0.5 cursor-pointer"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              新建组
+            </button>
+          </form>
+
+          {confuseGroups.length === 0 ? (
+            <div className="mochi-card p-8 text-center space-y-2">
+              <GitCompareArrows className="mx-auto h-8 w-8 text-[#9F82EA]" />
+              <div className="text-sm font-extrabold text-[#433226]">还没有易混对比组</div>
+              <p className="text-xs font-semibold text-[#836C5B] leading-relaxed">
+                在练习、错题复习或题库里遇到容易记混的几道题，点卡片右上角「易混」归到同一组，这里就会并排对照展示并高亮关键词～
+              </p>
+            </div>
+          ) : (
+            confuseGroups
+              .filter((g) => {
+                const q = query.trim().toLowerCase();
+                if (!q) return true;
+                return (
+                  g.name.toLowerCase().includes(q) ||
+                  (g.tip || '').toLowerCase().includes(q) ||
+                  g.pointIds.some((id) => {
+                    const p = pointsById.get(id);
+                    return p ? p.content.toLowerCase().includes(q) || p.topic.toLowerCase().includes(q) : false;
+                  })
+                );
+              })
+              .map((group) => {
+                const groupPts = group.pointIds
+                  .map((id) => pointsById.get(id))
+                  .filter((p): p is KnowledgePoint => Boolean(p));
+                const isEditingGroup = editingGroupId === group.id;
+
+                return (
+                  <div key={group.id} className="mochi-card p-4 space-y-3 border-[#DFD4FA]">
+                    {isEditingGroup ? (
+                      <div className="space-y-2 rounded-2xl bg-[#F8F5FF] border border-[#D9CCF8] p-3">
+                        <input
+                          type="text"
+                          value={groupNameDraft}
+                          onChange={(e) => setGroupNameDraft(e.target.value)}
+                          placeholder="易混组名称"
+                          maxLength={24}
+                          className="w-full rounded-xl border border-[#D9CCF8] bg-white px-3 py-1.5 text-xs font-bold text-[#433226] outline-none focus:border-[#7B52E6]"
+                        />
+                        <input
+                          type="text"
+                          value={groupTipDraft}
+                          onChange={(e) => setGroupTipDraft(e.target.value)}
+                          placeholder="辨析口诀 / 区分要点（可选）"
+                          className="w-full rounded-xl border border-[#D9CCF8] bg-white px-3 py-1.5 text-xs font-medium text-[#433226] outline-none focus:border-[#7B52E6]"
+                        />
+                        <div className="flex justify-end gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => setEditingGroupId(null)}
+                            className="rounded-xl border border-[#E5DAF9] bg-white px-3 py-1 text-xs font-bold text-[#7E6AA8] cursor-pointer"
+                          >
+                            取消
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              updateConfuseGroup(group.id, {
+                                name: groupNameDraft,
+                                tip: groupTipDraft,
+                              });
+                              setEditingGroupId(null);
+                            }}
+                            className="rounded-xl bg-[#7B52E6] px-3 py-1 text-xs font-extrabold text-white cursor-pointer"
+                          >
+                            保存
+                          </button>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="flex items-center justify-between gap-2 flex-wrap">
+                        <div className="flex items-center gap-2 min-w-0">
+                          <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-[#F3EEFF] text-[#7B52E6]">
+                            <GitCompareArrows className="h-4 w-4" />
+                          </span>
+                          <div className="min-w-0">
+                            <h2 className="text-sm font-extrabold text-[#433226] truncate">
+                              {group.name}
+                            </h2>
+                            <div className="text-[11px] font-bold text-[#8A75B8] tabular-nums">
+                              共 {groupPts.length} 道易混题
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          {groupPts.length > 0 && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                onStartPractice({
+                                  title: `易混专练 · ${group.name}`,
+                                  pointIds: groupPts.map((p) => p.id),
+                                })
+                              }
+                              className="inline-flex items-center gap-1 rounded-xl bg-[#7B52E6] px-3 py-1.5 text-xs font-extrabold text-white cursor-pointer active:scale-95"
+                            >
+                              <Play className="h-3 w-3 fill-current" />
+                              专练本组
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setEditingGroupId(group.id);
+                              setGroupNameDraft(group.name);
+                              setGroupTipDraft(group.tip || '');
+                            }}
+                            className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#F8F5FF] text-[#7B52E6] cursor-pointer"
+                            aria-label="编辑组名与口诀"
+                            title="编辑组名与口诀"
+                          >
+                            <Pencil className="h-3.5 w-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => deleteConfuseGroup(group.id)}
+                            className="flex h-8 w-8 items-center justify-center rounded-xl text-[#B49A86] hover:text-[#E54865] cursor-pointer"
+                            aria-label="删除本组"
+                            title="删除本组"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
+                      </div>
+                    )}
+
+                    {group.tip && !isEditingGroup && (
+                      <div className="rounded-xl bg-[#FFFBEA] border border-[#F3DF9E] px-3 py-2 flex items-start gap-1.5 text-xs font-semibold text-[#6B4E1B] leading-relaxed">
+                        <Lightbulb className="h-3.5 w-3.5 text-[#D89614] shrink-0 mt-0.5" />
+                        <span>辨析口诀：{group.tip}</span>
+                      </div>
+                    )}
+
+                    {groupPts.length === 0 ? (
+                      <p className="text-xs font-semibold text-[#9A8472] py-1">
+                        暂无题目，去刷题或题库点「易混」把容易记混的题加进这一组吧～
+                      </p>
+                    ) : (
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                        {groupPts.map((pt, idx) => {
+                          const isChoice = pt.kind === 'choice' && (pt.options?.length ?? 0) > 0;
+                          const rightOpts = isChoice
+                            ? (pt.options ?? []).filter((o) => (pt.correctAnswers ?? []).includes(o.key))
+                            : [];
+                          return (
+                            <div
+                              key={pt.id}
+                              className="rounded-2xl border border-[#EAE1FC] bg-[#FCFAFF] p-3 space-y-1.5"
+                            >
+                              <div className="flex items-center justify-between gap-2">
+                                <div className="flex items-center gap-1.5 min-w-0">
+                                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#EFE8FF] text-[10px] font-black text-[#5E38C4] tabular-nums">
+                                    {idx + 1}
+                                  </span>
+                                  <span className="text-[11px] font-bold text-[#C8761A] bg-[#FFF6E8] rounded-md px-1.5 py-0.5 truncate">
+                                    {pt.topic}
+                                  </span>
+                                </div>
+                                <div className="flex items-center gap-1 shrink-0">
+                                  <button
+                                    type="button"
+                                    onClick={() => onStartPractice({ title: pt.topic, pointIds: [pt.id] })}
+                                    className="rounded-lg bg-[var(--primary-soft)] px-2 py-0.5 text-[10px] font-extrabold text-[var(--primary-dark)] cursor-pointer"
+                                  >
+                                    练
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => togglePointInConfuseGroup(group.id, pt.id)}
+                                    className="rounded-lg px-1.5 py-0.5 text-[10px] font-bold text-[#A08A78] hover:text-[#E54865] cursor-pointer"
+                                  >
+                                    移出
+                                  </button>
+                                </div>
+                              </div>
+
+                              <p className="text-xs md:text-[13.5px] leading-[1.8] text-[#433226] font-medium break-words">
+                                {renderHighlightedPointText(pt)}
+                              </p>
+
+                              {isChoice && rightOpts.length > 0 && (
+                                <div className="flex flex-wrap gap-1 pt-0.5">
+                                  {rightOpts.map((o) => (
+                                    <span
+                                      key={o.key}
+                                      className="rounded-lg bg-[#E9FBF2] border border-[#BDECD5] px-2 py-0.5 text-[11px] font-bold text-[#1D7F57]"
+                                    >
+                                      答 {o.key}. {o.text}
+                                    </span>
+                                  ))}
+                                </div>
+                              )}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                );
+              })
+          )}
+        </section>
+      ) : (
+      <>
       <div className="flex items-center justify-between px-1">
         <span className="text-xs font-bold text-[#A08A78] tabular-nums">{filtered.length} 条</span>
         {filtered.length > 0 && !onlySnoozed && (
@@ -341,6 +628,21 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({ onStartPractice }) => 
                   {audioEnabled && <SpeakButton point={item} compact />}
                   <button
                     type="button"
+                    onClick={() => setConfusePickerId((cur) => (cur === item.id ? null : item.id))}
+                    className={`shrink-0 inline-flex items-center gap-0.5 rounded-xl px-2 py-1 text-[11px] font-extrabold cursor-pointer active:scale-95 ${
+                      confusePickerId === item.id
+                        ? 'bg-[#7B52E6] text-white'
+                        : confuseGroups.some((g) => g.pointIds.includes(item.id))
+                          ? 'bg-[#F3EEFF] text-[#5E38C4] border border-[#D4C3FA]'
+                          : 'bg-[#FFF9F2] text-[#836C5B] border border-[#EFE4D8]'
+                    }`}
+                    title="加入易混对比组"
+                  >
+                    <GitCompareArrows className="h-3 w-3" />
+                    <span>易混</span>
+                  </button>
+                  <button
+                    type="button"
                     onClick={() => setEditingNoteId((cur) => (cur === item.id ? null : item.id))}
                     className={`shrink-0 inline-flex items-center gap-0.5 rounded-xl px-2 py-1 text-[11px] font-extrabold cursor-pointer active:scale-95 ${
                       editingNoteId === item.id
@@ -383,6 +685,13 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({ onStartPractice }) => 
                 </div>
               </div>
 
+              {confusePickerId === item.id && (
+                <ConfusePickerPanel
+                  pointId={item.id}
+                  onClose={() => setConfusePickerId(null)}
+                />
+              )}
+
               <p className="text-[14.5px] leading-[1.85] text-[#433226]">
                 {isChoice ? item.content : renderHighlightedContent(item)}
               </p>
@@ -410,11 +719,18 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({ onStartPractice }) => 
 
               <PointNoteBox
                 compact
+                pointKey={item.id}
                 note={notes[item.id] || ''}
                 editing={editingNoteId === item.id}
                 onStartEdit={() => setEditingNoteId(item.id)}
                 onCloseEdit={() => setEditingNoteId(null)}
                 onSave={(val) => savePointNote(item.id, val)}
+              />
+
+              <ConfuseCompareBar
+                compact
+                pointId={item.id}
+                onStartPractice={onStartPractice}
               />
             </div>
           );
@@ -434,6 +750,8 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({ onStartPractice }) => 
           <div className="mochi-card md:col-span-2 p-8 text-center text-xs text-[#836C5B]">暂无匹配考点</div>
         )}
       </div>
+      </>
+      )}
     </div>
   );
 };
