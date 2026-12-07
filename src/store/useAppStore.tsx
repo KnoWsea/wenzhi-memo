@@ -64,6 +64,8 @@ interface ProgressMeta {
   lastCorrectAt: Record<string, number>;
   snoozedUntil: Record<string, number>;
   snoozedUpdatedAt: Record<string, number>;
+  notes: Record<string, string>;
+  notesUpdatedAt: Record<string, number>;
   resetAt: number;
   updatedAt: number;
 }
@@ -73,6 +75,8 @@ const EMPTY_META: ProgressMeta = {
   lastCorrectAt: {},
   snoozedUntil: {},
   snoozedUpdatedAt: {},
+  notes: {},
+  notesUpdatedAt: {},
   resetAt: 0,
   updatedAt: 0,
 };
@@ -139,6 +143,7 @@ interface AppContextValue {
   practicedIds: string[];
   lastCorrectAt: Record<string, number>;
   snoozedUntil: Record<string, number>;
+  notes: Record<string, string>;
   dailyStats: Record<string, DailyStats>;
   todayStats: DailyStats;
   streakDays: number;
@@ -170,6 +175,7 @@ interface AppContextValue {
   recordAttempt: (pointId: string, outcome: ReviewOutcome, missedWords?: string[], isReviewSession?: boolean) => void;
   snoozePoint: (pointId: string, days: number | null) => void;
   unsnoozePoint: (pointId: string) => void;
+  savePointNote: (pointId: string, note: string) => void;
   rememberMask: (pointId: string, signature: string) => void;
   removeWrongItem: (pointId: string) => void;
   resetAllProgress: () => void;
@@ -253,6 +259,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       lastCorrectAt: meta.lastCorrectAt || {},
       snoozedUntil: meta.snoozedUntil || {},
       snoozedUpdatedAt: meta.snoozedUpdatedAt || {},
+      notes: meta.notes || {},
+      notesUpdatedAt: meta.notesUpdatedAt || {},
       resetAt: meta.resetAt || 0,
       updatedAt: meta.updatedAt || 0,
     };
@@ -265,6 +273,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         lastCorrectAt: payload.lastCorrectAt || {},
         snoozedUntil: payload.snoozedUntil || {},
         snoozedUpdatedAt: payload.snoozedUpdatedAt || {},
+        notes: payload.notes || {},
+        notesUpdatedAt: payload.notesUpdatedAt || {},
         resetAt: payload.resetAt || 0,
         updatedAt: payload.updatedAt || Date.now(),
       };
@@ -592,6 +602,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         lastCorrectAt: metaPatch?.lastCorrectAt ?? progressMetaRef.current.lastCorrectAt,
         snoozedUntil: metaPatch?.snoozedUntil ?? progressMetaRef.current.snoozedUntil,
         snoozedUpdatedAt: metaPatch?.snoozedUpdatedAt ?? progressMetaRef.current.snoozedUpdatedAt,
+        notes: metaPatch?.notes ?? progressMetaRef.current.notes,
+        notesUpdatedAt: metaPatch?.notesUpdatedAt ?? progressMetaRef.current.notesUpdatedAt,
         resetAt: metaPatch?.resetAt ?? progressMetaRef.current.resetAt,
         updatedAt: now,
       };
@@ -1014,6 +1026,28 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     [markProgressDirty, showToast]
   );
 
+  const savePointNote = useCallback(
+    (pointId: string, rawNote: string) => {
+      const now = Date.now();
+      const cleaned = rawNote.trim();
+      const nextNotes = { ...progressMetaRef.current.notes };
+      if (cleaned) {
+        nextNotes[pointId] = cleaned;
+      } else {
+        delete nextNotes[pointId];
+      }
+      markProgressDirty({
+        notes: nextNotes,
+        notesUpdatedAt: {
+          ...progressMetaRef.current.notesUpdatedAt,
+          [pointId]: now,
+        },
+      });
+      showToast(cleaned ? '备注已保存，以后看到这题会自动展示' : '已清空这道题的备注');
+    },
+    [markProgressDirty, showToast]
+  );
+
   const removeWrongItem = useCallback(
     (pointId: string) => {
       const now = Date.now();
@@ -1279,6 +1313,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       practicedIds,
       lastCorrectAt: progressMeta.lastCorrectAt,
       snoozedUntil: progressMeta.snoozedUntil,
+      notes: progressMeta.notes,
       dailyStats,
       todayStats,
       streakDays,
@@ -1308,6 +1343,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       recordAttempt,
       snoozePoint,
       unsnoozePoint,
+      savePointNote,
       rememberMask,
       removeWrongItem,
       resetAllProgress,
@@ -1323,6 +1359,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       practicedIds,
       progressMeta.lastCorrectAt,
       progressMeta.snoozedUntil,
+      progressMeta.notes,
       dailyStats,
       todayStats,
       streakDays,
@@ -1352,6 +1389,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       recordAttempt,
       snoozePoint,
       unsnoozePoint,
+      savePointNote,
       rememberMask,
       removeWrongItem,
       resetAllProgress,

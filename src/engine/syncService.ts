@@ -502,6 +502,9 @@ function stableProgressSignature(p: UserProgressPayload): string {
   const sortedSnooze = Object.keys(p.snoozedUntil || {})
     .sort()
     .map((k) => [k, p.snoozedUntil?.[k] || 0, p.snoozedUpdatedAt?.[k] || 0]);
+  const sortedNotes = Object.keys(p.notes || {})
+    .sort()
+    .map((k) => [k, p.notes?.[k] || '', p.notesUpdatedAt?.[k] || 0]);
   return JSON.stringify({
     eb: sortedEb,
     pr: [...p.practicedIds].sort(),
@@ -509,6 +512,7 @@ function stableProgressSignature(p: UserProgressPayload): string {
     del: sortedDel,
     lc: sortedLastCorrect,
     sn: sortedSnooze,
+    nt: sortedNotes,
     rst: p.resetAt || 0,
     pref: p.preferences,
   });
@@ -636,7 +640,34 @@ export function mergeUserProgress(
       }
     }
 
-    // 7. 合并上次挖空签名与偏好（以更新时间较新者优先）
+    // 7. 合并每道题的个人备注（按最新修改时间 notesUpdatedAt 胜出，支持跨设备编辑与清空）
+    const notes: Record<string, string> = {};
+    const notesUpdatedAt: Record<string, number> = {};
+    const allNoteIds = new Set([
+      ...Object.keys(local.notes || {}),
+      ...Object.keys(remote.notes || {}),
+      ...Object.keys(local.notesUpdatedAt || {}),
+      ...Object.keys(remote.notesUpdatedAt || {}),
+    ]);
+    for (const id of allNoteIds) {
+      const lUp = local.notesUpdatedAt?.[id] || 0;
+      const rUp = remote.notesUpdatedAt?.[id] || 0;
+      const lVal = (local.notes?.[id] || '').trim();
+      const rVal = (remote.notes?.[id] || '').trim();
+      if (lUp > rUp) {
+        notesUpdatedAt[id] = lUp;
+        if (lVal) notes[id] = lVal;
+      } else if (rUp > lUp) {
+        notesUpdatedAt[id] = rUp;
+        if (rVal) notes[id] = rVal;
+      } else {
+        const chosen = lVal || rVal;
+        if (chosen) notes[id] = chosen;
+        if (lUp > 0) notesUpdatedAt[id] = lUp;
+      }
+    }
+
+    // 8. 合并上次挖空签名与偏好（以更新时间较新者优先）
     const localNewer = (local.updatedAt || 0) >= (remote.updatedAt || 0);
     const lastMasks = localNewer
       ? { ...(remote.lastMasks || {}), ...(local.lastMasks || {}) }
@@ -655,6 +686,8 @@ export function mergeUserProgress(
       lastCorrectAt,
       snoozedUntil,
       snoozedUpdatedAt,
+      notes,
+      notesUpdatedAt,
       resetAt: Math.max(localReset, remoteReset),
       updatedAt: Math.max(local.updatedAt || 0, remote.updatedAt || 0),
     };

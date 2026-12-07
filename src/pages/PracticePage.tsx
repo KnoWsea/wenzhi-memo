@@ -10,6 +10,7 @@ import {
   Lightbulb,
   RefreshCw,
   RotateCcw,
+  StickyNote,
   X,
   XCircle,
 } from 'lucide-react';
@@ -24,6 +25,7 @@ import { isPointSnoozed, SNOOZE_OPTIONS } from '../engine/queueBuilder';
 import { audioEngine } from '../engine/audioEngine';
 import { isAudioFeatureEnabled } from '../engine/updateService';
 import { Mascot } from '../components/Mascot';
+import { PointNoteBox } from '../components/PointNoteBox';
 import { SpeakButton } from '../components/SpeakButton';
 import type { ClozeDensity, PracticeMode } from '../types';
 import type { PracticeLaunchConfig } from './HomePage';
@@ -68,12 +70,14 @@ export const PracticePage: React.FC<PracticePageProps> = ({ config, onExit, onGo
     pointsById,
     ebbinghaus,
     snoozedUntil,
+    notes,
     settings,
     lastMasks,
     authSession,
     updateSettings,
     recordAttempt,
     snoozePoint,
+    savePointNote,
     rememberMask,
   } = useAppStore();
 
@@ -102,6 +106,7 @@ export const PracticePage: React.FC<PracticePageProps> = ({ config, onExit, onGo
   const [ebbinghausHint, setEbbinghausHint] = useState<string>('');
   const [showTip, setShowTip] = useState(false);
   const [showSnoozePicker, setShowSnoozePicker] = useState(false);
+  const [editingNote, setEditingNote] = useState(false);
 
   const [sessionCorrect, setSessionCorrect] = useState(0);
   const [sessionWrong, setSessionWrong] = useState(0);
@@ -127,6 +132,7 @@ export const PracticePage: React.FC<PracticePageProps> = ({ config, onExit, onGo
   // 切题或退出练习页时自动停止单卡朗读，避免声音串到下一题
   useEffect(() => {
     setShowSnoozePicker(false);
+    setEditingNote(false);
     return () => {
       audioEngine.stop();
     };
@@ -765,6 +771,21 @@ export const PracticePage: React.FC<PracticePageProps> = ({ config, onExit, onGo
               {audioEnabled && <SpeakButton point={currentPoint} compact />}
               <button
                 type="button"
+                onClick={() => setEditingNote((v) => !v)}
+                className={`inline-flex items-center gap-1 rounded-xl px-2 py-1 text-[11px] font-extrabold transition-colors cursor-pointer ${
+                  editingNote
+                    ? 'bg-[#E5A024] text-white'
+                    : notes[currentPoint.id]
+                      ? 'bg-[#FFF7D6] text-[#A36A0B] border border-[#F2DA8C]'
+                      : 'bg-[#FFF9F2] text-[#836C5B] border border-[#F1E3D5]'
+                }`}
+                title="给这道题写备注（不懂的词或记忆技巧）"
+              >
+                <StickyNote className="h-3.5 w-3.5" />
+                <span>备注</span>
+              </button>
+              <button
+                type="button"
                 onClick={() => setShowSnoozePicker((v) => !v)}
                 className={`inline-flex items-center gap-1 rounded-xl px-2 py-1 text-[11px] font-extrabold transition-colors cursor-pointer ${
                   showSnoozePicker
@@ -926,6 +947,14 @@ export const PracticePage: React.FC<PracticePageProps> = ({ config, onExit, onGo
               )}
             </div>
           )}
+
+          <PointNoteBox
+            note={notes[currentPoint.id] || ''}
+            editing={editingNote}
+            onStartEdit={() => setEditingNote(true)}
+            onCloseEdit={() => setEditingNote(false)}
+            onSave={(val) => savePointNote(currentPoint.id, val)}
+          />
         </article>
       )}
 
@@ -952,6 +981,21 @@ export const PracticePage: React.FC<PracticePageProps> = ({ config, onExit, onGo
             </div>
             <div className="flex items-center gap-1.5 shrink-0">
               {audioEnabled && <SpeakButton point={currentPoint} compact />}
+              <button
+                type="button"
+                onClick={() => setEditingNote((v) => !v)}
+                className={`inline-flex items-center gap-1 rounded-xl px-2 py-1 text-[11px] font-extrabold transition-colors cursor-pointer ${
+                  editingNote
+                    ? 'bg-[#E5A024] text-white'
+                    : notes[currentPoint.id]
+                      ? 'bg-[#FFF7D6] text-[#A36A0B] border border-[#F2DA8C]'
+                      : 'bg-[#FFF9F2] text-[#836C5B] border border-[#F1E3D5]'
+                }`}
+                title="给这道题写备注（不懂的词或记忆技巧）"
+              >
+                <StickyNote className="h-3.5 w-3.5" />
+                <span>备注</span>
+              </button>
               <button
                 type="button"
                 onClick={() => setShowSnoozePicker((v) => !v)}
@@ -1194,6 +1238,14 @@ export const PracticePage: React.FC<PracticePageProps> = ({ config, onExit, onGo
               )}
             </div>
           )}
+
+          <PointNoteBox
+            note={notes[currentPoint.id] || ''}
+            editing={editingNote}
+            onStartEdit={() => setEditingNote(true)}
+            onCloseEdit={() => setEditingNote(false)}
+            onSave={(val) => savePointNote(currentPoint.id, val)}
+          />
         </article>
       )}
 

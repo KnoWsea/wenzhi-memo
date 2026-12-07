@@ -142,6 +142,10 @@ export interface UserProgressPayload {
   snoozedUntil?: Record<string, number>;
   /** 记录「已记熟」/「恢复出题」最后操作时间戳，用于多设备云同步准确合并 */
   snoozedUpdatedAt?: Record<string, number>;
+  /** 每道题的个人备注（查词释义、助记口诀等），支持多设备云同步 */
+  notes?: Record<string, string>;
+  /** 每道题备注最后更新时间戳（用于多设备准确合并与清空同步） */
+  notesUpdatedAt?: Record<string, number>;
   /** 记录全量清空进度时间戳，防多设备合并回滚 */
   resetAt: number;
   updatedAt: number;

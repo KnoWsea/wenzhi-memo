@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { CheckCheck, Highlighter, Play, RotateCcw, Search, X } from 'lucide-react';
+import { CheckCheck, Highlighter, Play, RotateCcw, Search, StickyNote, X } from 'lucide-react';
 import { useAppStore } from '../store/useAppStore';
 import { isAudioFeatureEnabled } from '../engine/updateService';
 import {
@@ -7,6 +7,7 @@ import {
   isPointSnoozed,
   pickSmartPracticeIds,
 } from '../engine/queueBuilder';
+import { PointNoteBox } from '../components/PointNoteBox';
 import { SpeakButton } from '../components/SpeakButton';
 import type { KnowledgePoint } from '../types';
 import type { PracticeLaunchConfig } from './HomePage';
@@ -22,9 +23,11 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({ onStartPractice }) => 
     practicedIds,
     lastCorrectAt,
     snoozedUntil,
+    notes,
     authSession,
     snoozePoint,
     unsnoozePoint,
+    savePointNote,
     showToast,
   } = useAppStore();
   const audioEnabled = isAudioFeatureEnabled(authSession?.usernameKey);
@@ -32,6 +35,8 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({ onStartPractice }) => 
   const [selectedChapter, setSelectedChapter] = useState<string>('全部');
   const [selectedSection, setSelectedSection] = useState<string>('全部');
   const [onlySnoozed, setOnlySnoozed] = useState(false);
+  const [onlyNoted, setOnlyNoted] = useState(false);
+  const [editingNoteId, setEditingNoteId] = useState<string | null>(null);
   const [highlightBlanks, setHighlightBlanks] = useState(true);
   const [visibleLimit, setVisibleLimit] = useState(40);
 
@@ -41,6 +46,11 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({ onStartPractice }) => 
   const snoozedTotalCount = useMemo(
     () => bank.items.filter((item) => isPointSnoozed(snoozedUntil, item.id, nowTs)).length,
     [bank.items, snoozedUntil, nowTs]
+  );
+
+  const notedTotalCount = useMemo(
+    () => bank.items.filter((item) => Boolean((notes[item.id] || '').trim())).length,
+    [bank.items, notes]
   );
 
   const chapters = useMemo(() => {
@@ -59,6 +69,7 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({ onStartPractice }) => 
     const q = query.trim().toLowerCase();
     return bank.items.filter((item) => {
       if (onlySnoozed && !isPointSnoozed(snoozedUntil, item.id, nowTs)) return false;
+      if (onlyNoted && !(notes[item.id] || '').trim()) return false;
       if (selectedChapter !== '全部' && item.chapter !== selectedChapter) return false;
       if (selectedSection !== '全部' && item.section !== selectedSection) return false;
       if (!q) return true;
@@ -68,10 +79,11 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({ onStartPractice }) => 
         item.section.toLowerCase().includes(q) ||
         item.blanks.some((b) => b.text.toLowerCase().includes(q)) ||
         Boolean(item.options?.some((o) => o.text.toLowerCase().includes(q))) ||
-        item.examTip.toLowerCase().includes(q)
+        item.examTip.toLowerCase().includes(q) ||
+        (notes[item.id] || '').toLowerCase().includes(q)
       );
     });
-  }, [bank.items, onlySnoozed, snoozedUntil, nowTs, selectedChapter, selectedSection, query]);
+  }, [bank.items, onlySnoozed, onlyNoted, snoozedUntil, notes, nowTs, selectedChapter, selectedSection, query]);
 
   const renderHighlightedContent = (item: KnowledgePoint) => {
     if (!highlightBlanks || item.blanks.length === 0) {
@@ -151,10 +163,11 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({ onStartPractice }) => 
               setSelectedChapter('全部');
               setSelectedSection('全部');
               setOnlySnoozed(false);
+              setOnlyNoted(false);
               setVisibleLimit(40);
             }}
             className={`shrink-0 rounded-xl px-3 py-1.5 text-xs font-bold cursor-pointer ${
-              !onlySnoozed && selectedChapter === '全部'
+              !onlySnoozed && !onlyNoted && selectedChapter === '全部'
                 ? 'bg-[var(--primary)] text-white'
                 : 'bg-[var(--bg-cream)] text-[#836C5B] border border-[var(--border-soft)]'
             }`}
@@ -164,7 +177,26 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({ onStartPractice }) => 
           <button
             type="button"
             onClick={() => {
+              setOnlyNoted((v) => !v);
+              setOnlySnoozed(false);
+              setSelectedChapter('全部');
+              setSelectedSection('全部');
+              setVisibleLimit(40);
+            }}
+            className={`shrink-0 inline-flex items-center gap-1 rounded-xl px-3 py-1.5 text-xs font-bold cursor-pointer ${
+              onlyNoted
+                ? 'bg-[#E5A024] text-white'
+                : 'bg-[#FFFBEA] text-[#A36A0B] border border-[#F3DF9E]'
+            }`}
+          >
+            <StickyNote className="h-3.5 w-3.5" />
+            <span>有备注 ({notedTotalCount})</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => {
               setOnlySnoozed((v) => !v);
+              setOnlyNoted(false);
               setSelectedChapter('全部');
               setSelectedSection('全部');
               setVisibleLimit(40);
@@ -188,10 +220,11 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({ onStartPractice }) => 
                   setSelectedChapter(ch);
                   setSelectedSection('全部');
                   setOnlySnoozed(false);
+                  setOnlyNoted(false);
                   setVisibleLimit(40);
                 }}
                 className={`shrink-0 rounded-xl px-3 py-1.5 text-xs font-bold cursor-pointer ${
-                  !onlySnoozed && selectedChapter === ch
+                  !onlySnoozed && !onlyNoted && selectedChapter === ch
                     ? 'bg-[var(--primary)] text-white'
                     : 'bg-[var(--bg-cream)] text-[#836C5B] border border-[var(--border-soft)]'
                 }`}
@@ -306,6 +339,21 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({ onStartPractice }) => 
 
                 <div className="flex items-center gap-1.5 shrink-0">
                   {audioEnabled && <SpeakButton point={item} compact />}
+                  <button
+                    type="button"
+                    onClick={() => setEditingNoteId((cur) => (cur === item.id ? null : item.id))}
+                    className={`shrink-0 inline-flex items-center gap-0.5 rounded-xl px-2 py-1 text-[11px] font-extrabold cursor-pointer active:scale-95 ${
+                      editingNoteId === item.id
+                        ? 'bg-[#E5A024] text-white'
+                        : notes[item.id]
+                          ? 'bg-[#FFF7D6] text-[#A36A0B] border border-[#F2DA8C]'
+                          : 'bg-[#FFF9F2] text-[#836C5B] border border-[#EFE4D8]'
+                    }`}
+                    title="给这道题写备注"
+                  >
+                    <StickyNote className="h-3 w-3" />
+                    <span>备注</span>
+                  </button>
                   {isSnoozed ? (
                     <button
                       type="button"
@@ -359,6 +407,15 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({ onStartPractice }) => 
                   })}
                 </div>
               )}
+
+              <PointNoteBox
+                compact
+                note={notes[item.id] || ''}
+                editing={editingNoteId === item.id}
+                onStartEdit={() => setEditingNoteId(item.id)}
+                onCloseEdit={() => setEditingNoteId(null)}
+                onSave={(val) => savePointNote(item.id, val)}
+              />
             </div>
           );
         })}

@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { AlertCircle, CheckCircle2, Clock, FolderKanban, Play, Trash2, X } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Clock, FolderKanban, Play, StickyNote, Trash2, X } from 'lucide-react';
 import { useAppStore } from '../store/useAppStore';
 import {
   buildReviewSchedule,
@@ -8,6 +8,7 @@ import {
   formatRelativeReviewTime,
 } from '../engine/ebbinghaus';
 import { Mascot } from '../components/Mascot';
+import { PointNoteBox } from '../components/PointNoteBox';
 import { SpeakButton } from '../components/SpeakButton';
 import { isAudioFeatureEnabled } from '../engine/updateService';
 import type { EbbinghausRecord } from '../types';
@@ -48,13 +49,14 @@ function shortChapterName(chapter: string): string {
 }
 
 export const ReviewPage: React.FC<ReviewPageProps> = ({ onStartPractice }) => {
-  const { bank, ebbinghaus, snoozedUntil, pointsById, authSession, removeWrongItem, showToast } = useAppStore();
+  const { bank, ebbinghaus, snoozedUntil, notes, pointsById, authSession, removeWrongItem, savePointNote, showToast } = useAppStore();
   const audioEnabled = isAudioFeatureEnabled(authSession?.usernameKey);
   const [now, setNow] = useState(() => Date.now());
   const [selectedChapter, setSelectedChapter] = useState<string>('全部');
   const [selectedStage, setSelectedStage] = useState<number | null>(null);
   const [groupMode, setGroupMode] = useState<'chapter' | 'time'>('chapter');
   const [showMastered, setShowMastered] = useState(false);
+  const [editingNoteId, setEditingNoteId] = useState<string | null>(null);
 
   useEffect(() => {
     const timer = window.setInterval(() => setNow(Date.now()), 20_000);
@@ -217,6 +219,21 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({ onStartPractice }) => {
             {audioEnabled && <SpeakButton point={pt} compact />}
             <button
               type="button"
+              onClick={() => setEditingNoteId((cur) => (cur === pt.id ? null : pt.id))}
+              className={`flex h-7 w-7 items-center justify-center rounded-lg cursor-pointer ${
+                editingNoteId === pt.id
+                  ? 'bg-[#E5A024] text-white'
+                  : notes[pt.id]
+                    ? 'bg-[#FFF7D6] text-[#B0740F]'
+                    : 'text-[#B49A86] hover:text-[#B0740F]'
+              }`}
+              aria-label="题目备注"
+              title="查看/编辑题目备注"
+            >
+              <StickyNote className="h-3.5 w-3.5" />
+            </button>
+            <button
+              type="button"
               onClick={() => {
                 removeWrongItem(rec.pointId);
                 showToast('已移除');
@@ -254,6 +271,15 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({ onStartPractice }) => {
         <p className="text-sm font-medium text-[#433226] line-clamp-2 leading-relaxed">
           {pt.content}
         </p>
+
+        <PointNoteBox
+          compact
+          note={notes[pt.id] || ''}
+          editing={editingNoteId === pt.id}
+          onStartEdit={() => setEditingNoteId(pt.id)}
+          onCloseEdit={() => setEditingNoteId(null)}
+          onSave={(val) => savePointNote(pt.id, val)}
+        />
 
         <div className="flex items-center justify-between gap-2 pt-0.5">
           <div className="flex flex-wrap gap-1 min-w-0">

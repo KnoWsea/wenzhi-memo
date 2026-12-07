@@ -1,22 +1,22 @@
 {
-  "appVersion": "1.0.31",
+  "appVersion": "1.0.32",
   "versionCode": 105,
-  "bundleVersion": "1.0.31",
-  "bundleUrl": "ota/bundle-v1.0.31.zip",
+  "bundleVersion": "1.0.32",
+  "bundleUrl": "ota/bundle-v1.0.32.zip",
   "bundleUrls": [
-    "https://gh-proxy.org/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.31.zip",
-    "https://gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.31.zip",
-    "https://hk.gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.31.zip",
-    "https://edgeone.gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.31.zip",
-    "https://knowsea.github.io/wenzhi-memo/ota/bundle-v1.0.31.zip",
-    "https://ghfast.top/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.31.zip"
+    "https://gh-proxy.org/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.32.zip",
+    "https://gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.32.zip",
+    "https://hk.gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.32.zip",
+    "https://edgeone.gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.32.zip",
+    "https://knowsea.github.io/wenzhi-memo/ota/bundle-v1.0.32.zip",
+    "https://ghfast.top/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.32.zip"
   ],
   "dataVersion": "2026.12.07.1",
-  "updatedAt": "2026-12-07T18:35:00+08:00",
-  "releaseTitle": "升级「邀请家人（免填 Token）」全链路免配置体验",
+  "updatedAt": "2026-12-07T19:20:00+08:00",
+  "releaseTitle": "新增每题专属备注功能（多端云同步）",
   "releaseNotes": [
-    "「关于」页新增醒目的「邀请家人（免填 Token）」卡片，支持一键复制家庭下载链接或粘贴链接激活",
-    "Android 原生剪贴板自动识别 + iPhone Safari「添加到主屏幕」保留配置，新设备打开零手动填 Token"
+    "练习、错题复习与题库页面全部支持给每道题添加个人备注（不懂的词查完随时记上，以后每次刷到自动展示）",
+    "题库新增「有备注」快捷筛选并支持按备注内容搜索，备注自动随账号跨手机和平板云同步"
   ],
   "forceUpdate": false,
   "androidDownloadUrl": "https://gh-proxy.org/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/releases/wenzhi-memo-v1.0.31.apk",
