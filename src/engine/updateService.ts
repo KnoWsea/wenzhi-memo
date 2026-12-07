@@ -2,9 +2,9 @@ import { Capacitor, registerPlugin, type PluginListenerHandle } from '@capacitor
 import { Browser } from '@capacitor/browser';
 import type { KnowledgeBank, UpdateCheckResult, VersionManifest } from '../types';
 
-export const CURRENT_APP_VERSION = '1.0.29';
+export const CURRENT_APP_VERSION = '1.0.30';
 export const CURRENT_VERSION_CODE = 105;
-export const CURRENT_BUNDLE_VERSION = '1.0.29';
+export const CURRENT_BUNDLE_VERSION = '1.0.30';
 export const DEFAULT_GITHUB_REPO = 'KnoWsea/wenzhi-memo';
 
 const envMeta = (import.meta as ImportMeta & { env?: Record<string, string | undefined> }).env ?? {};
@@ -89,11 +89,13 @@ function buildVersionCandidateUrls(source: string, ts: number, useBetaChannel = 
   if (gh) {
     const ownerLower = gh.owner.toLowerCase();
     const manifestRel = useBetaChannel ? 'beta/version.json' : 'version.json';
+    const raw = `https://raw.githubusercontent.com/${gh.owner}/${gh.repo}/main/docs/${manifestRel}`;
     return [
+      `https://gh-proxy.org/${raw}?t=${ts}`,
+      `https://gh-proxy.com/${raw}?t=${ts}`,
       `https://${ownerLower}.github.io/${gh.repo}/${manifestRel}?t=${ts}`,
-      `https://fastly.jsdelivr.net/gh/${gh.owner}/${gh.repo}@main/docs/${manifestRel}?t=${ts}`,
-      `https://gcore.jsdelivr.net/gh/${gh.owner}/${gh.repo}@main/docs/${manifestRel}?t=${ts}`,
-      `https://raw.githubusercontent.com/${gh.owner}/${gh.repo}/main/docs/${manifestRel}?t=${ts}`,
+      `https://edgeone.gh-proxy.com/${raw}?t=${ts}`,
+      `https://hk.gh-proxy.com/${raw}?t=${ts}`,
     ];
   }
   const base = normalizeSource(source);
@@ -112,11 +114,14 @@ function buildDataCandidateUrls(source: string, dataUrl: string, ts: number): st
   if (gh) {
     const rel = (dataUrl || 'knowledge-bank.json').replace(/^\/+/, '');
     const ownerLower = gh.owner.toLowerCase();
+    const raw = `https://raw.githubusercontent.com/${gh.owner}/${gh.repo}/main/docs/${rel}`;
     return [
-      `https://fastly.jsdelivr.net/gh/${gh.owner}/${gh.repo}@main/docs/${rel}?t=${ts}`,
-      `https://gcore.jsdelivr.net/gh/${gh.owner}/${gh.repo}@main/docs/${rel}?t=${ts}`,
+      `https://gh-proxy.org/${raw}?t=${ts}`,
+      `https://gh-proxy.com/${raw}?t=${ts}`,
+      `https://hk.gh-proxy.com/${raw}?t=${ts}`,
+      `https://edgeone.gh-proxy.com/${raw}?t=${ts}`,
       `https://${ownerLower}.github.io/${gh.repo}/${rel}?t=${ts}`,
-      `https://raw.githubusercontent.com/${gh.owner}/${gh.repo}/main/docs/${rel}?t=${ts}`,
+      `https://ghfast.top/${raw}?t=${ts}`,
     ];
   }
   const base = normalizeSource(source);
@@ -133,29 +138,29 @@ function buildApkMirrorUrls(source: string, manifest: VersionManifest): string[]
     if (u && u.trim() && !list.includes(u.trim())) list.push(u.trim());
   };
 
+  const gh = parseGithubRepo(source || DEFAULT_GITHUB_REPO);
+  if (gh && manifest.appVersion) {
+    const tag = `v${manifest.appVersion}`;
+    const fname = `wenzhi-memo-${tag}.apk`;
+    const ghReleaseDirect = `https://github.com/${gh.owner}/${gh.repo}/releases/download/${tag}/${fname}`;
+    add(`https://gh-proxy.org/${ghReleaseDirect}`);
+    add(`https://gh-proxy.com/${ghReleaseDirect}`);
+    add(`https://hk.gh-proxy.com/${ghReleaseDirect}`);
+    add(`https://edgeone.gh-proxy.com/${ghReleaseDirect}`);
+    add(`https://ghfast.top/${ghReleaseDirect}`);
+    add(`https://${gh.owner.toLowerCase()}.github.io/${gh.repo}/releases/${fname}`);
+  }
   if (Array.isArray(manifest.androidDownloadUrls)) {
     manifest.androidDownloadUrls.forEach(add);
   }
   if (manifest.androidDownloadUrl) {
     add(resolvePackageUrl(source, manifest.androidDownloadUrl));
   }
-
-  const gh = parseGithubRepo(source || DEFAULT_GITHUB_REPO);
-  if (gh && manifest.appVersion) {
-    const tag = `v${manifest.appVersion}`;
-    const fname = `wenzhi-memo-${tag}.apk`;
-    const ghReleaseDirect = `https://github.com/${gh.owner}/${gh.repo}/releases/download/${tag}/${fname}`;
-    add(`https://gh-proxy.com/${ghReleaseDirect}`);
-    add(`https://ghfast.top/${ghReleaseDirect}`);
-    add(`https://fastly.jsdelivr.net/gh/${gh.owner}/${gh.repo}@main/docs/releases/${fname}`);
-    add(`https://gcore.jsdelivr.net/gh/${gh.owner}/${gh.repo}@main/docs/releases/${fname}`);
-    add(`https://${gh.owner.toLowerCase()}.github.io/${gh.repo}/releases/${fname}`);
-  }
   return list;
 }
 
 /**
- * 构造 ~200KB OTA 前端热更新包多加速镜像列表
+ * 构造极速 OTA 前端热更新包多加速镜像列表（优先实测国内高速线路，淘汰失效慢节点）
  */
 function buildOtaBundleMirrorUrls(source: string, manifest: VersionManifest): string[] {
   const list: string[] = [];
@@ -163,20 +168,22 @@ function buildOtaBundleMirrorUrls(source: string, manifest: VersionManifest): st
     if (u && u.trim() && !list.includes(u.trim())) list.push(u.trim());
   };
 
-  if (Array.isArray(manifest.bundleUrls)) {
-    manifest.bundleUrls.forEach(add);
-  }
-
   const rel = (manifest.bundleUrl || (manifest.bundleVersion ? `ota/bundle-v${manifest.bundleVersion}.zip` : ''))
     .replace(/^\/+/, '');
   const gh = parseGithubRepo(source || DEFAULT_GITHUB_REPO);
   if (gh && rel) {
-    add(`https://fastly.jsdelivr.net/gh/${gh.owner}/${gh.repo}@main/docs/${rel}`);
-    add(`https://gcore.jsdelivr.net/gh/${gh.owner}/${gh.repo}@main/docs/${rel}`);
+    const raw = `https://raw.githubusercontent.com/${gh.owner}/${gh.repo}/main/docs/${rel}`;
+    add(`https://gh-proxy.org/${raw}`);
+    add(`https://gh-proxy.com/${raw}`);
+    add(`https://hk.gh-proxy.com/${raw}`);
+    add(`https://edgeone.gh-proxy.com/${raw}`);
     add(`https://${gh.owner.toLowerCase()}.github.io/${gh.repo}/${rel}`);
-    add(`https://gh-proxy.com/https://raw.githubusercontent.com/${gh.owner}/${gh.repo}/main/docs/${rel}`);
+    add(`https://ghfast.top/${raw}`);
   } else if (rel) {
     add(resolvePackageUrl(source, rel));
+  }
+  if (Array.isArray(manifest.bundleUrls)) {
+    manifest.bundleUrls.forEach(add);
   }
   return list;
 }
@@ -211,6 +218,13 @@ function isRemoteVersionNewer(remote?: string, local?: string): boolean {
   return false;
 }
 
+function isManifestNewer(a: VersionManifest, b: VersionManifest): boolean {
+  if (a.versionCode !== b.versionCode) return a.versionCode > b.versionCode;
+  if (isRemoteVersionNewer(a.bundleVersion, b.bundleVersion)) return true;
+  if (isRemoteVersionNewer(b.bundleVersion, a.bundleVersion)) return false;
+  return isRemoteVersionNewer(a.dataVersion, b.dataVersion);
+}
+
 export async function checkServerUpdate(
   source: string,
   currentDataVersion: string,
@@ -220,51 +234,90 @@ export async function checkServerUpdate(
   const effectiveSource = normalizeSource(source) || DEFAULT_GITHUB_REPO;
   const useBeta = IS_BETA_CHANNEL;
   const urls = buildVersionCandidateUrls(effectiveSource, checkedAt, useBeta);
-  let lastError = '网络异常';
+  const platform = getRuntimePlatform();
 
-  for (const url of urls) {
-    try {
+  const evaluate = (data: VersionManifest) => {
+    const hasAppUpdate = platform !== 'web' && data.versionCode > CURRENT_VERSION_CODE;
+    const hasBundleUpdate = Boolean(
+      !hasAppUpdate &&
+        isRemoteVersionNewer(data.bundleVersion, EFFECTIVE_BUNDLE_VERSION) &&
+        (data.bundleUrl || (data.bundleUrls && data.bundleUrls.length > 0) || platform === 'web')
+    );
+    const hasDataUpdate = Boolean(
+      !hasBundleUpdate && isRemoteVersionNewer(data.dataVersion, currentDataVersion)
+    );
+    return { hasAppUpdate, hasBundleUpdate, hasDataUpdate };
+  };
+
+  // 多节点并发竞速：谁先返回新版本立刻响应，彻底消除串行等待超时
+  const raced = await new Promise<{ manifest: VersionManifest | null; lastError: string }>((resolve) => {
+    let settled = false;
+    let remaining = urls.length;
+    let best: VersionManifest | null = null;
+    let lastError = '网络异常';
+    let graceTimer: ReturnType<typeof setTimeout> | null = null;
+    const controllers: AbortController[] = [];
+
+    const finish = () => {
+      if (settled) return;
+      settled = true;
+      if (graceTimer !== null) clearTimeout(graceTimer);
+      controllers.forEach((c) => c.abort());
+      resolve({ manifest: best, lastError });
+    };
+
+    for (const url of urls) {
       const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 7000);
-      const res = await fetch(url, {
-        method: 'GET',
-        cache: 'no-store',
-        signal: controller.signal,
-      });
-      clearTimeout(timer);
+      controllers.push(controller);
+      const timer = setTimeout(() => controller.abort(), 4500);
 
-      if (!res.ok) {
-        lastError = `HTTP ${res.status}`;
-        continue;
-      }
-      const data = (await res.json()) as VersionManifest;
-      if (!data || typeof data.versionCode !== 'number') {
-        lastError = '清单格式异常';
-        continue;
-      }
-
-      const platform = getRuntimePlatform();
-      // Web/iOS PWA 通过前端热更新或刷新直接更新，不需要下 APK
-      const hasAppUpdate = platform !== 'web' && data.versionCode > CURRENT_VERSION_CODE;
-      const hasBundleUpdate = Boolean(
-        !hasAppUpdate &&
-          isRemoteVersionNewer(data.bundleVersion, EFFECTIVE_BUNDLE_VERSION) &&
-          (data.bundleUrl || (data.bundleUrls && data.bundleUrls.length > 0) || platform === 'web')
-      );
-      const hasDataUpdate = Boolean(
-        !hasBundleUpdate && isRemoteVersionNewer(data.dataVersion, currentDataVersion)
-      );
-
-      return {
-        hasAppUpdate,
-        hasBundleUpdate,
-        hasDataUpdate,
-        manifest: data,
-        checkedAt,
-      };
-    } catch (err) {
-      lastError = err instanceof Error ? err.message : '连接超时';
+      fetch(url, { method: 'GET', cache: 'no-store', signal: controller.signal })
+        .then(async (res) => {
+          clearTimeout(timer);
+          if (!res.ok) {
+            lastError = `HTTP ${res.status}`;
+            return null;
+          }
+          const data = (await res.json()) as VersionManifest;
+          if (!data || typeof data.versionCode !== 'number') {
+            lastError = '清单格式异常';
+            return null;
+          }
+          return data;
+        })
+        .catch((err) => {
+          clearTimeout(timer);
+          lastError = err instanceof Error ? err.message : '连接超时';
+          return null;
+        })
+        .then((data) => {
+          remaining -= 1;
+          if (settled) return;
+          if (data) {
+            if (!best || isManifestNewer(data, best)) {
+              best = data;
+            }
+            const flags = evaluate(best);
+            if (flags.hasAppUpdate || flags.hasBundleUpdate || flags.hasDataUpdate) {
+              finish();
+              return;
+            }
+            if (graceTimer === null) {
+              graceTimer = setTimeout(finish, 450);
+            }
+          }
+          if (remaining <= 0) finish();
+        });
     }
+  });
+
+  if (raced.manifest) {
+    const flags = evaluate(raced.manifest);
+    return {
+      ...flags,
+      manifest: raced.manifest,
+      checkedAt,
+    };
   }
 
   return {
@@ -273,7 +326,7 @@ export async function checkServerUpdate(
     hasDataUpdate: false,
     manifest: null,
     checkedAt,
-    error: `检查失败（${lastError}）`,
+    error: `检查失败（${raced.lastError}）`,
   };
 }
 
