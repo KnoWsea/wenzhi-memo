@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import {
+  ArrowLeft,
   Check,
   CheckCircle2,
   ChevronDown,
@@ -71,7 +72,11 @@ async function copyText(text: string): Promise<boolean> {
   }
 }
 
-export const AboutPage: React.FC = () => {
+interface AboutPageProps {
+  onBack?: () => void;
+}
+
+export const AboutPage: React.FC<AboutPageProps> = ({ onBack }) => {
   const {
     bank,
     settings,
@@ -195,6 +200,19 @@ export const AboutPage: React.FC = () => {
 
   return (
     <div className="mx-auto max-w-md md:max-w-2xl lg:max-w-3xl px-4 md:px-6 pt-5 md:pt-6 pb-28 md:pb-10 space-y-4 md:space-y-5">
+      {onBack && (
+        <div className="md:hidden flex items-center gap-2">
+          <button
+            type="button"
+            onClick={onBack}
+            className="inline-flex items-center gap-1 rounded-2xl border border-[var(--border-soft)] bg-white px-3 py-1.5 text-xs font-extrabold text-[#433226] shadow-sm active:scale-95 cursor-pointer"
+          >
+            <ArrowLeft className="h-4 w-4" />
+            返回
+          </button>
+          <span className="text-sm font-extrabold text-[#433226]">设置与关于</span>
+        </div>
+      )}
       {/* 我的账号与 GitHub 云同步卡片 */}
       {authSession && (
         <section className="mochi-card p-4 md:p-5 space-y-3.5">

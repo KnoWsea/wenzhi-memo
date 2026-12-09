@@ -4,6 +4,7 @@ import { UpdateTopBanner } from './components/UpdateTopBanner';
 import { IosInstallTip } from './components/IosInstallTip';
 import { BottomNav, type TabKey } from './components/BottomNav';
 import { HomePage, type PracticeLaunchConfig } from './pages/HomePage';
+import { StudyPlanPage } from './pages/StudyPlanPage';
 import { PracticePage } from './pages/PracticePage';
 import { AudioPlayerPage } from './pages/AudioPlayerPage';
 import { ReviewPage } from './pages/ReviewPage';
@@ -11,16 +12,26 @@ import { LibraryPage } from './pages/LibraryPage';
 import { AboutPage } from './pages/AboutPage';
 import { AuthGatePage } from './pages/AuthGatePage';
 import { buildReviewSchedule } from './engine/ebbinghaus';
+import { findRunningStudyTask, getTodayDateKey, summarizeDatePlan } from './engine/studyPlanEngine';
 import { isAudioFeatureEnabled } from './engine/updateService';
 import { Mascot } from './components/Mascot';
 
 const MainShell: React.FC = () => {
-  const { ready, authSession, ebbinghaus, updateCheck, toastMessage } = useAppStore();
+  const { ready, authSession, ebbinghaus, studyTasks, updateCheck, toastMessage } = useAppStore();
   const [activeTab, setActiveTab] = useState<TabKey>('home');
   const [practiceConfig, setPracticeConfig] = useState<PracticeLaunchConfig | null>(null);
   const audioEnabled = isAudioFeatureEnabled(authSession?.usernameKey);
 
   const dueCount = useMemo(() => buildReviewSchedule(ebbinghaus).dueList.length, [ebbinghaus]);
+  const todayPlanSummary = useMemo(
+    () => summarizeDatePlan(studyTasks, getTodayDateKey()),
+    [studyTasks]
+  );
+  const planPendingCount = Math.max(0, todayPlanSummary.total - todayPlanSummary.done);
+  const hasRunningPlan = useMemo(
+    () => Boolean(findRunningStudyTask(studyTasks)),
+    [studyTasks]
+  );
   const hasUpdateDot = Boolean(
     updateCheck?.hasAppUpdate || updateCheck?.hasBundleUpdate || updateCheck?.hasDataUpdate
   );
@@ -81,8 +92,12 @@ const MainShell: React.FC = () => {
               <HomePage
                 onStartPractice={(cfg) => setPracticeConfig(cfg)}
                 onGoReview={() => setActiveTab('review')}
+                onGoPlan={() => setActiveTab('plan')}
+                onGoAbout={() => setActiveTab('about')}
+                hasUpdateDot={hasUpdateDot}
               />
             )}
+            {activeTab === 'plan' && <StudyPlanPage />}
             {activeTab === 'audio' && audioEnabled && <AudioPlayerPage />}
             {activeTab === 'review' && (
               <ReviewPage onStartPractice={(cfg) => setPracticeConfig(cfg)} />
@@ -90,7 +105,7 @@ const MainShell: React.FC = () => {
             {activeTab === 'library' && (
               <LibraryPage onStartPractice={(cfg) => setPracticeConfig(cfg)} />
             )}
-            {activeTab === 'about' && <AboutPage />}
+            {activeTab === 'about' && <AboutPage onBack={() => setActiveTab('home')} />}
           </main>
 
           <IosInstallTip />
@@ -98,6 +113,8 @@ const MainShell: React.FC = () => {
             activeTab={activeTab}
             onChange={setActiveTab}
             dueCount={dueCount}
+            planPendingCount={planPendingCount}
+            hasRunningPlan={hasRunningPlan}
             hasUpdateDot={hasUpdateDot}
             showAudioTab={audioEnabled}
           />

@@ -1,8 +1,33 @@
-import React, { useMemo } from 'react';
-import { ArrowRight, Brain, Cloud, CloudOff, Flame, GitCompareArrows, Loader2, Shuffle, Target } from 'lucide-react';
+import React, { useEffect, useMemo, useState } from 'react';
+import {
+  ArrowRight,
+  Brain,
+  CalendarCheck2,
+  Check,
+  Cloud,
+  CloudOff,
+  Flame,
+  GitCompareArrows,
+  Loader2,
+  Pause,
+  Play,
+  Plus,
+  Settings,
+  Shuffle,
+  Target,
+} from 'lucide-react';
 import { useAppStore } from '../store/useAppStore';
 import { buildReviewSchedule } from '../engine/ebbinghaus';
 import { isPointSnoozed, pickSmartPracticeIds } from '../engine/queueBuilder';
+import {
+  findRunningStudyTask,
+  formatDurationClock,
+  getCategoryStyle,
+  getLiveElapsedSec,
+  getTasksForDate,
+  getTodayDateKey,
+  summarizeDatePlan,
+} from '../engine/studyPlanEngine';
 import { Mascot } from '../components/Mascot';
 import type { PracticeMode } from '../types';
 
@@ -19,6 +44,9 @@ export interface PracticeLaunchConfig {
 interface HomePageProps {
   onStartPractice: (config: PracticeLaunchConfig) => void;
   onGoReview: () => void;
+  onGoPlan: () => void;
+  onGoAbout: () => void;
+  hasUpdateDot?: boolean;
 }
 
 const CHAPTER_BARS = [
@@ -38,7 +66,13 @@ const CHAPTER_DOTS = [
   'bg-[#FFF1EC] text-[#D45538]',
 ];
 
-export const HomePage: React.FC<HomePageProps> = ({ onStartPractice, onGoReview }) => {
+export const HomePage: React.FC<HomePageProps> = ({
+  onStartPractice,
+  onGoReview,
+  onGoPlan,
+  onGoAbout,
+  hasUpdateDot = false,
+}) => {
   const {
     bank,
     pointsById,
@@ -47,6 +81,10 @@ export const HomePage: React.FC<HomePageProps> = ({ onStartPractice, onGoReview 
     lastCorrectAt,
     snoozedUntil,
     confuseGroups,
+    studyTasks,
+    startStudyTask,
+    pauseStudyTask,
+    completeStudyTask,
     todayStats,
     streakDays,
     settings,
@@ -57,6 +95,30 @@ export const HomePage: React.FC<HomePageProps> = ({ onStartPractice, onGoReview 
     syncNow,
     showToast,
   } = useAppStore();
+
+  const todayKey = getTodayDateKey();
+  const runningPlanTask = useMemo(() => findRunningStudyTask(studyTasks), [studyTasks]);
+  const [tickNow, setTickNow] = useState(() => Date.now());
+
+  useEffect(() => {
+    if (!runningPlanTask) return;
+    setTickNow(Date.now());
+    const id = window.setInterval(() => setTickNow(Date.now()), 1000);
+    return () => window.clearInterval(id);
+  }, [runningPlanTask]);
+
+  const todayPlanTasks = useMemo(
+    () => getTasksForDate(studyTasks, todayKey),
+    [studyTasks, todayKey]
+  );
+  const todayPlanSummary = useMemo(
+    () => summarizeDatePlan(studyTasks, todayKey, tickNow),
+    [studyTasks, todayKey, tickNow]
+  );
+  const nextPendingTask = useMemo(
+    () => todayPlanTasks.find((t) => t.occ.status !== 'done') || null,
+    [todayPlanTasks]
+  );
 
   const nowTs = Date.now();
   const schedule = useMemo(
@@ -152,7 +214,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onStartPractice, onGoReview 
 
   return (
     <div className="mx-auto max-w-md md:max-w-3xl lg:max-w-4xl px-4 md:px-6 pt-4 md:pt-6 pb-28 md:pb-10 space-y-4 md:space-y-5">
-      {/* 极简问候 + 团子 + 一行小指标 */}
+      {/* 极简问候 + 团子 + 一行小指标 + 右上角设置入口 */}
       <header className="mochi-card px-4 md:px-6 py-3.5 md:py-5 flex items-center justify-between gap-3">
         <div className="min-w-0 flex-1 space-y-2">
           <div className="flex items-center gap-2 flex-wrap">
@@ -198,12 +260,155 @@ export const HomePage: React.FC<HomePageProps> = ({ onStartPractice, onGoReview 
             </span>
           </div>
         </div>
-        <Mascot mood={mascotMood} size={74} className="shrink-0 animate-float-gentle md:scale-110" />
+        <div className="flex items-start gap-1.5 shrink-0">
+          <Mascot mood={mascotMood} size={68} className="shrink-0 animate-float-gentle md:scale-110" />
+          <button
+            type="button"
+            onClick={onGoAbout}
+            title="设置与关于"
+            aria-label="设置与关于"
+            className="relative rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-cream)] p-2 text-[#836C5B] hover:border-[var(--primary)] hover:text-[var(--primary-dark)] active:scale-95 transition-all cursor-pointer"
+          >
+            <Settings className="h-4 w-4" strokeWidth={2.3} />
+            {hasUpdateDot && (
+              <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-[#E54865] ring-2 ring-white" />
+            )}
+          </button>
+        </div>
       </header>
 
-      {/* 平板双栏布局：左侧开刷主卡 + 到期复习，右侧三大章节 */}
+      {/* 平板双栏布局：左侧今日计划 + 开刷主卡 + 到期复习，右侧三大章节 */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 md:gap-5 items-start">
         <div className="lg:col-span-6 space-y-4">
+          {/* 今日学习计划快捷卡 */}
+          {runningPlanTask ? (
+            <div className="rounded-[22px] border-2 border-[#8EC0FA] bg-gradient-to-r from-[#EEF6FF] to-[#FFF9F2] px-4 py-3.5 space-y-2.5 shadow-[0_6px_18px_rgba(79,146,245,0.12)]">
+              <div className="flex items-center justify-between gap-2">
+                <button
+                  type="button"
+                  onClick={onGoPlan}
+                  className="flex items-center gap-2 min-w-0 text-left cursor-pointer"
+                >
+                  <span className="inline-flex items-center gap-1 rounded-full bg-[#4F92F5] px-2 py-0.5 text-[10px] font-extrabold text-white shrink-0">
+                    <span className="h-1.5 w-1.5 rounded-full bg-white animate-pulse" />
+                    专注中
+                  </span>
+                  <span className="text-sm font-extrabold text-[#223B61] truncate">
+                    {runningPlanTask.task.title}
+                  </span>
+                </button>
+                <span className="text-base font-black text-[#1E3A63] tabular-nums shrink-0">
+                  {formatDurationClock(getLiveElapsedSec(runningPlanTask.occ, tickNow))}
+                </span>
+              </div>
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => pauseStudyTask(runningPlanTask.task.id, runningPlanTask.dateKey)}
+                    className="inline-flex items-center gap-1 rounded-xl bg-white border border-[#BBD6FC] px-2.5 py-1 text-xs font-extrabold text-[#2B5FA8] cursor-pointer"
+                  >
+                    <Pause className="h-3.5 w-3.5" />
+                    暂停
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => completeStudyTask(runningPlanTask.task.id, runningPlanTask.dateKey)}
+                    className="inline-flex items-center gap-1 rounded-xl bg-[#34B37E] px-2.5 py-1 text-xs font-extrabold text-white cursor-pointer"
+                  >
+                    <Check className="h-3.5 w-3.5" />
+                    完成打卡
+                  </button>
+                </div>
+                <button
+                  type="button"
+                  onClick={onGoPlan}
+                  className="inline-flex items-center gap-0.5 text-xs font-extrabold text-[#3272D4] cursor-pointer"
+                >
+                  进入计划
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            </div>
+          ) : todayPlanSummary.total > 0 ? (
+            <div className="mochi-card px-4 py-3.5 space-y-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <button
+                  type="button"
+                  onClick={onGoPlan}
+                  className="flex items-center gap-2 min-w-0 cursor-pointer"
+                >
+                  <CalendarCheck2 className="h-4 w-4 text-[#34B37E] shrink-0" />
+                  <span className="text-sm font-extrabold text-[#433226]">今日学习计划</span>
+                  <span
+                    className={`rounded-full px-2 py-0.5 text-[11px] font-extrabold tabular-nums ${
+                      todayPlanSummary.done === todayPlanSummary.total
+                        ? 'bg-[#E9FBF2] text-[#259164]'
+                        : 'bg-[var(--primary-soft)] text-[var(--primary-dark)]'
+                    }`}
+                  >
+                    {todayPlanSummary.done}/{todayPlanSummary.total}
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={onGoPlan}
+                  className="inline-flex items-center gap-0.5 text-xs font-bold text-[#836C5B] hover:text-[var(--primary-dark)] cursor-pointer shrink-0"
+                >
+                  查看全部
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </button>
+              </div>
+
+              {nextPendingTask ? (
+                <div className="flex items-center justify-between gap-2 rounded-2xl bg-[var(--bg-cream)] border border-[var(--border-soft)] px-3 py-2">
+                  <div className="flex items-center gap-2 min-w-0 flex-1">
+                    {(() => {
+                      const cat = getCategoryStyle(nextPendingTask.task.category);
+                      return (
+                        <span className={`shrink-0 rounded-lg px-1.5 py-0.5 text-[10px] font-extrabold ${cat.bg} ${cat.text}`}>
+                          {cat.label}
+                        </span>
+                      );
+                    })()}
+                    <span className="text-xs font-extrabold text-[#433226] truncate">
+                      {nextPendingTask.task.title}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => startStudyTask(nextPendingTask.task.id, todayKey)}
+                    className="shrink-0 inline-flex items-center gap-1 rounded-xl bg-[var(--primary)] px-2.5 py-1 text-[11px] font-extrabold text-white shadow-[0_2px_0_var(--primary-dark)] cursor-pointer"
+                  >
+                    <Play className="h-3 w-3 fill-current" />
+                    {nextPendingTask.occ.status === 'in_progress' ? '继续' : '开始'}
+                  </button>
+                </div>
+              ) : (
+                <div className="rounded-2xl bg-[#E9FBF2] border border-[#C6F0DC] px-3 py-2 text-xs font-extrabold text-[#259164]">
+                  🎉 今日学习计划已全部完成，真棒！
+                </div>
+              )}
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={onGoPlan}
+              className="w-full rounded-[20px] border-[1.5px] border-dashed border-[#DFCBB9] bg-white/85 px-4 py-3 flex items-center justify-between gap-2 hover:border-[var(--primary)] active:scale-[0.99] transition-all cursor-pointer"
+            >
+              <div className="flex items-center gap-2 min-w-0">
+                <CalendarCheck2 className="h-4 w-4 text-[var(--primary)] shrink-0" />
+                <span className="text-xs md:text-sm font-extrabold text-[#433226]">今日学习计划</span>
+                <span className="text-[11px] font-bold text-[#9A8574] truncate">
+                  去定个今日小目标吧
+                </span>
+              </div>
+              <span className="inline-flex items-center gap-1 rounded-full bg-[var(--primary-soft)] px-2.5 py-1 text-[11px] font-extrabold text-[var(--primary-dark)] shrink-0">
+                <Plus className="h-3 w-3" />
+                去排期
+              </span>
+            </button>
+          )}
           {/* 到期错题轻提示条（仅到期时显示） */}
           {schedule.dueList.length > 0 && (
             <button

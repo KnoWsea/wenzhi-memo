@@ -4,6 +4,8 @@ import type {
   ConfuseGroup,
   DailyStats,
   EbbinghausRecord,
+  StudyTask,
+  StudyTaskOccurrence,
   SyncConfig,
   UserProgressPayload,
 } from '../types';
@@ -477,7 +479,8 @@ export function hasMeaningfulProgress(p: UserProgressPayload): boolean {
   return (
     Object.keys(p.ebbinghaus).length > 0 ||
     p.practicedIds.length > 0 ||
-    Object.keys(p.dailyStats).length > 0
+    Object.keys(p.dailyStats).length > 0 ||
+    Object.keys(p.studyTasks || {}).length > 0
   );
 }
 
@@ -515,6 +518,43 @@ function stableProgressSignature(p: UserProgressPayload): string {
   const sortedDelConfuse = Object.keys(p.deletedConfuseGroupAt || {})
     .sort()
     .map((k) => [k, p.deletedConfuseGroupAt?.[k] || 0]);
+  const sortedStudyTasks = Object.keys(p.studyTasks || {})
+    .sort()
+    .map((k) => {
+      const t = p.studyTasks![k];
+      const sortedLogs = Object.keys(t.logs || {})
+        .sort()
+        .map((dk) => {
+          const o = t.logs[dk];
+          return [
+            dk,
+            o.status,
+            o.elapsedSec || 0,
+            o.timerStartedAt || 0,
+            o.timerMode || 'stopwatch',
+            o.pomodoroSec || 0,
+            o.completedAt || 0,
+            o.summary || '',
+            o.skipped ? 1 : 0,
+            o.updatedAt || 0,
+          ];
+        });
+      return [
+        k,
+        t.title,
+        t.date,
+        t.repeat,
+        t.repeatUntil || '',
+        t.category,
+        t.plannedMinutes,
+        t.note || '',
+        t.updatedAt,
+        sortedLogs,
+      ];
+    });
+  const sortedDelStudyTasks = Object.keys(p.deletedStudyTaskAt || {})
+    .sort()
+    .map((k) => [k, p.deletedStudyTaskAt?.[k] || 0]);
   return JSON.stringify({
     eb: sortedEb,
     pr: [...p.practicedIds].sort(),
@@ -525,6 +565,8 @@ function stableProgressSignature(p: UserProgressPayload): string {
     nt: sortedNotes,
     cg: sortedConfuse,
     dcg: sortedDelConfuse,
+    tk: sortedStudyTasks,
+    dtk: sortedDelStudyTasks,
     rst: p.resetAt || 0,
     pref: p.preferences,
   });
@@ -702,6 +744,57 @@ export function mergeUserProgress(
       confuseGroups[id] = chosen;
     }
 
+    // 8.5 合并学习计划任务（元信息与每日执行记录均按 updatedAt 胜出，带删除墓碑防复活）
+    const deletedStudyTaskAt: Record<string, number> = { ...(remote.deletedStudyTaskAt || {}) };
+    for (const [id, ts] of Object.entries(local.deletedStudyTaskAt || {})) {
+      deletedStudyTaskAt[id] = Math.max(deletedStudyTaskAt[id] || 0, ts);
+    }
+    const studyTasks: Record<string, StudyTask> = {};
+    const allTaskIds = new Set([
+      ...Object.keys(local.studyTasks || {}),
+      ...Object.keys(remote.studyTasks || {}),
+    ]);
+    for (const id of allTaskIds) {
+      const a = local.studyTasks?.[id];
+      const b = remote.studyTasks?.[id];
+      let base: StudyTask | undefined;
+      if (a && !b) {
+        base = { ...a, logs: { ...(a.logs || {}) } };
+      } else if (!a && b) {
+        base = { ...b, logs: { ...(b.logs || {}) } };
+      } else if (a && b) {
+        const metaWinner = (a.updatedAt || 0) >= (b.updatedAt || 0) ? a : b;
+        const mergedLogs: Record<string, StudyTaskOccurrence> = {};
+        const logDates = new Set([
+          ...Object.keys(a.logs || {}),
+          ...Object.keys(b.logs || {}),
+        ]);
+        for (const dk of logDates) {
+          const la = a.logs?.[dk];
+          const lb = b.logs?.[dk];
+          if (la && !lb) mergedLogs[dk] = la;
+          else if (!la && lb) mergedLogs[dk] = lb;
+          else if (la && lb) {
+            mergedLogs[dk] = (la.updatedAt || 0) >= (lb.updatedAt || 0) ? la : lb;
+          }
+        }
+        base = {
+          ...metaWinner,
+          logs: mergedLogs,
+          updatedAt: Math.max(a.updatedAt || 0, b.updatedAt || 0),
+        };
+      }
+      if (!base) continue;
+      const latestLogTs = Object.values(base.logs || {}).reduce(
+        (mx, o) => Math.max(mx, o.updatedAt || 0),
+        0
+      );
+      const taskLatestTs = Math.max(base.updatedAt || 0, latestLogTs);
+      const delTs = deletedStudyTaskAt[id] || 0;
+      if (delTs > taskLatestTs) continue;
+      studyTasks[id] = base;
+    }
+
     // 9. 合并上次挖空签名与偏好（以更新时间较新者优先）
     const localNewer = (local.updatedAt || 0) >= (remote.updatedAt || 0);
     const lastMasks = localNewer
@@ -725,6 +818,8 @@ export function mergeUserProgress(
       notesUpdatedAt,
       confuseGroups,
       deletedConfuseGroupAt,
+      studyTasks,
+      deletedStudyTaskAt,
       resetAt: Math.max(localReset, remoteReset),
       updatedAt: Math.max(local.updatedAt || 0, remote.updatedAt || 0),
     };

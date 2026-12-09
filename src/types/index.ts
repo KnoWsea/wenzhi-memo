@@ -132,6 +132,51 @@ export interface ConfuseGroup {
   updatedAt: number;
 }
 
+export type StudyTaskRepeat = 'none' | 'daily' | 'weekdays' | 'weekly';
+export type StudyTaskStatus = 'todo' | 'in_progress' | 'done';
+export type StudyTimerMode = 'stopwatch' | 'pomodoro';
+
+export interface StudyTaskOccurrence {
+  status: StudyTaskStatus;
+  /** 已累计专注秒数（不含当前正在运行区间） */
+  elapsedSec: number;
+  /** 正在计时时的开始时间戳（毫秒），未计时时为 null/undefined */
+  timerStartedAt?: number | null;
+  /** 计时模式：正计时或番茄钟倒计时 */
+  timerMode?: StudyTimerMode;
+  /** 番茄钟目标秒数（默认 25 分钟 = 1500 秒） */
+  pomodoroSec?: number;
+  /** 完成时间戳 */
+  completedAt?: number;
+  /** 完成小结 */
+  summary?: string;
+  /** 周期任务在某一天被单日跳过/移除 */
+  skipped?: boolean;
+  /** 本条日执行记录最后更新时间 */
+  updatedAt: number;
+}
+
+export interface StudyTask {
+  id: string;
+  title: string;
+  /** 计划日期（周期任务为起始日期）YYYY-MM-DD */
+  date: string;
+  /** 重复规则：单日 / 每天 / 工作日 / 每周同日 */
+  repeat: StudyTaskRepeat;
+  /** 周期任务可选截止日期 YYYY-MM-DD */
+  repeatUntil?: string;
+  /** 分类标签（如 背诵/刷题/网课/真题/复盘 或自定义） */
+  category: string;
+  /** 预计时长（分钟） */
+  plannedMinutes: number;
+  /** 备注（如网课集数、资料页码等） */
+  note?: string;
+  /** 按日期 YYYY-MM-DD 独立记录执行状态、计时与小结 */
+  logs: Record<string, StudyTaskOccurrence>;
+  createdAt: number;
+  updatedAt: number;
+}
+
 export interface UserPreferencesSnapshot {
   practiceMode: PracticeMode;
   clozeDensity: ClozeDensity;
@@ -160,6 +205,10 @@ export interface UserProgressPayload {
   confuseGroups?: Record<string, ConfuseGroup>;
   /** 已删除易混对比组的时间戳墓碑，防多设备合并复活 */
   deletedConfuseGroupAt?: Record<string, number>;
+  /** 学习计划任务（按任务 ID 索引），支持多设备云同步 */
+  studyTasks?: Record<string, StudyTask>;
+  /** 已删除学习计划任务的时间戳墓碑，防多设备合并复活 */
+  deletedStudyTaskAt?: Record<string, number>;
   /** 记录全量清空进度时间戳，防多设备合并回滚 */
   resetAt: number;
   updatedAt: number;

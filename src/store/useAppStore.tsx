@@ -12,6 +12,10 @@ import type {
   EbbinghausRecord,
   KnowledgeBank,
   KnowledgePoint,
+  StudyTask,
+  StudyTaskOccurrence,
+  StudyTaskRepeat,
+  StudyTimerMode,
   SyncConfig,
   SyncStatus,
   UpdateCheckResult,
@@ -19,6 +23,13 @@ import type {
 } from '../types';
 import { applyReviewOutcome, type ReviewOutcome } from '../engine/ebbinghaus';
 import { DAY_MS, PERMANENT_SNOOZE_UNTIL } from '../engine/queueBuilder';
+import {
+  addDays,
+  DEFAULT_POMODORO_SEC,
+  doesTaskOccurOnDate,
+  getLiveElapsedSec,
+  getTaskOccurrence,
+} from '../engine/studyPlanEngine';
 import {
   DEFAULT_SYNC_REPO,
   extractSyncConfigFromLocation,
@@ -69,6 +80,8 @@ interface ProgressMeta {
   notesUpdatedAt: Record<string, number>;
   confuseGroups: Record<string, ConfuseGroup>;
   deletedConfuseGroupAt: Record<string, number>;
+  studyTasks: Record<string, StudyTask>;
+  deletedStudyTaskAt: Record<string, number>;
   resetAt: number;
   updatedAt: number;
 }
@@ -82,6 +95,8 @@ const EMPTY_META: ProgressMeta = {
   notesUpdatedAt: {},
   confuseGroups: {},
   deletedConfuseGroupAt: {},
+  studyTasks: {},
+  deletedStudyTaskAt: {},
   resetAt: 0,
   updatedAt: 0,
 };
@@ -150,6 +165,7 @@ interface AppContextValue {
   snoozedUntil: Record<string, number>;
   notes: Record<string, string>;
   confuseGroups: ConfuseGroup[];
+  studyTasks: StudyTask[];
   dailyStats: Record<string, DailyStats>;
   todayStats: DailyStats;
   streakDays: number;
@@ -186,6 +202,42 @@ interface AppContextValue {
   togglePointInConfuseGroup: (groupId: string, pointId: string) => void;
   updateConfuseGroup: (groupId: string, patch: { name?: string; tip?: string }) => void;
   deleteConfuseGroup: (groupId: string) => void;
+  // 学习计划（方案 A：轻量日程 + 专注计时）
+  createStudyTask: (input: {
+    title: string;
+    date: string;
+    repeat: StudyTaskRepeat;
+    repeatUntil?: string;
+    category: string;
+    plannedMinutes: number;
+    note?: string;
+  }) => StudyTask;
+  updateStudyTask: (
+    taskId: string,
+    patch: {
+      title?: string;
+      date?: string;
+      repeat?: StudyTaskRepeat;
+      repeatUntil?: string;
+      category?: string;
+      plannedMinutes?: number;
+      note?: string;
+    }
+  ) => void;
+  deleteStudyTask: (taskId: string, onlyDateKey?: string) => void;
+  startStudyTask: (taskId: string, dateKey: string, mode?: StudyTimerMode) => void;
+  pauseStudyTask: (taskId: string, dateKey: string) => void;
+  switchStudyTimerMode: (
+    taskId: string,
+    dateKey: string,
+    mode: StudyTimerMode,
+    pomodoroMinutes?: number
+  ) => void;
+  completeStudyTask: (taskId: string, dateKey: string, summary?: string) => void;
+  reopenStudyTask: (taskId: string, dateKey: string) => void;
+  updateStudyTaskSummary: (taskId: string, dateKey: string, summary: string) => void;
+  postponeStudyTask: (taskId: string, fromDateKey: string, toDateKey?: string) => void;
+  postponeAllUnfinished: (fromDateKey: string, toDateKey?: string) => number;
   rememberMask: (pointId: string, signature: string) => void;
   removeWrongItem: (pointId: string) => void;
   resetAllProgress: () => void;
@@ -273,6 +325,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       notesUpdatedAt: meta.notesUpdatedAt || {},
       confuseGroups: meta.confuseGroups || {},
       deletedConfuseGroupAt: meta.deletedConfuseGroupAt || {},
+      studyTasks: meta.studyTasks || {},
+      deletedStudyTaskAt: meta.deletedStudyTaskAt || {},
       resetAt: meta.resetAt || 0,
       updatedAt: meta.updatedAt || 0,
     };
@@ -289,6 +343,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         notesUpdatedAt: payload.notesUpdatedAt || {},
         confuseGroups: payload.confuseGroups || {},
         deletedConfuseGroupAt: payload.deletedConfuseGroupAt || {},
+        studyTasks: payload.studyTasks || {},
+        deletedStudyTaskAt: payload.deletedStudyTaskAt || {},
         resetAt: payload.resetAt || 0,
         updatedAt: payload.updatedAt || Date.now(),
       };
@@ -621,6 +677,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         confuseGroups: metaPatch?.confuseGroups ?? progressMetaRef.current.confuseGroups,
         deletedConfuseGroupAt:
           metaPatch?.deletedConfuseGroupAt ?? progressMetaRef.current.deletedConfuseGroupAt,
+        studyTasks: metaPatch?.studyTasks ?? progressMetaRef.current.studyTasks,
+        deletedStudyTaskAt:
+          metaPatch?.deletedStudyTaskAt ?? progressMetaRef.current.deletedStudyTaskAt,
         resetAt: metaPatch?.resetAt ?? progressMetaRef.current.resetAt,
         updatedAt: now,
       };
@@ -1169,6 +1228,541 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     [markProgressDirty, showToast]
   );
 
+  // ============================================================
+  // 学习计划任务 CRUD + 专注计时（正计时 / 番茄钟）+ 完成小结 + 顺延
+  // ============================================================
+
+  const pauseAllRunningInMap = (
+    tasksMap: Record<string, StudyTask>,
+    now: number,
+    exceptKey?: string
+  ): Record<string, StudyTask> => {
+    let changed = false;
+    const nextMap: Record<string, StudyTask> = { ...tasksMap };
+    for (const [tid, t] of Object.entries(tasksMap)) {
+      let taskChanged = false;
+      const nextLogs: Record<string, StudyTaskOccurrence> = { ...(t.logs || {}) };
+      for (const [dk, occ] of Object.entries(t.logs || {})) {
+        if (exceptKey && `${tid}::${dk}` === exceptKey) continue;
+        if (occ.status === 'in_progress' && occ.timerStartedAt) {
+          nextLogs[dk] = {
+            ...occ,
+            elapsedSec: getLiveElapsedSec(occ, now),
+            timerStartedAt: null,
+            updatedAt: now,
+          };
+          taskChanged = true;
+          changed = true;
+        }
+      }
+      if (taskChanged) {
+        nextMap[tid] = { ...t, logs: nextLogs, updatedAt: now };
+      }
+    }
+    return changed ? nextMap : tasksMap;
+  };
+
+  const createStudyTask = useCallback(
+    (input: {
+      title: string;
+      date: string;
+      repeat: StudyTaskRepeat;
+      repeatUntil?: string;
+      category: string;
+      plannedMinutes: number;
+      note?: string;
+    }): StudyTask => {
+      const now = Date.now();
+      const existing = progressMetaRef.current.studyTasks || {};
+      const id = `st-${now.toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+      const plannedMinutes = Math.max(5, Math.min(480, Math.round(input.plannedMinutes || 30)));
+      const task: StudyTask = {
+        id,
+        title: input.title.trim() || '新学习任务',
+        date: input.date,
+        repeat: input.repeat || 'none',
+        ...(input.repeat !== 'none' && input.repeatUntil?.trim()
+          ? { repeatUntil: input.repeatUntil.trim() }
+          : {}),
+        category: input.category.trim() || '背诵',
+        plannedMinutes,
+        ...(input.note?.trim() ? { note: input.note.trim() } : {}),
+        logs: {},
+        createdAt: now,
+        updatedAt: now,
+      };
+      markProgressDirty({
+        studyTasks: { ...existing, [id]: task },
+      });
+      showToast(`已创建学习任务「${task.title}」`);
+      return task;
+    },
+    [markProgressDirty, showToast]
+  );
+
+  const updateStudyTask = useCallback(
+    (
+      taskId: string,
+      patch: {
+        title?: string;
+        date?: string;
+        repeat?: StudyTaskRepeat;
+        repeatUntil?: string;
+        category?: string;
+        plannedMinutes?: number;
+        note?: string;
+      }
+    ) => {
+      const existing = progressMetaRef.current.studyTasks || {};
+      const target = existing[taskId];
+      if (!target) return;
+      const now = Date.now();
+      const nextRepeat = patch.repeat ?? target.repeat;
+      const nextDate = patch.date ?? target.date;
+      const nextLogs = { ...(target.logs || {}) };
+
+      // 单日任务改日期时同步迁移当日执行记录
+      if (target.repeat === 'none' && nextRepeat === 'none' && nextDate !== target.date && nextLogs[target.date]) {
+        nextLogs[nextDate] = { ...nextLogs[target.date], updatedAt: now };
+        delete nextLogs[target.date];
+      }
+
+      const nextNote = patch.note !== undefined ? patch.note.trim() : target.note || '';
+      const nextUntil =
+        nextRepeat === 'none'
+          ? ''
+          : patch.repeatUntil !== undefined
+            ? patch.repeatUntil.trim()
+            : target.repeatUntil || '';
+
+      const updated: StudyTask = {
+        ...target,
+        title: patch.title !== undefined ? patch.title.trim() || target.title : target.title,
+        date: nextDate,
+        repeat: nextRepeat,
+        ...(nextUntil ? { repeatUntil: nextUntil } : { repeatUntil: undefined }),
+        category:
+          patch.category !== undefined ? patch.category.trim() || target.category : target.category,
+        plannedMinutes:
+          patch.plannedMinutes !== undefined
+            ? Math.max(5, Math.min(480, Math.round(patch.plannedMinutes)))
+            : target.plannedMinutes,
+        ...(nextNote ? { note: nextNote } : { note: undefined }),
+        logs: nextLogs,
+        updatedAt: now,
+      };
+
+      markProgressDirty({
+        studyTasks: { ...existing, [taskId]: updated },
+      });
+      showToast('学习任务已更新');
+    },
+    [markProgressDirty, showToast]
+  );
+
+  const deleteStudyTask = useCallback(
+    (taskId: string, onlyDateKey?: string) => {
+      const existing = progressMetaRef.current.studyTasks || {};
+      const target = existing[taskId];
+      if (!target) return;
+      const now = Date.now();
+
+      if (onlyDateKey && target.repeat !== 'none') {
+        const occ = getTaskOccurrence(target, onlyDateKey);
+        const nextOcc: StudyTaskOccurrence = {
+          ...occ,
+          elapsedSec: getLiveElapsedSec(occ, now),
+          timerStartedAt: null,
+          skipped: true,
+          updatedAt: now,
+        };
+        markProgressDirty({
+          studyTasks: {
+            ...existing,
+            [taskId]: {
+              ...target,
+              logs: { ...(target.logs || {}), [onlyDateKey]: nextOcc },
+              updatedAt: now,
+            },
+          },
+        });
+        showToast(`已移除 ${onlyDateKey} 当天的「${target.title}」`);
+        return;
+      }
+
+      const nextTasks = { ...existing };
+      delete nextTasks[taskId];
+      markProgressDirty({
+        studyTasks: nextTasks,
+        deletedStudyTaskAt: {
+          ...progressMetaRef.current.deletedStudyTaskAt,
+          [taskId]: now,
+        },
+      });
+      showToast(`已删除任务「${target.title}」`);
+    },
+    [markProgressDirty, showToast]
+  );
+
+  const startStudyTask = useCallback(
+    (taskId: string, dateKey: string, mode?: StudyTimerMode) => {
+      const existing = progressMetaRef.current.studyTasks || {};
+      const target = existing[taskId];
+      if (!target) return;
+      const now = Date.now();
+      const pausedOthers = pauseAllRunningInMap(existing, now, `${taskId}::${dateKey}`);
+      const freshTarget = pausedOthers[taskId] || target;
+      const occ = getTaskOccurrence(freshTarget, dateKey);
+
+      if (occ.status === 'in_progress' && occ.timerStartedAt) {
+        return;
+      }
+
+      const nextOcc: StudyTaskOccurrence = {
+        ...occ,
+        status: 'in_progress',
+        elapsedSec: Math.max(0, Math.floor(occ.elapsedSec || 0)),
+        timerStartedAt: now,
+        timerMode: mode || occ.timerMode || 'stopwatch',
+        pomodoroSec: occ.pomodoroSec || DEFAULT_POMODORO_SEC,
+        skipped: false,
+        updatedAt: now,
+      };
+      markProgressDirty({
+        studyTasks: {
+          ...pausedOthers,
+          [taskId]: {
+            ...freshTarget,
+            logs: { ...(freshTarget.logs || {}), [dateKey]: nextOcc },
+            updatedAt: now,
+          },
+        },
+      });
+      showToast(`开始专注「${freshTarget.title}」`);
+    },
+    [markProgressDirty, showToast]
+  );
+
+  const pauseStudyTask = useCallback(
+    (taskId: string, dateKey: string) => {
+      const existing = progressMetaRef.current.studyTasks || {};
+      const target = existing[taskId];
+      if (!target) return;
+      const now = Date.now();
+      const occ = getTaskOccurrence(target, dateKey);
+      const nextOcc: StudyTaskOccurrence = {
+        ...occ,
+        status: 'in_progress',
+        elapsedSec: getLiveElapsedSec(occ, now),
+        timerStartedAt: null,
+        updatedAt: now,
+      };
+      markProgressDirty({
+        studyTasks: {
+          ...existing,
+          [taskId]: {
+            ...target,
+            logs: { ...(target.logs || {}), [dateKey]: nextOcc },
+            updatedAt: now,
+          },
+        },
+      });
+      showToast('已暂停专注计时');
+    },
+    [markProgressDirty, showToast]
+  );
+
+  const switchStudyTimerMode = useCallback(
+    (taskId: string, dateKey: string, mode: StudyTimerMode, pomodoroMinutes?: number) => {
+      const existing = progressMetaRef.current.studyTasks || {};
+      const target = existing[taskId];
+      if (!target) return;
+      const now = Date.now();
+      const occ = getTaskOccurrence(target, dateKey);
+      const nextPomodoroSec = pomodoroMinutes
+        ? Math.max(5, Math.min(180, Math.round(pomodoroMinutes))) * 60
+        : occ.pomodoroSec || DEFAULT_POMODORO_SEC;
+      const nextOcc: StudyTaskOccurrence = {
+        ...occ,
+        timerMode: mode,
+        pomodoroSec: nextPomodoroSec,
+        updatedAt: now,
+      };
+      markProgressDirty({
+        studyTasks: {
+          ...existing,
+          [taskId]: {
+            ...target,
+            logs: { ...(target.logs || {}), [dateKey]: nextOcc },
+            updatedAt: now,
+          },
+        },
+      });
+    },
+    [markProgressDirty]
+  );
+
+  const completeStudyTask = useCallback(
+    (taskId: string, dateKey: string, summary?: string) => {
+      const existing = progressMetaRef.current.studyTasks || {};
+      const target = existing[taskId];
+      if (!target) return;
+      const now = Date.now();
+      const occ = getTaskOccurrence(target, dateKey);
+      const cleanedSummary = summary !== undefined ? summary.trim() : occ.summary || '';
+      const nextOcc: StudyTaskOccurrence = {
+        ...occ,
+        status: 'done',
+        elapsedSec: getLiveElapsedSec(occ, now),
+        timerStartedAt: null,
+        completedAt: now,
+        ...(cleanedSummary ? { summary: cleanedSummary } : { summary: undefined }),
+        skipped: false,
+        updatedAt: now,
+      };
+      markProgressDirty({
+        studyTasks: {
+          ...existing,
+          [taskId]: {
+            ...target,
+            logs: { ...(target.logs || {}), [dateKey]: nextOcc },
+            updatedAt: now,
+          },
+        },
+      });
+      showToast(`🎉 已完成「${target.title}」！`);
+    },
+    [markProgressDirty, showToast]
+  );
+
+  const reopenStudyTask = useCallback(
+    (taskId: string, dateKey: string) => {
+      const existing = progressMetaRef.current.studyTasks || {};
+      const target = existing[taskId];
+      if (!target) return;
+      const now = Date.now();
+      const occ = getTaskOccurrence(target, dateKey);
+      const nextOcc: StudyTaskOccurrence = {
+        ...occ,
+        status: (occ.elapsedSec || 0) > 0 ? 'in_progress' : 'todo',
+        timerStartedAt: null,
+        completedAt: undefined,
+        updatedAt: now,
+      };
+      markProgressDirty({
+        studyTasks: {
+          ...existing,
+          [taskId]: {
+            ...target,
+            logs: { ...(target.logs || {}), [dateKey]: nextOcc },
+            updatedAt: now,
+          },
+        },
+      });
+      showToast(`已恢复「${target.title}」为未完成`);
+    },
+    [markProgressDirty, showToast]
+  );
+
+  const updateStudyTaskSummary = useCallback(
+    (taskId: string, dateKey: string, summary: string) => {
+      const existing = progressMetaRef.current.studyTasks || {};
+      const target = existing[taskId];
+      if (!target) return;
+      const now = Date.now();
+      const occ = getTaskOccurrence(target, dateKey);
+      const cleaned = summary.trim();
+      const nextOcc: StudyTaskOccurrence = {
+        ...occ,
+        ...(cleaned ? { summary: cleaned } : { summary: undefined }),
+        updatedAt: now,
+      };
+      markProgressDirty({
+        studyTasks: {
+          ...existing,
+          [taskId]: {
+            ...target,
+            logs: { ...(target.logs || {}), [dateKey]: nextOcc },
+            updatedAt: now,
+          },
+        },
+      });
+      showToast(cleaned ? '完成小结已保存' : '已清空小结');
+    },
+    [markProgressDirty, showToast]
+  );
+
+  const postponeStudyTask = useCallback(
+    (taskId: string, fromDateKey: string, toDateKey?: string) => {
+      const existing = progressMetaRef.current.studyTasks || {};
+      const target = existing[taskId];
+      if (!target) return;
+      const now = Date.now();
+      const destDate = toDateKey || addDays(fromDateKey, 1);
+      if (destDate === fromDateKey) return;
+
+      const occ = getTaskOccurrence(target, fromDateKey);
+      const settledSec = getLiveElapsedSec(occ, now);
+
+      if (target.repeat === 'none') {
+        const nextLogs = { ...(target.logs || {}) };
+        delete nextLogs[fromDateKey];
+        nextLogs[destDate] = {
+          ...occ,
+          status: settledSec > 0 ? 'in_progress' : 'todo',
+          elapsedSec: settledSec,
+          timerStartedAt: null,
+          skipped: false,
+          updatedAt: now,
+        };
+        markProgressDirty({
+          studyTasks: {
+            ...existing,
+            [taskId]: {
+              ...target,
+              date: destDate,
+              logs: nextLogs,
+              updatedAt: now,
+            },
+          },
+        });
+      } else {
+        const carryId = `st-${now.toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+        const carryTask: StudyTask = {
+          id: carryId,
+          title: target.title.endsWith('（顺延）') ? target.title : `${target.title}（顺延）`,
+          date: destDate,
+          repeat: 'none',
+          category: target.category,
+          plannedMinutes: target.plannedMinutes,
+          ...(target.note ? { note: target.note } : {}),
+          logs:
+            settledSec > 0
+              ? {
+                  [destDate]: {
+                    ...occ,
+                    status: 'in_progress',
+                    elapsedSec: settledSec,
+                    timerStartedAt: null,
+                    skipped: false,
+                    updatedAt: now,
+                  },
+                }
+              : {},
+          createdAt: now,
+          updatedAt: now,
+        };
+        const skippedOcc: StudyTaskOccurrence = {
+          ...occ,
+          elapsedSec: 0,
+          timerStartedAt: null,
+          skipped: true,
+          updatedAt: now,
+        };
+        markProgressDirty({
+          studyTasks: {
+            ...existing,
+            [taskId]: {
+              ...target,
+              logs: { ...(target.logs || {}), [fromDateKey]: skippedOcc },
+              updatedAt: now,
+            },
+            [carryId]: carryTask,
+          },
+        });
+      }
+      showToast(`已将「${target.title}」顺延到 ${destDate}`);
+    },
+    [markProgressDirty, showToast]
+  );
+
+  const postponeAllUnfinished = useCallback(
+    (fromDateKey: string, toDateKey?: string): number => {
+      const existing = progressMetaRef.current.studyTasks || {};
+      const destDate = toDateKey || addDays(fromDateKey, 1);
+      if (destDate === fromDateKey) return 0;
+      const now = Date.now();
+      const nextTasks: Record<string, StudyTask> = { ...existing };
+      let moved = 0;
+
+      for (const target of Object.values(existing)) {
+        if (!doesTaskOccurOnDate(target, fromDateKey)) continue;
+        const occ = getTaskOccurrence(target, fromDateKey);
+        if (occ.status === 'done') continue;
+        const settledSec = getLiveElapsedSec(occ, now);
+        moved += 1;
+
+        if (target.repeat === 'none') {
+          const nextLogs = { ...(target.logs || {}) };
+          delete nextLogs[fromDateKey];
+          nextLogs[destDate] = {
+            ...occ,
+            status: settledSec > 0 ? 'in_progress' : 'todo',
+            elapsedSec: settledSec,
+            timerStartedAt: null,
+            skipped: false,
+            updatedAt: now,
+          };
+          nextTasks[target.id] = {
+            ...target,
+            date: destDate,
+            logs: nextLogs,
+            updatedAt: now,
+          };
+        } else {
+          const carryId = `st-${(now + moved).toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+          nextTasks[target.id] = {
+            ...target,
+            logs: {
+              ...(target.logs || {}),
+              [fromDateKey]: {
+                ...occ,
+                elapsedSec: 0,
+                timerStartedAt: null,
+                skipped: true,
+                updatedAt: now,
+              },
+            },
+            updatedAt: now,
+          };
+          nextTasks[carryId] = {
+            id: carryId,
+            title: target.title.endsWith('（顺延）') ? target.title : `${target.title}（顺延）`,
+            date: destDate,
+            repeat: 'none',
+            category: target.category,
+            plannedMinutes: target.plannedMinutes,
+            ...(target.note ? { note: target.note } : {}),
+            logs:
+              settledSec > 0
+                ? {
+                    [destDate]: {
+                      ...occ,
+                      status: 'in_progress',
+                      elapsedSec: settledSec,
+                      timerStartedAt: null,
+                      skipped: false,
+                      updatedAt: now,
+                    },
+                  }
+                : {},
+            createdAt: now + moved,
+            updatedAt: now,
+          };
+        }
+      }
+
+      if (moved > 0) {
+        markProgressDirty({ studyTasks: nextTasks });
+        showToast(`已将 ${moved} 项未完成任务顺延到 ${destDate}`);
+      } else {
+        showToast('当天任务已全部完成，无需顺延');
+      }
+      return moved;
+    },
+    [markProgressDirty, showToast]
+  );
+
   const removeWrongItem = useCallback(
     (pointId: string) => {
       const now = Date.now();
@@ -1431,6 +2025,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     [progressMeta.confuseGroups]
   );
 
+  const studyTasksList = useMemo<StudyTask[]>(
+    () =>
+      Object.values(progressMeta.studyTasks || {}).sort(
+        (a, b) => a.createdAt - b.createdAt
+      ),
+    [progressMeta.studyTasks]
+  );
+
   const lastSyncedAt = authSession?.lastSyncedAt ?? null;
 
   const value = useMemo<AppContextValue>(
@@ -1444,6 +2046,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       snoozedUntil: progressMeta.snoozedUntil,
       notes: progressMeta.notes,
       confuseGroups: confuseGroupsList,
+      studyTasks: studyTasksList,
       dailyStats,
       todayStats,
       streakDays,
@@ -1478,6 +2081,17 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       togglePointInConfuseGroup,
       updateConfuseGroup,
       deleteConfuseGroup,
+      createStudyTask,
+      updateStudyTask,
+      deleteStudyTask,
+      startStudyTask,
+      pauseStudyTask,
+      switchStudyTimerMode,
+      completeStudyTask,
+      reopenStudyTask,
+      updateStudyTaskSummary,
+      postponeStudyTask,
+      postponeAllUnfinished,
       rememberMask,
       removeWrongItem,
       resetAllProgress,
@@ -1495,6 +2109,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       progressMeta.snoozedUntil,
       progressMeta.notes,
       confuseGroupsList,
+      studyTasksList,
       dailyStats,
       todayStats,
       streakDays,
@@ -1529,6 +2144,17 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       togglePointInConfuseGroup,
       updateConfuseGroup,
       deleteConfuseGroup,
+      createStudyTask,
+      updateStudyTask,
+      deleteStudyTask,
+      startStudyTask,
+      pauseStudyTask,
+      switchStudyTimerMode,
+      completeStudyTask,
+      reopenStudyTask,
+      updateStudyTaskSummary,
+      postponeStudyTask,
+      postponeAllUnfinished,
       rememberMask,
       removeWrongItem,
       resetAllProgress,
