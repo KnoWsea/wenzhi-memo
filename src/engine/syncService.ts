@@ -543,6 +543,8 @@ function stableProgressSignature(p: UserProgressPayload): string {
         k,
         t.title,
         t.date,
+        t.startTime || '',
+        t.endTime || '',
         t.repeat,
         t.repeatUntil || '',
         t.category,

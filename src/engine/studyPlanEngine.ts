@@ -225,6 +225,35 @@ export interface ResolvedStudyTask {
   isRunning: boolean;
 }
 
+/** 解析 "HH:mm" 为从 00:00 起的分钟数，非法返回 null */
+export function parseTimeToMinutes(hhmm?: string | null): number | null {
+  if (!hhmm) return null;
+  const m = hhmm.trim().match(/^(\d{1,2}):(\d{2})$/);
+  if (!m) return null;
+  const h = Number(m[1]);
+  const min = Number(m[2]);
+  if (h < 0 || h > 23 || min < 0 || min > 59) return null;
+  return h * 60 + min;
+}
+
+/** 将分钟数（0..1439）格式化为 "HH:mm" */
+export function minutesToTimeStr(totalMin: number): string {
+  const clamped = Math.max(0, Math.min(23 * 60 + 59, Math.round(totalMin)));
+  const h = Math.floor(clamped / 60);
+  const m = clamped % 60;
+  return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+}
+
+/** 格式化任务时间段文案，如 "09:00 - 11:00" 或 "09:00 开始" */
+export function formatTimeRange(startTime?: string, endTime?: string): string {
+  const s = startTime?.trim() || '';
+  const e = endTime?.trim() || '';
+  if (s && e) return `${s} - ${e}`;
+  if (s) return `${s} 开始`;
+  if (e) return `${e} 前`;
+  return '';
+}
+
 export function getTasksForDate(tasks: StudyTask[], dateKey: string): ResolvedStudyTask[] {
   const list: ResolvedStudyTask[] = [];
   for (const task of tasks) {
@@ -249,6 +278,11 @@ export function getTasksForDate(tasks: StudyTask[], dateKey: string): ResolvedSt
     if (a.occ.status === 'done' && b.occ.status === 'done') {
       return (b.occ.completedAt || b.occ.updatedAt) - (a.occ.completedAt || a.occ.updatedAt);
     }
+    const ta = parseTimeToMinutes(a.task.startTime);
+    const tb = parseTimeToMinutes(b.task.startTime);
+    if (ta !== null && tb !== null && ta !== tb) return ta - tb;
+    if (ta !== null && tb === null) return -1;
+    if (ta === null && tb !== null) return 1;
     return a.task.createdAt - b.task.createdAt;
   });
   return list;

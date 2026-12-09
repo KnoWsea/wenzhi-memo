@@ -161,6 +161,10 @@ export interface StudyTask {
   title: string;
   /** 计划日期（周期任务为起始日期）YYYY-MM-DD */
   date: string;
+  /** 可选：计划开始时间 HH:mm（如 "09:00"） */
+  startTime?: string;
+  /** 可选：计划结束时间 HH:mm（如 "11:00"） */
+  endTime?: string;
   /** 重复规则：单日 / 每天 / 工作日 / 每周同日 */
   repeat: StudyTaskRepeat;
   /** 周期任务可选截止日期 YYYY-MM-DD */

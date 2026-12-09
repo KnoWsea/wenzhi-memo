@@ -1,15 +1,19 @@
 import React, { useEffect, useState } from 'react';
-import { Check, CheckCircle2, Clock, Repeat, Sparkles, Tag, X } from 'lucide-react';
+import { Check, CheckCircle2, Clock, Clock3, Repeat, Sparkles, Tag, X } from 'lucide-react';
 import type { StudyTask, StudyTaskRepeat } from '../types';
 import {
   CATEGORY_PRESETS,
   formatDurationHuman,
+  minutesToTimeStr,
+  parseTimeToMinutes,
   REPEAT_LABELS,
 } from '../engine/studyPlanEngine';
 
 export interface StudyTaskFormValues {
   title: string;
   date: string;
+  startTime?: string;
+  endTime?: string;
   repeat: StudyTaskRepeat;
   repeatUntil?: string;
   category: string;
@@ -25,14 +29,28 @@ interface StudyTaskModalProps {
   onSubmit: (values: StudyTaskFormValues) => void;
 }
 
-const DURATION_PRESETS = [15, 25, 30, 45, 60, 90];
+const DURATION_PRESETS = [15, 25, 30, 45, 60, 90, 120, 180];
+const TIME_SLOT_PRESETS = [
+  { label: '上午', start: '09:00', end: '11:00', minutes: 120 },
+  { label: '下午', start: '14:00', end: '16:00', minutes: 120 },
+  { label: '晚间', start: '19:30', end: '21:30', minutes: 120 },
+  { label: '睡前', start: '22:00', end: '22:30', minutes: 30 },
+];
 const QUICK_TITLES = [
   { title: '背诵马哲核心考点', category: '背诵', minutes: 30 },
   { title: '刷时政选择题 30 题', category: '刷题', minutes: 25 },
   { title: '看专业课网课 1 节', category: '网课', minutes: 45 },
-  { title: '限时做一套真题', category: '真题', minutes: 60 },
+  { title: '限时做一套真题', category: '真题', minutes: 120 },
   { title: '复盘今日错题与易混点', category: '复盘', minutes: 20 },
 ];
+
+/** 兼容 iPad / 中文输入法全角数字，规范提取纯半角数字 */
+function normalizeDigits(raw: string): string {
+  return raw
+    .replace(/[０-９]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) - 0xfee0))
+    .replace(/[^\d]/g, '')
+    .slice(0, 4);
+}
 
 export const StudyTaskModal: React.FC<StudyTaskModalProps> = ({
   open,
@@ -43,11 +61,13 @@ export const StudyTaskModal: React.FC<StudyTaskModalProps> = ({
 }) => {
   const [title, setTitle] = useState('');
   const [date, setDate] = useState(defaultDate);
+  const [startTime, setStartTime] = useState('');
+  const [endTime, setEndTime] = useState('');
   const [repeat, setRepeat] = useState<StudyTaskRepeat>('none');
   const [repeatUntil, setRepeatUntil] = useState('');
   const [category, setCategory] = useState('背诵');
   const [customCategory, setCustomCategory] = useState('');
-  const [plannedMinutes, setPlannedMinutes] = useState(30);
+  const [plannedMinutesText, setPlannedMinutesText] = useState('30');
   const [note, setNote] = useState('');
   const [error, setError] = useState('');
 
@@ -57,6 +77,8 @@ export const StudyTaskModal: React.FC<StudyTaskModalProps> = ({
     if (editingTask) {
       setTitle(editingTask.title);
       setDate(editingTask.date);
+      setStartTime(editingTask.startTime || '');
+      setEndTime(editingTask.endTime || '');
       setRepeat(editingTask.repeat || 'none');
       setRepeatUntil(editingTask.repeatUntil || '');
       const isPreset = CATEGORY_PRESETS.some((c) => c.label === editingTask.category);
@@ -67,21 +89,70 @@ export const StudyTaskModal: React.FC<StudyTaskModalProps> = ({
         setCategory('__custom__');
         setCustomCategory(editingTask.category);
       }
-      setPlannedMinutes(editingTask.plannedMinutes || 30);
+      setPlannedMinutesText(String(editingTask.plannedMinutes || 30));
       setNote(editingTask.note || '');
     } else {
       setTitle('');
       setDate(defaultDate);
+      setStartTime('');
+      setEndTime('');
       setRepeat('none');
       setRepeatUntil('');
       setCategory('背诵');
       setCustomCategory('');
-      setPlannedMinutes(30);
+      setPlannedMinutesText('30');
       setNote('');
     }
   }, [open, editingTask, defaultDate]);
 
   if (!open) return null;
+
+  const parsedPlannedMinutes = Number(plannedMinutesText);
+
+  const handleStartTimeChange = (nextStart: string) => {
+    setStartTime(nextStart);
+    setError('');
+    const sMin = parseTimeToMinutes(nextStart);
+    const eMin = parseTimeToMinutes(endTime);
+    if (sMin !== null && eMin !== null && eMin > sMin) {
+      setPlannedMinutesText(String(eMin - sMin));
+    } else if (sMin !== null && !endTime) {
+      const curMins = parsedPlannedMinutes >= 5 && parsedPlannedMinutes <= 720 ? parsedPlannedMinutes : 30;
+      if (sMin + curMins <= 23 * 60 + 59) {
+        setEndTime(minutesToTimeStr(sMin + curMins));
+      }
+    }
+  };
+
+  const handleEndTimeChange = (nextEnd: string) => {
+    setEndTime(nextEnd);
+    setError('');
+    const sMin = parseTimeToMinutes(startTime);
+    const eMin = parseTimeToMinutes(nextEnd);
+    if (sMin !== null && eMin !== null && eMin > sMin) {
+      setPlannedMinutesText(String(eMin - sMin));
+    }
+  };
+
+  const handleSelectDurationPreset = (mins: number) => {
+    setPlannedMinutesText(String(mins));
+    setError('');
+    const sMin = parseTimeToMinutes(startTime);
+    if (sMin !== null && endTime) {
+      setEndTime(minutesToTimeStr(sMin + mins));
+    }
+  };
+
+  const handleDurationInputChange = (raw: string) => {
+    const cleaned = normalizeDigits(raw);
+    setPlannedMinutesText(cleaned);
+    setError('');
+    const n = Number(cleaned);
+    const sMin = parseTimeToMinutes(startTime);
+    if (sMin !== null && endTime && n >= 1 && n <= 1440) {
+      setEndTime(minutesToTimeStr(sMin + n));
+    }
+  };
 
   const handleSave = (e: React.FormEvent) => {
     e.preventDefault();
@@ -90,20 +161,51 @@ export const StudyTaskModal: React.FC<StudyTaskModalProps> = ({
       setError('请先填写任务名称，例如「背诵马哲第一章」');
       return;
     }
-    const finalCat =
-      category === '__custom__' ? customCategory.trim() || '其他' : category;
-    const mins = Math.max(5, Math.min(480, Number(plannedMinutes) || 30));
+    if (!date) {
+      setError('请选择计划日期');
+      return;
+    }
+
+    const cleanStart = startTime.trim();
+    const cleanEnd = endTime.trim();
+    const sMin = parseTimeToMinutes(cleanStart);
+    const eMin = parseTimeToMinutes(cleanEnd);
+    if (cleanStart && sMin === null) {
+      setError('开始时间格式不正确，请重新选择');
+      return;
+    }
+    if (cleanEnd && eMin === null) {
+      setError('结束时间格式不正确，请重新选择');
+      return;
+    }
+    if (sMin !== null && eMin !== null && eMin <= sMin) {
+      setError('结束时间需要晚于开始时间（例如 09:00 ~ 11:00）');
+      return;
+    }
+
+    const rawMins = Number(normalizeDigits(plannedMinutesText));
+    if (!plannedMinutesText.trim() || !Number.isFinite(rawMins) || rawMins < 1 || rawMins > 1440) {
+      setError('预计时长请填写 1~1440 分钟（如 30、60、120）');
+      return;
+    }
+
     if (repeat !== 'none' && repeatUntil && repeatUntil < date) {
       setError('重复截止日期不能早于开始日期');
       return;
     }
+
+    const finalCat =
+      category === '__custom__' ? customCategory.trim() || '其他' : category;
+
     onSubmit({
       title: trimmedTitle,
       date,
+      startTime: cleanStart || undefined,
+      endTime: cleanEnd || undefined,
       repeat,
       repeatUntil: repeat !== 'none' && repeatUntil ? repeatUntil : undefined,
       category: finalCat,
-      plannedMinutes: mins,
+      plannedMinutes: Math.round(rawMins),
       note: note.trim() || undefined,
     });
   };
@@ -131,7 +233,8 @@ export const StudyTaskModal: React.FC<StudyTaskModalProps> = ({
           </button>
         </div>
 
-        <form onSubmit={handleSave} className="space-y-4">
+        {/* noValidate 防止 iPad/iOS Safari PWA 静默拦截表单提交，所有校验统一由 handleSave 展示清晰中文提示 */}
+        <form onSubmit={handleSave} noValidate className="space-y-4">
           {/* 标题输入 + 快捷灵感 */}
           <div className="space-y-2">
             <label className="block text-xs font-extrabold text-[#6E5949]">任务内容 *</label>
@@ -144,7 +247,6 @@ export const StudyTaskModal: React.FC<StudyTaskModalProps> = ({
               }}
               placeholder="例如：背诵马哲核心考点 / 看行测网课 2 节"
               maxLength={60}
-              autoFocus
               className="w-full rounded-2xl border-[1.5px] border-[var(--border-soft)] bg-white px-3.5 py-2.5 text-sm font-bold text-[#433226] placeholder:text-[#BBA798] focus:border-[var(--primary)] focus:outline-none"
             />
             {!editingTask && (
@@ -157,8 +259,7 @@ export const StudyTaskModal: React.FC<StudyTaskModalProps> = ({
                       setTitle(q.title);
                       setCategory(q.category);
                       setCustomCategory('');
-                      setPlannedMinutes(q.minutes);
-                      setError('');
+                      handleSelectDurationPreset(q.minutes);
                     }}
                     className="inline-flex items-center gap-1 rounded-full border border-[var(--border-soft)] bg-[var(--bg-cream)] px-2.5 py-1 text-[11px] font-bold text-[#836C5B] hover:border-[var(--primary)] hover:text-[var(--primary-dark)] cursor-pointer"
                   >
@@ -231,7 +332,6 @@ export const StudyTaskModal: React.FC<StudyTaskModalProps> = ({
                 type="date"
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
-                required
                 className="w-full rounded-2xl border-[1.5px] border-[var(--border-soft)] bg-white px-3 py-2 text-xs font-bold text-[#433226] focus:border-[var(--primary)] focus:outline-none"
               />
             </div>
@@ -279,14 +379,85 @@ export const StudyTaskModal: React.FC<StudyTaskModalProps> = ({
               <input
                 type="date"
                 value={repeatUntil}
-                min={date}
                 onChange={(e) => setRepeatUntil(e.target.value)}
                 className="w-full rounded-xl border border-[var(--border-soft)] bg-white px-3 py-1.5 text-xs font-bold text-[#433226] focus:border-[var(--primary)] focus:outline-none"
               />
             </div>
           )}
 
-          {/* 预计时长 */}
+          {/* 计划时间段（选填：几点开始 ~ 几点结束，自动联动预计时长） */}
+          <div className="space-y-2 rounded-2xl bg-[var(--bg-cream)]/85 border border-[var(--border-soft)] p-3">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5 text-xs font-extrabold text-[#6E5949]">
+                <Clock3 className="h-3.5 w-3.5 text-[#7B52E6]" />
+                <span>计划时间段（选填）</span>
+              </div>
+              {(startTime || endTime) && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setStartTime('');
+                    setEndTime('');
+                    setError('');
+                  }}
+                  className="text-[11px] font-bold text-[var(--primary-dark)] cursor-pointer"
+                >
+                  清空时段
+                </button>
+              )}
+            </div>
+
+            <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
+              <div className="space-y-1 min-w-0">
+                <span className="block text-[10px] font-bold text-[#9A8574] pl-1">开始时间</span>
+                <input
+                  type="time"
+                  aria-label="开始时间"
+                  value={startTime}
+                  onChange={(e) => handleStartTimeChange(e.target.value)}
+                  className="w-full min-w-0 rounded-xl border-[1.5px] border-[var(--border-soft)] bg-white px-2.5 py-2 text-xs font-extrabold text-[#433226] tabular-nums focus:border-[var(--primary)] focus:outline-none"
+                />
+              </div>
+              <span className="pt-4 text-xs font-extrabold text-[#A08A78]">至</span>
+              <div className="space-y-1 min-w-0">
+                <span className="block text-[10px] font-bold text-[#9A8574] pl-1">结束时间</span>
+                <input
+                  type="time"
+                  aria-label="结束时间"
+                  value={endTime}
+                  onChange={(e) => handleEndTimeChange(e.target.value)}
+                  className="w-full min-w-0 rounded-xl border-[1.5px] border-[var(--border-soft)] bg-white px-2.5 py-2 text-xs font-extrabold text-[#433226] tabular-nums focus:border-[var(--primary)] focus:outline-none"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 pt-0.5">
+              {TIME_SLOT_PRESETS.map((slot) => {
+                const active = startTime === slot.start && endTime === slot.end;
+                return (
+                  <button
+                    key={slot.label}
+                    type="button"
+                    onClick={() => {
+                      setStartTime(slot.start);
+                      setEndTime(slot.end);
+                      setPlannedMinutesText(String(slot.minutes));
+                      setError('');
+                    }}
+                    className={`rounded-xl border px-2 py-1.5 text-[10.5px] font-extrabold transition-all cursor-pointer tabular-nums ${
+                      active
+                        ? 'border-[#7B52E6] bg-[#F3EEFF] text-[#5E38C4]'
+                        : 'border-[var(--border-soft)] bg-white text-[#836C5B] hover:border-[#C6B3F5]'
+                    }`}
+                  >
+                    {slot.label} {slot.start}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* 预计时长（支持 iPad 自由输入任意 1~1440 分钟 + 常用一键预设含 120/180 分） */}
           <div className="space-y-2">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-1.5 text-xs font-extrabold text-[#6E5949]">
@@ -295,30 +466,30 @@ export const StudyTaskModal: React.FC<StudyTaskModalProps> = ({
               </div>
               <div className="flex items-center gap-1.5">
                 <input
-                  type="number"
-                  min={5}
-                  max={480}
-                  step={5}
-                  value={plannedMinutes}
-                  onChange={(e) => setPlannedMinutes(Number(e.target.value))}
-                  className="w-16 rounded-xl border border-[var(--border-soft)] bg-white px-2 py-1 text-center text-xs font-extrabold text-[#433226] tabular-nums focus:border-[var(--primary)] focus:outline-none"
+                  type="text"
+                  inputMode="numeric"
+                  aria-label="预计时长分钟"
+                  value={plannedMinutesText}
+                  onChange={(e) => handleDurationInputChange(e.target.value)}
+                  placeholder="30"
+                  className="w-20 rounded-xl border-[1.5px] border-[var(--border-soft)] bg-white px-2.5 py-1.5 text-center text-sm font-extrabold text-[#433226] tabular-nums focus:border-[var(--primary)] focus:outline-none"
                 />
                 <span className="text-xs font-bold text-[#836C5B]">分钟</span>
               </div>
             </div>
-            <div className="grid grid-cols-6 gap-1.5">
+            <div className="grid grid-cols-4 gap-1.5">
               {DURATION_PRESETS.map((m) => (
                 <button
                   key={m}
                   type="button"
-                  onClick={() => setPlannedMinutes(m)}
+                  onClick={() => handleSelectDurationPreset(m)}
                   className={`rounded-xl border-[1.5px] py-1.5 text-[11px] font-extrabold tabular-nums cursor-pointer ${
-                    plannedMinutes === m
+                    parsedPlannedMinutes === m
                       ? 'border-[var(--primary)] bg-[var(--primary-soft)] text-[var(--primary-dark)]'
                       : 'border-[var(--border-soft)] bg-white text-[#836C5B]'
                   }`}
                 >
-                  {m}分
+                  {m >= 60 && m % 60 === 0 ? `${m}分 (${m / 60}h)` : `${m}分`}
                 </button>
               ))}
             </div>
@@ -439,7 +610,6 @@ export const CompleteSummaryModal: React.FC<CompleteSummaryModalProps> = ({
             onChange={(e) => setSummary(e.target.value)}
             placeholder="例如：难点基本过完，明天重点复盘易错法条～"
             maxLength={240}
-            autoFocus
             className="w-full rounded-2xl border-[1.5px] border-[var(--border-soft)] bg-white px-3.5 py-2.5 text-xs font-semibold text-[#433226] placeholder:text-[#BBA798] focus:border-[var(--primary)] focus:outline-none resize-none"
           />
         </div>

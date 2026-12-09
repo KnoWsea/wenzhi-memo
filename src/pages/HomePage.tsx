@@ -22,6 +22,7 @@ import { isPointSnoozed, pickSmartPracticeIds } from '../engine/queueBuilder';
 import {
   findRunningStudyTask,
   formatDurationClock,
+  formatTimeRange,
   getCategoryStyle,
   getLiveElapsedSec,
   getTasksForDate,
@@ -363,6 +364,11 @@ export const HomePage: React.FC<HomePageProps> = ({
               {nextPendingTask ? (
                 <div className="flex items-center justify-between gap-2 rounded-2xl bg-[var(--bg-cream)] border border-[var(--border-soft)] px-3 py-2">
                   <div className="flex items-center gap-2 min-w-0 flex-1">
+                    {formatTimeRange(nextPendingTask.task.startTime, nextPendingTask.task.endTime) && (
+                      <span className="shrink-0 rounded-lg bg-[#F3EEFF] px-1.5 py-0.5 text-[10px] font-extrabold text-[#5E38C4] tabular-nums">
+                        {formatTimeRange(nextPendingTask.task.startTime, nextPendingTask.task.endTime)}
+                      </span>
+                    )}
                     {(() => {
                       const cat = getCategoryStyle(nextPendingTask.task.category);
                       return (

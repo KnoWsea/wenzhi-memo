@@ -1,23 +1,23 @@
 {
-  "appVersion": "1.0.35",
+  "appVersion": "1.0.36",
   "versionCode": 105,
-  "bundleVersion": "1.0.35",
-  "bundleUrl": "ota/bundle-v1.0.35.zip",
+  "bundleVersion": "1.0.36",
+  "bundleUrl": "ota/bundle-v1.0.36.zip",
   "bundleUrls": [
-    "https://gh-proxy.org/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.35.zip",
-    "https://gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.35.zip",
-    "https://hk.gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.35.zip",
-    "https://edgeone.gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.35.zip",
-    "https://knowsea.github.io/wenzhi-memo/ota/bundle-v1.0.35.zip",
-    "https://ghfast.top/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.35.zip"
+    "https://gh-proxy.org/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.36.zip",
+    "https://gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.36.zip",
+    "https://hk.gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.36.zip",
+    "https://edgeone.gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.36.zip",
+    "https://knowsea.github.io/wenzhi-memo/ota/bundle-v1.0.36.zip",
+    "https://ghfast.top/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.36.zip"
   ],
   "dataVersion": "2026.12.09.1",
-  "updatedAt": "2026-12-09T18:15:00+08:00",
-  "releaseTitle": "新增「数学1必背考点」维度（+115条）+ KaTeX 公式高清排版",
+  "updatedAt": "2026-12-09T18:36:00+08:00",
+  "releaseTitle": "学习计划新增「开始-结束时间段」+ 修复 iPad 设置 120 分钟无法保存",
   "releaseNotes": [
-    "全新上线「第六章 数学1必背考点」（115 条），按 2023 军队文职数学1考纲完整覆盖高等数学、线性代数、概率论与数理统计 13 个精准小节",
-    "内置 KaTeX 教材级数学公式渲染引擎：极限、积分、分式、矩阵、希腊字母在刷题正文、点选选项、资料库与复习本中清晰易读，含公式题在默写模式下自动切点选方便手机作答",
-    "资料库数学卡片自带考前速记口诀与避坑提示，总题库扩充至 1,764 条，1 秒热更新即刻开背"
+    "修复 iPad / iOS Safari 下手动填写 120 分钟等自定义时长可能被表单校验静默拦截导致无法保存的问题，支持 1~1440 分钟自由填写并新增 120分/180分 一键按钮",
+    "学习计划新增「计划时间段（开始时间 ~ 结束时间）」入口与上午/下午/晚间/睡前快捷时段，起止时间与预计时长自动双向联动",
+    "日/周/月视图与首页今日计划卡片均展示任务时间段，并按开始时间先后自动排布，支持多端云同步"
   ],
   "forceUpdate": false,
   "androidDownloadUrl": "https://gh-proxy.org/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/releases/wenzhi-memo-v1.0.31.apk",

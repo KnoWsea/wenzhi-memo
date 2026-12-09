@@ -206,6 +206,8 @@ interface AppContextValue {
   createStudyTask: (input: {
     title: string;
     date: string;
+    startTime?: string;
+    endTime?: string;
     repeat: StudyTaskRepeat;
     repeatUntil?: string;
     category: string;
@@ -217,6 +219,8 @@ interface AppContextValue {
     patch: {
       title?: string;
       date?: string;
+      startTime?: string;
+      endTime?: string;
       repeat?: StudyTaskRepeat;
       repeatUntil?: string;
       category?: string;
@@ -1266,6 +1270,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     (input: {
       title: string;
       date: string;
+      startTime?: string;
+      endTime?: string;
       repeat: StudyTaskRepeat;
       repeatUntil?: string;
       category: string;
@@ -1275,11 +1281,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       const now = Date.now();
       const existing = progressMetaRef.current.studyTasks || {};
       const id = `st-${now.toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
-      const plannedMinutes = Math.max(5, Math.min(480, Math.round(input.plannedMinutes || 30)));
+      const plannedMinutes = Math.max(1, Math.min(1440, Math.round(input.plannedMinutes || 30)));
+      const cleanStart = input.startTime?.trim() || '';
+      const cleanEnd = input.endTime?.trim() || '';
       const task: StudyTask = {
         id,
         title: input.title.trim() || '新学习任务',
         date: input.date,
+        ...(cleanStart ? { startTime: cleanStart } : {}),
+        ...(cleanEnd ? { endTime: cleanEnd } : {}),
         repeat: input.repeat || 'none',
         ...(input.repeat !== 'none' && input.repeatUntil?.trim()
           ? { repeatUntil: input.repeatUntil.trim() }
@@ -1306,6 +1316,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       patch: {
         title?: string;
         date?: string;
+        startTime?: string;
+        endTime?: string;
         repeat?: StudyTaskRepeat;
         repeatUntil?: string;
         category?: string;
@@ -1328,6 +1340,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       }
 
       const nextNote = patch.note !== undefined ? patch.note.trim() : target.note || '';
+      const nextStart = patch.startTime !== undefined ? patch.startTime.trim() : target.startTime || '';
+      const nextEnd = patch.endTime !== undefined ? patch.endTime.trim() : target.endTime || '';
       const nextUntil =
         nextRepeat === 'none'
           ? ''
@@ -1339,13 +1353,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         ...target,
         title: patch.title !== undefined ? patch.title.trim() || target.title : target.title,
         date: nextDate,
+        ...(nextStart ? { startTime: nextStart } : { startTime: undefined }),
+        ...(nextEnd ? { endTime: nextEnd } : { endTime: undefined }),
         repeat: nextRepeat,
         ...(nextUntil ? { repeatUntil: nextUntil } : { repeatUntil: undefined }),
         category:
           patch.category !== undefined ? patch.category.trim() || target.category : target.category,
         plannedMinutes:
           patch.plannedMinutes !== undefined
-            ? Math.max(5, Math.min(480, Math.round(patch.plannedMinutes)))
+            ? Math.max(1, Math.min(1440, Math.round(patch.plannedMinutes)))
             : target.plannedMinutes,
         ...(nextNote ? { note: nextNote } : { note: undefined }),
         logs: nextLogs,
@@ -1632,6 +1648,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           id: carryId,
           title: target.title.endsWith('（顺延）') ? target.title : `${target.title}（顺延）`,
           date: destDate,
+          ...(target.startTime ? { startTime: target.startTime } : {}),
+          ...(target.endTime ? { endTime: target.endTime } : {}),
           repeat: 'none',
           category: target.category,
           plannedMinutes: target.plannedMinutes,
@@ -1729,6 +1747,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
             id: carryId,
             title: target.title.endsWith('（顺延）') ? target.title : `${target.title}（顺延）`,
             date: destDate,
+            ...(target.startTime ? { startTime: target.startTime } : {}),
+            ...(target.endTime ? { endTime: target.endTime } : {}),
             repeat: 'none',
             category: target.category,
             plannedMinutes: target.plannedMinutes,

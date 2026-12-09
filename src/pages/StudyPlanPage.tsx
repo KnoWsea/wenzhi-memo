@@ -8,6 +8,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Clock,
+  Clock3,
   FastForward,
   FileText,
   Pause,
@@ -27,6 +28,7 @@ import {
   formatDurationClock,
   formatDurationHuman,
   formatFriendlyDate,
+  formatTimeRange,
   getCategoryStyle,
   getLiveElapsedSec,
   getMonthCalendarCells,
@@ -236,6 +238,7 @@ export const StudyPlanPage: React.FC = () => {
     const elapsedSec = getLiveElapsedSec(occ, nowMs);
     const isDone = occ.status === 'done';
     const isPaused = occ.status === 'in_progress' && !isRunning;
+    const timeRangeText = formatTimeRange(task.startTime, task.endTime);
     const postponeDest = dateKey < todayKey ? todayKey : addDays(dateKey, 1);
     const postponeLabel = dateKey < todayKey ? '顺延今天' : '顺延明天';
 
@@ -296,6 +299,12 @@ export const StudyPlanPage: React.FC = () => {
               </div>
 
               <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-bold">
+                {timeRangeText && (
+                  <span className="inline-flex items-center gap-0.5 rounded-lg bg-[#F3EEFF] border border-[#DFD2FA] px-2 py-0.5 text-[#5E38C4] tabular-nums">
+                    <Clock3 className="h-3 w-3" />
+                    {timeRangeText}
+                  </span>
+                )}
                 <span className={`rounded-lg px-2 py-0.5 ${cat.bg} ${cat.text}`}>{cat.label}</span>
                 <span className="inline-flex items-center gap-0.5 text-[#9A8574] tabular-nums">
                   <Clock className="h-3 w-3" />
@@ -507,6 +516,12 @@ export const StudyPlanPage: React.FC = () => {
                   <span className={`rounded-lg px-2 py-0.5 text-[10px] font-extrabold ${cat.bg} ${cat.text}`}>
                     {cat.label}
                   </span>
+                  {formatTimeRange(task.startTime, task.endTime) && (
+                    <span className="inline-flex items-center gap-0.5 rounded-lg bg-white/90 border border-[#C5DDFC] px-2 py-0.5 text-[10px] font-extrabold text-[#3272D4] tabular-nums">
+                      <Clock3 className="h-3 w-3" />
+                      {formatTimeRange(task.startTime, task.endTime)}
+                    </span>
+                  )}
                   {dateKey !== todayKey && (
                     <span className="text-[11px] font-bold text-[#6E89B0]">{dateKey}</span>
                   )}
@@ -923,7 +938,12 @@ export const StudyPlanPage: React.FC = () => {
                                 >
                                   {item.task.title}
                                 </div>
-                                <div className="flex items-center gap-1.5 text-[10px] font-bold text-[#9A8574]">
+                                <div className="flex items-center flex-wrap gap-1.5 text-[10px] font-bold text-[#9A8574]">
+                                  {formatTimeRange(item.task.startTime, item.task.endTime) && (
+                                    <span className="text-[#5E38C4] tabular-nums">
+                                      {formatTimeRange(item.task.startTime, item.task.endTime)}
+                                    </span>
+                                  )}
                                   <span className={`${cat.text}`}>{cat.label}</span>
                                   <span className="tabular-nums">
                                     {elapsed > 0
