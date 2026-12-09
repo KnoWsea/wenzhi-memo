@@ -1,8 +1,8 @@
 {
-  "dataVersion": "2026.12.07.1",
+  "dataVersion": "2026.12.09.1",
   "sourceTitle": "新大纲·军队文职公共基本知识考前背诵笔记",
-  "updatedAt": "2026-12-07T00:06:24+08:00",
-  "totalCount": 1649,
+  "updatedAt": "2026-12-09T18:10:37+08:00",
+  "totalCount": 1764,
   "items": [
     {
       "id": "kp-0031",
@@ -75034,6 +75034,5478 @@
       ],
       "multi": false,
       "examTip": "答案 B。考点：二、具体举措（小黑冲刺讲义·政治理论）"
+    },
+    {
+      "id": "kp-1650",
+      "chapter": "第六章 数学1必背考点",
+      "section": "高数·极限与连续",
+      "topic": "两个重要极限",
+      "title": "两个重要极限与1的无穷次幂秒杀公式",
+      "content": "两个重要极限：$\\lim_{x\\to 0}\\frac{\\sin x}{x}=$ $1$ ；$\\lim_{x\\to \\infty}\\left(1+\\frac{1}{x}\\right)^x=$ $e$ （等价形式 $\\lim_{x\\to 0}(1+x)^{\\frac{1}{x}}=e$）。对于 $1^\\infty$ 型未定式，通用秒杀公式为 $\\lim u^v=$ $e^{\\lim v(u-1)}$ 。",
+      "page": 2,
+      "blanks": [
+        {
+          "start": 40,
+          "end": 43,
+          "text": "$1$",
+          "category": "时间数字",
+          "weight": 3,
+          "distractors": [
+            "$0$",
+            "$e$",
+            "$\\infty$"
+          ]
+        },
+        {
+          "start": 95,
+          "end": 98,
+          "text": "$e$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$1$",
+            "$e^{-1}$",
+            "$2$"
+          ]
+        },
+        {
+          "start": 182,
+          "end": 199,
+          "text": "$e^{\\lim v(u-1)}$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$e^{\\lim u(v-1)}$",
+            "$e^{\\lim (u-1)/v}$",
+            "$e^{\\lim uv}$"
+          ]
+        }
+      ],
+      "examTip": "考场高频 $1^\\infty$ 秒杀三步：凑 $1^\\infty$ → 写底数减 1 乘指数 $v(u-1)$ → 求极限得 $A$，答案即为 $e^A$。"
+    },
+    {
+      "id": "kp-1651",
+      "chapter": "第六章 数学1必背考点",
+      "section": "高数·极限与连续",
+      "topic": "常用等价无穷小（一阶）",
+      "title": "一阶常用等价无穷小替换",
+      "content": "当 $x\\to 0$ 时，一阶等价无穷小：$\\sin x \\sim \\tan x \\sim \\arcsin x \\sim \\arctan x \\sim$ $x$ ；$e^x - 1 \\sim$ $x$ ；$\\ln(1+x) \\sim x$；$a^x - 1 \\sim$ $x\\ln a$ ；$(1+x)^\\alpha - 1 \\sim$ $\\alpha x$ 。",
+      "page": 2,
+      "blanks": [
+        {
+          "start": 77,
+          "end": 80,
+          "text": "$x$",
+          "category": "核心概念",
+          "weight": 2,
+          "distractors": [
+            "$x^2$",
+            "$\\frac{1}{2}x$",
+            "$-x$"
+          ]
+        },
+        {
+          "start": 135,
+          "end": 143,
+          "text": "$x\\ln a$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$\\frac{x}{\\ln a}$",
+            "$ax$",
+            "$x\\ln x$"
+          ]
+        },
+        {
+          "start": 169,
+          "end": 179,
+          "text": "$\\alpha x$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$x^\\alpha$",
+            "$\\frac{x}{\\alpha}$",
+            "$(\\alpha-1)x$"
+          ]
+        }
+      ],
+      "examTip": "记忆要点：乘除因子可直接等价替换，加减项不可随意替换（除非两项替换后最高阶不抵消）。特别注意 $\\sqrt[n]{1+x}-1 \\sim \\frac{1}{n}x$。"
+    },
+    {
+      "id": "kp-1652",
+      "chapter": "第六章 数学1必背考点",
+      "section": "高数·极限与连续",
+      "topic": "常用高阶等价无穷小",
+      "title": "二阶与三阶高频等价无穷小",
+      "content": "当 $x\\to 0$ 时，必背高阶等价无穷小：$1-\\cos x \\sim$ $\\frac{1}{2}x^2$ ；$x-\\sin x \\sim$ $\\frac{1}{6}x^3$ ；$\\tan x - x \\sim$ $\\frac{1}{3}x^3$ ；$\\tan x - \\sin x \\sim$ $\\frac{1}{2}x^3$ ；$x-\\ln(1+x) \\sim \\frac{1}{2}x^2$。",
+      "page": 2,
+      "blanks": [
+        {
+          "start": 39,
+          "end": 55,
+          "text": "$\\frac{1}{2}x^2$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$x^2$",
+            "$\\frac{1}{4}x^2$",
+            "$-\\frac{1}{2}x^2$"
+          ]
+        },
+        {
+          "start": 73,
+          "end": 89,
+          "text": "$\\frac{1}{6}x^3$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$\\frac{1}{3}x^3$",
+            "$\\frac{1}{2}x^3$",
+            "$-\\frac{1}{6}x^3$"
+          ]
+        },
+        {
+          "start": 109,
+          "end": 125,
+          "text": "$\\frac{1}{3}x^3$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$\\frac{1}{6}x^3$",
+            "$\\frac{1}{2}x^3$",
+            "$\\frac{2}{3}x^3$"
+          ]
+        },
+        {
+          "start": 150,
+          "end": 166,
+          "text": "$\\frac{1}{2}x^3$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$\\frac{1}{6}x^3$",
+            "$\\frac{1}{3}x^3$",
+            "$x^3$"
+          ]
+        }
+      ],
+      "examTip": "高频反考区分：$x-\\sin x \\sim \\frac{1}{6}x^3$，$\\arcsin x - x \\sim \\frac{1}{6}x^3$；$\\tan x - x \\sim \\frac{1}{3}x^3$，$x - \\arctan x \\sim \\frac{1}{3}x^3$；两者相加即得 $\\tan x - \\sin x \\sim \\frac{1}{2}x^3$。"
+    },
+    {
+      "id": "kp-1653",
+      "chapter": "第六章 数学1必背考点",
+      "section": "高数·极限与连续",
+      "topic": "无穷大量阶的比较",
+      "title": "常见函数趋于无穷的增长速度排序",
+      "content": "当 $x\\to +\\infty$（或 $n\\to\\infty$）且 $\\alpha>0,\\beta>0,a>1$ 时，无穷大量增长速度从慢到快排序为：对数函数 $\\ln^\\alpha x \\ll$ 幂函数 $x^\\beta$ $\\ll$ 指数函数 $a^x$ $\\ll$ 阶乘 $n!$ $\\ll$ 幂指 $n^n$。",
+      "page": 2,
+      "blanks": [
+        {
+          "start": 99,
+          "end": 102,
+          "text": "幂函数",
+          "category": "逻辑关系",
+          "weight": 3,
+          "distractors": [
+            "三角函数",
+            "反函数",
+            "常函数"
+          ]
+        },
+        {
+          "start": 119,
+          "end": 123,
+          "text": "指数函数",
+          "category": "逻辑关系",
+          "weight": 3,
+          "distractors": [
+            "对数函数",
+            "幂函数",
+            "周期函数"
+          ]
+        },
+        {
+          "start": 139,
+          "end": 143,
+          "text": "$n!$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$e^n$",
+            "$n^\\beta$",
+            "$\\ln n$"
+          ]
+        }
+      ],
+      "examTip": "口诀“对幂指阶幂指”：低阶除以高阶极限必为 $0$，例如 $\\lim_{x\\to+\\infty}\\frac{\\ln^{100} x}{x^{0.01}}=0$，$\\lim_{n\\to\\infty}\\frac{a^n}{n!}=0$。"
+    },
+    {
+      "id": "kp-1654",
+      "chapter": "第六章 数学1必背考点",
+      "section": "高数·极限与连续",
+      "topic": "极限性质与存在准则",
+      "title": "极限存在准则与收敛数列性质",
+      "content": "极限存在的两大核心准则：夹逼准则（若 $g(x)\\le f(x)\\le h(x)$ 且左右极限同为 $A$，则 $\\lim f(x)=A$）与单调有界准则（单调有界数列必有极限）。收敛数列的任意子数列必收敛于同一极限，且函数极限具有唯一性、局部有界性与局部保号性。",
+      "page": 2,
+      "blanks": [
+        {
+          "start": 12,
+          "end": 16,
+          "text": "夹逼准则",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "洛必达法则",
+            "柯西准则",
+            "拉格朗日定理"
+          ]
+        },
+        {
+          "start": 78,
+          "end": 88,
+          "text": "单调有界数列必有极限",
+          "category": "高频定性",
+          "weight": 3,
+          "distractors": [
+            "有界数列必有极限",
+            "单调数列必有极限",
+            "收敛数列必单调"
+          ]
+        },
+        {
+          "start": 104,
+          "end": 108,
+          "text": "同一极限",
+          "category": "高频定性",
+          "weight": 3,
+          "distractors": [
+            "不同极限",
+            "零极限",
+            "无穷大"
+          ]
+        },
+        {
+          "start": 126,
+          "end": 131,
+          "text": "局部保号性",
+          "category": "核心概念",
+          "weight": 2,
+          "distractors": [
+            "全局保号性",
+            "单调性",
+            "周期性"
+          ]
+        }
+      ],
+      "examTip": "易错陷阱：有界数列不一定收敛（如 $(-1)^n$）；若找到两个子数列极限不同，则原数列发散。保号性注意：严格不等号取极限后需改为非严格不等号（$\\le$ 或 $\\ge$）。"
+    },
+    {
+      "id": "kp-1655",
+      "chapter": "第六章 数学1必背考点",
+      "section": "高数·极限与连续",
+      "topic": "函数的间断点分类",
+      "title": "第一类与第二类间断点判定",
+      "content": "间断点按左右极限是否都存在分为两类：左右极限都存在属于第一类间断点，其中左极限等于右极限但不等于函数值（或无定义）为可去间断点，左右极限不相等为跳跃间断点；左右极限至少有一个不存在属于第二类间断点（常见无穷间断点与振荡间断点）。",
+      "page": 2,
+      "blanks": [
+        {
+          "start": 27,
+          "end": 33,
+          "text": "第一类间断点",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "第二类间断点",
+            "连续点",
+            "不可导点"
+          ]
+        },
+        {
+          "start": 58,
+          "end": 63,
+          "text": "可去间断点",
+          "category": "高频定性",
+          "weight": 3,
+          "distractors": [
+            "跳跃间断点",
+            "无穷间断点",
+            "振荡间断点"
+          ]
+        },
+        {
+          "start": 72,
+          "end": 77,
+          "text": "跳跃间断点",
+          "category": "高频定性",
+          "weight": 3,
+          "distractors": [
+            "可去间断点",
+            "无穷间断点",
+            "振荡间断点"
+          ]
+        },
+        {
+          "start": 92,
+          "end": 98,
+          "text": "第二类间断点",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "第一类间断点",
+            "可去间断点",
+            "驻点"
+          ]
+        }
+      ],
+      "examTip": "高频经典例子：$\\frac{\\sin x}{x}$ 在 $x=0$ 是可去间断点；$e^{\\frac{1}{x}}$ 在 $x=0$ 左极限 $0$、右极限 $+\\infty$，属无穷间断点（第二类）；$\\arctan\\frac{1}{x}$ 在 $x=0$ 左 $-\\frac{\\pi}{2}$ 右 $\\frac{\\pi}{2}$，属跳跃间断点（第一类）。"
+    },
+    {
+      "id": "kp-1656",
+      "chapter": "第六章 数学1必背考点",
+      "section": "高数·极限与连续",
+      "topic": "闭区间连续函数性质",
+      "title": "闭区间上连续函数的四大定理",
+      "content": "若 $f(x)$ 在闭区间 $[a,b]$ 上连续，则满足四大性质：有界性、最大值与最小值定理、介值定理以及零点定理（若 $f(a)\\cdot f(b)<0$，则至少存在一点 $\\xi\\in(a,b)$ 使 $f(\\xi)=0$）。",
+      "page": 2,
+      "blanks": [
+        {
+          "start": 10,
+          "end": 13,
+          "text": "闭区间",
+          "category": "高频定性",
+          "weight": 3,
+          "distractors": [
+            "开区间",
+            "半开区间",
+            "无穷区间"
+          ]
+        },
+        {
+          "start": 38,
+          "end": 47,
+          "text": "最大值与最小值定理",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "罗尔中值定理",
+            "费马引理",
+            "积分中值定理"
+          ]
+        },
+        {
+          "start": 48,
+          "end": 52,
+          "text": "介值定理",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "夹逼定理",
+            "零点唯一性",
+            "洛必达法则"
+          ]
+        },
+        {
+          "start": 61,
+          "end": 79,
+          "text": "$f(a)\\cdot f(b)<0$",
+          "category": "逻辑关系",
+          "weight": 3,
+          "distractors": [
+            "$f(a)\\cdot f(b)>0$",
+            "$f(a)=f(b)$",
+            "$f'(a)\\cdot f'(b)<0$"
+          ]
+        }
+      ],
+      "examTip": "考题常用来证明方程在 $(a,b)$ 内“至少有一个实根”：先构造函数并验证端点异号；若再证明严格单调，则可得“唯一实根”。"
+    },
+    {
+      "id": "kp-1657",
+      "chapter": "第六章 数学1必背考点",
+      "section": "高数·极限与连续",
+      "topic": "洛必达法则与未定式",
+      "title": "七种未定式化简与洛必达法则条件",
+      "content": "七种未定式包括 $\\frac{0}{0}$、$\\frac{\\infty}{\\infty}$、$0\\cdot\\infty$、$\\infty-\\infty$、$1^\\infty$、$0^0$、$\\infty^0$。洛必达法则只能直接用于 $\\frac{0}{0}$ 型与 $\\frac{\\infty}{\\infty}$ 型，且前提是分子分母求导后的比值极限存在或为无穷大；指数型未定式需先取对数化为 $e^{v\\ln u}$。",
+      "page": 3,
+      "blanks": [
+        {
+          "start": 117,
+          "end": 159,
+          "text": "$\\frac{0}{0}$ 型与 $\\frac{\\infty}{\\infty}$ 型",
+          "category": "高频定性",
+          "weight": 3,
+          "distractors": [
+            "$0\\cdot\\infty$ 与 $\\infty-\\infty$",
+            "$1^\\infty$ 与 $0^0$",
+            "所有未定式"
+          ]
+        },
+        {
+          "start": 176,
+          "end": 183,
+          "text": "存在或为无穷大",
+          "category": "逻辑关系",
+          "weight": 3,
+          "distractors": [
+            "一定存在且有限",
+            "等于零",
+            "振荡不存在"
+          ]
+        },
+        {
+          "start": 198,
+          "end": 210,
+          "text": "$e^{v\\ln u}$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$e^{u\\ln v}$",
+            "$\\ln(u^v)$",
+            "$v e^{\\ln u}$"
+          ]
+        }
+      ],
+      "examTip": "易错陷阱：若求导后极限振荡不存在（如 $\\lim_{x\\to\\infty}\\frac{x+\\sin x}{x}$），不能断言原极限不存在，应改用化简或夹逼法！"
+    },
+    {
+      "id": "kp-1658",
+      "chapter": "第六章 数学1必背考点",
+      "section": "高数·一元微分",
+      "topic": "基本导数公式（三角与反三角）",
+      "title": "易混三角与反三角函数求导公式",
+      "content": "必背易错导数：$(\\tan x)'=$ $\\sec^2 x$ ；$(\\cot x)'=$ $-\\csc^2 x$ ；$(\\sec x)'=$ $\\sec x\\tan x$ ；$(\\csc x)'=-\\csc x\\cot x$；$(\\arcsin x)'=$ $\\frac{1}{\\sqrt{1-x^2}}$ ；$(\\arctan x)'=$ $\\frac{1}{1+x^2}$ 。",
+      "page": 2,
+      "blanks": [
+        {
+          "start": 20,
+          "end": 30,
+          "text": "$\\sec^2 x$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$\\csc^2 x$",
+            "$-\\sec^2 x$",
+            "$\\sec x\\tan x$"
+          ]
+        },
+        {
+          "start": 45,
+          "end": 56,
+          "text": "$-\\csc^2 x$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$\\csc^2 x$",
+            "$-\\sec^2 x$",
+            "$-\\csc x\\cot x$"
+          ]
+        },
+        {
+          "start": 129,
+          "end": 153,
+          "text": "$\\frac{1}{\\sqrt{1-x^2}}$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$\\frac{1}{1+x^2}$",
+            "$\\frac{1}{\\sqrt{1+x^2}}$",
+            "$-\\frac{1}{\\sqrt{1-x^2}}$"
+          ]
+        },
+        {
+          "start": 171,
+          "end": 188,
+          "text": "$\\frac{1}{1+x^2}$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$\\frac{1}{1-x^2}$",
+            "$\\frac{1}{\\sqrt{1-x^2}}$",
+            "$-\\frac{1}{1+x^2}$"
+          ]
+        }
+      ],
+      "examTip": "口诀：带 co 的函数（$\\cos,\\cot,\\csc,\\arccos,\\operatorname{arccot}$）求导全部带负号！另外 $(a^x)'=a^x\\ln a$，$(\\log_a x)'=\\frac{1}{x\\ln a}$ 也常考。"
+    },
+    {
+      "id": "kp-1659",
+      "chapter": "第六章 数学1必背考点",
+      "section": "高数·一元微分",
+      "topic": "连续、可导与可微的关系",
+      "title": "一元函数连续、可导、可微的逻辑关系",
+      "content": "对于一元函数在点 $x_0$ 处：可导与可微互为充要条件（$dy=f'(x_0)dx$）；可导必连续，但连续不一定可导（如 $y=|x|$ 在 $x=0$ 处连续但不可导）。函数可导的充要条件是左导数与右导数均存在且相等。一阶微分具有形式不变性，即无论 $u$ 是自变量还是中间变量均有 $dy=f'(u)du$。",
+      "page": 2,
+      "blanks": [
+        {
+          "start": 24,
+          "end": 28,
+          "text": "充要条件",
+          "category": "高频定性",
+          "weight": 3,
+          "distractors": [
+            "充分不必要条件",
+            "必要不充分条件",
+            "既不充分也不必要"
+          ]
+        },
+        {
+          "start": 45,
+          "end": 50,
+          "text": "可导必连续",
+          "category": "逻辑关系",
+          "weight": 3,
+          "distractors": [
+            "连续必可导",
+            "有界必可导",
+            "可导必有极值"
+          ]
+        },
+        {
+          "start": 97,
+          "end": 110,
+          "text": "左导数与右导数均存在且相等",
+          "category": "高频定性",
+          "weight": 3,
+          "distractors": [
+            "左右极限存在且相等",
+            "函数值等于极限值",
+            "二阶导数存在"
+          ]
+        },
+        {
+          "start": 117,
+          "end": 122,
+          "text": "形式不变性",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "保号性",
+            "对称性",
+            "线性无关性"
+          ]
+        }
+      ],
+      "examTip": "高频对比：一元函数“可导 ⇔ 可微 ⇒ 连续”；注意二阶及高阶微分不再具有形式不变性！分段函数分界点必须用导数定义求左右导数。"
+    },
+    {
+      "id": "kp-1660",
+      "chapter": "第六章 数学1必背考点",
+      "section": "高数·一元微分",
+      "topic": "高阶导数与莱布尼茨公式",
+      "title": "常用n阶导数与莱布尼茨公式",
+      "content": "两函数乘积的 $n$ 阶导数由莱布尼茨公式给出：$(uv)^{(n)}=$ $\\sum_{k=0}^{n}C_n^k u^{(n-k)}v^{(k)}$ 。必背 $n$ 阶导数：$(\\sin x)^{(n)}=$ $\\sin\\left(x+\\frac{n\\pi}{2}\\right)$ ；$(e^{ax})^{(n)}=a^n e^{ax}$；$(\\ln(1+x))^{(n)}=$ $(-1)^{n-1}\\frac{(n-1)!}{(1+x)^n}$ 。",
+      "page": 2,
+      "blanks": [
+        {
+          "start": 38,
+          "end": 76,
+          "text": "$\\sum_{k=0}^{n}C_n^k u^{(n-k)}v^{(k)}$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$\\sum_{k=0}^{n} u^{(n-k)}v^{(k)}$",
+            "$u^{(n)}v+uv^{(n)}$",
+            "$\\sum_{k=0}^{n}(-1)^k C_n^k u^{(n-k)}v^{(k)}$"
+          ]
+        },
+        {
+          "start": 107,
+          "end": 142,
+          "text": "$\\sin\\left(x+\\frac{n\\pi}{2}\\right)$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$\\cos\\left(x+\\frac{n\\pi}{2}\\right)$",
+            "$\\sin(x+n\\pi)$",
+            "$(-1)^n\\sin x$"
+          ]
+        },
+        {
+          "start": 192,
+          "end": 226,
+          "text": "$(-1)^{n-1}\\frac{(n-1)!}{(1+x)^n}$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$(-1)^n\\frac{n!}{(1+x)^n}$",
+            "$\\frac{(n-1)!}{(1+x)^n}$",
+            "$(-1)^{n-1}\\frac{n!}{(1+x)^{n+1}}$"
+          ]
+        }
+      ],
+      "examTip": "考场妙招：遇到 $x^2 e^x$ 求 10 阶导数，把多项式 $x^2$ 设成 $v$，只需展开 $k=0,1,2$ 三项即可秒出答案（$k\\ge 3$ 时 $v^{(k)}=0$）。"
+    },
+    {
+      "id": "kp-1661",
+      "chapter": "第六章 数学1必背考点",
+      "section": "高数·一元微分",
+      "topic": "参数方程与对数求导法",
+      "title": "参数方程一二阶导数公式",
+      "content": "由参数方程 $x=\\varphi(t), y=\\psi(t)$ 确定的函数求导：一阶导数 $\\frac{dy}{dx}=$ $\\frac{\\psi'(t)}{\\varphi'(t)}$ ；二阶导数 $\\frac{d^2y}{dx^2}=\\frac{d}{dt}\\left(\\frac{dy}{dx}\\right)\\cdot\\frac{1}{\\varphi'(t)}=$ $\\frac{\\psi''(t)\\varphi'(t)-\\psi'(t)\\varphi''(t)}{[\\varphi'(t)]^3}$ 。幂指函数 $y=u(x)^{v(x)}$ 常用对数求导法。",
+      "page": 2,
+      "blanks": [
+        {
+          "start": 62,
+          "end": 92,
+          "text": "$\\frac{\\psi'(t)}{\\varphi'(t)}$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$\\frac{\\varphi'(t)}{\\psi'(t)}$",
+            "$\\psi'(t)\\varphi'(t)$",
+            "$\\frac{\\psi''(t)}{\\varphi''(t)}$"
+          ]
+        },
+        {
+          "start": 185,
+          "end": 252,
+          "text": "$\\frac{\\psi''(t)\\varphi'(t)-\\psi'(t)\\varphi''(t)}{[\\varphi'(t)]^3}$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$\\frac{\\psi''(t)}{\\varphi''(t)}$",
+            "$\\frac{\\psi''(t)\\varphi'(t)-\\psi'(t)\\varphi''(t)}{[\\varphi'(t)]^2}$",
+            "$\\frac{\\psi''(t)\\varphi'(t)+\\psi'(t)\\varphi''(t)}{[\\varphi'(t)]^3}$"
+          ]
+        },
+        {
+          "start": 277,
+          "end": 282,
+          "text": "对数求导法",
+          "category": "核心概念",
+          "weight": 2,
+          "distractors": [
+            "分部积分法",
+            "换元法",
+            "分离变量法"
+          ]
+        }
+      ],
+      "examTip": "高频巨坑：求参数方程二阶导数绝不是 $\\frac{\\psi''(t)}{\\varphi''(t)}$！一定要再乘 $\\frac{dt}{dx}=\\frac{1}{\\varphi'(t)}$，分母是 $[\\varphi'(t)]^3$！"
+    },
+    {
+      "id": "kp-1662",
+      "chapter": "第六章 数学1必背考点",
+      "section": "高数·一元微分",
+      "topic": "费马引理与罗尔定理",
+      "title": "费马引理与罗尔中值定理",
+      "content": "费马引理：若 $f(x)$ 在 $x_0$ 处可导且取极值，则必有 $f'(x_0)=0$（驻点）。罗尔定理：若 $f(x)$ 在 $[a,b]$ 连续、在 $(a,b)$ 可导且 $f(a)=f(b)$，则至少存在一点 $\\xi\\in(a,b)$ 使 $f'(\\xi)=0$。",
+      "page": 3,
+      "blanks": [
+        {
+          "start": 34,
+          "end": 45,
+          "text": "$f'(x_0)=0$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$f''(x_0)=0$",
+            "$f(x_0)=0$",
+            "$f'(x_0)>0$"
+          ]
+        },
+        {
+          "start": 91,
+          "end": 102,
+          "text": "$f(a)=f(b)$",
+          "category": "逻辑关系",
+          "weight": 3,
+          "distractors": [
+            "$f(a)f(b)<0$",
+            "$f'(a)=f'(b)$",
+            "$f(a)=-f(b)$"
+          ]
+        },
+        {
+          "start": 127,
+          "end": 138,
+          "text": "$f'(\\xi)=0$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$f(\\xi)=0$",
+            "$f''(\\xi)=0$",
+            "$f'(\\xi)=1$"
+          ]
+        }
+      ],
+      "examTip": "易错辨析：驻点不一定是极值点（如 $y=x^3$ 在 $x=0$），极值点也不一定是驻点（还可能是不可导点，如 $y=|x|$ 在 $x=0$）。"
+    },
+    {
+      "id": "kp-1663",
+      "chapter": "第六章 数学1必背考点",
+      "section": "高数·一元微分",
+      "topic": "拉格朗日与柯西中值定理",
+      "title": "拉格朗日中值定理与柯西中值定理",
+      "content": "拉格朗日中值定理：若 $f(x)$ 在 $[a,b]$ 连续、$(a,b)$ 可导，则存在 $\\xi\\in(a,b)$ 使 $f(b)-f(a)=$ $f'(\\xi)(b-a)$ 。柯西中值定理：若 $f,g$ 在 $[a,b]$ 连续、$(a,b)$ 可导且 $g'(x)\\neq 0$，则存在 $\\xi\\in(a,b)$ 使 $\\frac{f(b)-f(a)}{g(b)-g(a)}=$ $\\frac{f'(\\xi)}{g'(\\xi)}$ 。",
+      "page": 3,
+      "blanks": [
+        {
+          "start": 75,
+          "end": 89,
+          "text": "$f'(\\xi)(b-a)$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$f(\\xi)(b-a)$",
+            "$f''(\\xi)(b-a)$",
+            "$\\frac{f'(\\xi)}{b-a}$"
+          ]
+        },
+        {
+          "start": 131,
+          "end": 144,
+          "text": "$g'(x)\\neq 0$",
+          "category": "逻辑关系",
+          "weight": 3,
+          "distractors": [
+            "$g(x)\\neq 0$",
+            "$f'(x)\\neq 0$",
+            "$g(a)=g(b)$"
+          ]
+        },
+        {
+          "start": 196,
+          "end": 221,
+          "text": "$\\frac{f'(\\xi)}{g'(\\xi)}$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$\\frac{f(\\xi)}{g(\\xi)}$",
+            "$\\frac{g'(\\xi)}{f'(\\xi)}$",
+            "$f'(\\xi)g'(\\xi)$"
+          ]
+        }
+      ],
+      "examTip": "推论必记：若区间内恒有 $f'(x)=0$，则 $f(x)$ 必为常数；拉格朗日定理常用于证明含 $f(b)-f(a)$ 的不等式（如 $\\sin x < x$）。"
+    },
+    {
+      "id": "kp-1664",
+      "chapter": "第六章 数学1必背考点",
+      "section": "高数·一元微分",
+      "topic": "常用麦克劳林展开式",
+      "title": "五大必背麦克劳林泰勒展开式",
+      "content": "必背麦克劳林展开：$e^x=$ $1+x+\\frac{x^2}{2!}+\\cdots+\\frac{x^n}{n!}+o(x^n)$ ；$\\sin x=$ $x-\\frac{x^3}{3!}+\\frac{x^5}{5!}+o(x^5)$ ；$\\cos x=$ $1-\\frac{x^2}{2!}+\\frac{x^4}{4!}+o(x^4)$ ；$\\ln(1+x)=$ $x-\\frac{x^2}{2}+\\frac{x^3}{3}+o(x^3)$ ；$\\frac{1}{1-x}=1+x+x^2+\\cdots+x^n+o(x^n)$。",
+      "page": 3,
+      "blanks": [
+        {
+          "start": 77,
+          "end": 117,
+          "text": "$x-\\frac{x^3}{3!}+\\frac{x^5}{5!}+o(x^5)$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$x+\\frac{x^3}{3!}+\\frac{x^5}{5!}+o(x^5)$",
+            "$1-\\frac{x^2}{2!}+\\frac{x^4}{4!}+o(x^4)$",
+            "$x-\\frac{x^3}{3}+\\frac{x^5}{5}+o(x^5)$"
+          ]
+        },
+        {
+          "start": 129,
+          "end": 169,
+          "text": "$1-\\frac{x^2}{2!}+\\frac{x^4}{4!}+o(x^4)$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$1+\\frac{x^2}{2!}+\\frac{x^4}{4!}+o(x^4)$",
+            "$1-\\frac{x^2}{2}+\\frac{x^4}{4}+o(x^4)$",
+            "$x-\\frac{x^3}{3!}+o(x^3)$"
+          ]
+        },
+        {
+          "start": 183,
+          "end": 221,
+          "text": "$x-\\frac{x^2}{2}+\\frac{x^3}{3}+o(x^3)$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$x-\\frac{x^2}{2!}+\\frac{x^3}{3!}+o(x^3)$",
+            "$x+\\frac{x^2}{2}+\\frac{x^3}{3}+o(x^3)$",
+            "$1+x-\\frac{x^2}{2}+o(x^2)$"
+          ]
+        }
+      ],
+      "examTip": "易混对比：$\\sin x, \\cos x, e^x$ 分母都有阶乘（$n!$），而 $\\ln(1+x)$ 和 $\\arctan x=x-\\frac{x^3}{3}+\\frac{x^5}{5}-\\cdots$ 分母没有阶乘！"
+    },
+    {
+      "id": "kp-1665",
+      "chapter": "第六章 数学1必背考点",
+      "section": "高数·一元微分",
+      "topic": "极值、凹凸性与拐点",
+      "title": "极值二阶判定法与拐点判定",
+      "content": "极值第二充分条件：若 $f'(x_0)=0$ 且 $f''(x_0)>0$，则 $x_0$ 为极小值点；若 $f''(x_0)<0$，则为极大值点。凹凸性：区间内 $f''(x)>0$ 曲线向上凹，$f''(x)<0$ 曲线向上凸。拐点要求二阶导数在其两侧异号（$f''(x_0)=0$ 或不存在的点只是可能拐点）。",
+      "page": 3,
+      "blanks": [
+        {
+          "start": 47,
+          "end": 51,
+          "text": "极小值点",
+          "category": "高频定性",
+          "weight": 3,
+          "distractors": [
+            "极大值点",
+            "拐点",
+            "非极值点"
+          ]
+        },
+        {
+          "start": 69,
+          "end": 73,
+          "text": "极大值点",
+          "category": "高频定性",
+          "weight": 3,
+          "distractors": [
+            "极小值点",
+            "拐点",
+            "最小值点"
+          ]
+        },
+        {
+          "start": 124,
+          "end": 130,
+          "text": "在其两侧异号",
+          "category": "逻辑关系",
+          "weight": 3,
+          "distractors": [
+            "在该点等于零即可",
+            "一阶导数等于零",
+            "两侧同号"
+          ]
+        }
+      ],
+      "examTip": "易错反考：$y=x^4$ 在 $x=0$ 处 $f''(0)=0$，但两侧 $f''(x)=12x^2>0$ 同号，所以 $(0,0)$ 不是拐点而是极小值点！注意拐点要写成坐标 $(x_0, f(x_0))$。"
+    },
+    {
+      "id": "kp-1666",
+      "chapter": "第六章 数学1必背考点",
+      "section": "高数·一元微分",
+      "topic": "曲线的渐近线",
+      "title": "水平、铅直与斜渐近线求法",
+      "content": "曲线 $y=f(x)$ 的三类渐近线：若 $\\lim_{x\\to x_0}f(x)=\\infty$，则 $x=x_0$ 为铅直渐近线；若 $\\lim_{x\\to\\infty}f(x)=C$，则 $y=C$ 为水平渐近线；若 $k=\\lim_{x\\to\\infty}\\frac{f(x)}{x}$ 且 $b=\\lim_{x\\to\\infty}[f(x)-kx]$ 存在，则 $y=kx+b$ 为斜渐近线。",
+      "page": 3,
+      "blanks": [
+        {
+          "start": 61,
+          "end": 66,
+          "text": "铅直渐近线",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "水平渐近线",
+            "斜渐近线",
+            "法线"
+          ]
+        },
+        {
+          "start": 104,
+          "end": 109,
+          "text": "水平渐近线",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "铅直渐近线",
+            "斜渐近线",
+            "切线"
+          ]
+        },
+        {
+          "start": 112,
+          "end": 147,
+          "text": "$k=\\lim_{x\\to\\infty}\\frac{f(x)}{x}$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$k=\\lim_{x\\to\\infty}f'(x)$",
+            "$k=\\lim_{x\\to 0}\\frac{f(x)}{x}$",
+            "$k=\\lim_{x\\to\\infty}xf(x)$"
+          ]
+        },
+        {
+          "start": 150,
+          "end": 180,
+          "text": "$b=\\lim_{x\\to\\infty}[f(x)-kx]$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$b=\\lim_{x\\to\\infty}[f(x)+kx]$",
+            "$b=\\lim_{x\\to 0}[f(x)-kx]$",
+            "$b=\\lim_{x\\to\\infty}\\frac{f(x)}{k}$"
+          ]
+        }
+      ],
+      "examTip": "考场高频坑：求水平或斜渐近线时，$x\\to +\\infty$ 和 $x\\to -\\infty$ 要分别看（尤其含 $e^x, \\arctan x, \\sqrt{x^2}$ 时）；同一方向有水平渐近线就不可能有斜渐近线。"
+    },
+    {
+      "id": "kp-1667",
+      "chapter": "第六章 数学1必背考点",
+      "section": "高数·一元微分",
+      "topic": "弧微分、曲率与曲率半径",
+      "title": "弧微分、曲率及曲率半径公式",
+      "content": "平面曲线 $y=f(x)$ 的弧微分 $ds=$ $\\sqrt{1+y'^2}\\,dx$ ；曲率计算公式 $K=$ $\\frac{|y''|}{(1+y'^2)^{\\frac{3}{2}}}$ ；曲率半径 $R=$ $\\frac{1}{K}$ （直线的曲率为 $0$，半径为 $a$ 的圆曲率恒为 $\\frac{1}{a}$）。",
+      "page": 3,
+      "blanks": [
+        {
+          "start": 25,
+          "end": 44,
+          "text": "$\\sqrt{1+y'^2}\\,dx$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$\\sqrt{1+y''^2}\\,dx$",
+            "$(1+y'^2)\\,dx$",
+            "$\\sqrt{1-y'^2}\\,dx$"
+          ]
+        },
+        {
+          "start": 58,
+          "end": 96,
+          "text": "$\\frac{|y''|}{(1+y'^2)^{\\frac{3}{2}}}$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$\\frac{|y''|}{\\sqrt{1+y'^2}}$",
+            "$\\frac{|y'|}{(1+y''^2)^{\\frac{3}{2}}}$",
+            "$\\frac{y''}{1+y'^2}$"
+          ]
+        },
+        {
+          "start": 108,
+          "end": 121,
+          "text": "$\\frac{1}{K}$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$K^2$",
+            "$\\sqrt{K}$",
+            "$2K$"
+          ]
+        }
+      ],
+      "examTip": "注意分母指数是 $\\frac{3}{2}$ 次方！若是参数方程 $x(t),y(t)$，曲率公式为 $K=\\frac{|x'y''-x''y'|}{(x'^2+y'^2)^{3/2}}$。"
+    },
+    {
+      "id": "kp-1668",
+      "chapter": "第六章 数学1必背考点",
+      "section": "高数·一元积分",
+      "topic": "高频易错基本积分公式",
+      "title": "含平方和差与正割的必背不定积分",
+      "content": "必背基本积分：$\\int\\frac{dx}{a^2+x^2}=$ $\\frac{1}{a}\\arctan\\frac{x}{a}+C$ ；$\\int\\frac{dx}{\\sqrt{a^2-x^2}}=$ $\\arcsin\\frac{x}{a}+C$ ；$\\int\\frac{dx}{x^2-a^2}=$ $\\frac{1}{2a}\\ln\\left|\\frac{x-a}{x+a}\\right|+C$ ；$\\int\\frac{dx}{\\sqrt{x^2\\pm a^2}}=\\ln\\left|x+\\sqrt{x^2\\pm a^2}\\right|+C$；$\\int\\sec x\\,dx=$ $\\ln|\\sec x+\\tan x|+C$ 。",
+      "page": 3,
+      "blanks": [
+        {
+          "start": 33,
+          "end": 66,
+          "text": "$\\frac{1}{a}\\arctan\\frac{x}{a}+C$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$\\arctan\\frac{x}{a}+C$",
+            "$\\frac{1}{2a}\\arctan\\frac{x}{a}+C$",
+            "$\\frac{1}{a}\\arcsin\\frac{x}{a}+C$"
+          ]
+        },
+        {
+          "start": 101,
+          "end": 123,
+          "text": "$\\arcsin\\frac{x}{a}+C$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$\\frac{1}{a}\\arcsin\\frac{x}{a}+C$",
+            "$\\arctan\\frac{x}{a}+C$",
+            "$-\\arccos\\frac{x}{a}+C$"
+          ]
+        },
+        {
+          "start": 151,
+          "end": 198,
+          "text": "$\\frac{1}{2a}\\ln\\left|\\frac{x-a}{x+a}\\right|+C$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$\\frac{1}{a}\\ln\\left|\\frac{x-a}{x+a}\\right|+C$",
+            "$\\frac{1}{2a}\\ln\\left|\\frac{x+a}{x-a}\\right|+C$",
+            "$\\frac{1}{2a}\\ln|x^2-a^2|+C$"
+          ]
+        },
+        {
+          "start": 291,
+          "end": 313,
+          "text": "$\\ln|\\sec x+\\tan x|+C$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$\\ln|\\csc x-\\cot x|+C$",
+            "$\\sec x\\tan x+C$",
+            "$\\ln|\\sin x+\\cos x|+C$"
+          ]
+        }
+      ],
+      "examTip": "最易丢系数对比：$\\arctan$ 前有 $\\frac{1}{a}$，而 $\\arcsin$ 前没有 $\\frac{1}{a}$！另外 $\\int\\frac{dx}{a^2-x^2}=\\frac{1}{2a}\\ln\\left|\\frac{a+x}{a-x}\\right|+C$。"
+    },
+    {
+      "id": "kp-1669",
+      "chapter": "第六章 数学1必背考点",
+      "section": "高数·一元积分",
+      "topic": "分部积分法与选u口诀",
+      "title": "分部积分公式与反对幂指三顺序",
+      "content": "分部积分公式：$\\int u\\,dv=$ $uv-\\int v\\,du$ 。将易积分的部分凑成 $dv$、把难积分的部分留在 $u$，选 $u$ 的优先级口诀为“反对幂指三”（反三角、对数、幂函数、指数、三角函数；越靠后越优先凑进 $dv$）。",
+      "page": 3,
+      "blanks": [
+        {
+          "start": 21,
+          "end": 36,
+          "text": "$uv-\\int v\\,du$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$uv+\\int v\\,du$",
+            "$u'v-\\int v\\,du$",
+            "$uv-\\int u\\,dv$"
+          ]
+        },
+        {
+          "start": 81,
+          "end": 86,
+          "text": "反对幂指三",
+          "category": "高频定性",
+          "weight": 3,
+          "distractors": [
+            "指三幂对反",
+            "幂对反三指",
+            "三指幂反导"
+          ]
+        },
+        {
+          "start": 111,
+          "end": 120,
+          "text": "优先凑进 $dv$",
+          "category": "逻辑关系",
+          "weight": 3,
+          "distractors": [
+            "优先留作 $u$",
+            "必须先求导",
+            "直接消去"
+          ]
+        }
+      ],
+      "examTip": "如 $\\int x\\ln x\\,dx$：对数在前幂在后，故把 $x\\,dx$ 凑成 $d(\\frac{1}{2}x^2)$；表格法可秒算 $\\int P_n(x)e^{ax}dx$。"
+    },
+    {
+      "id": "kp-1670",
+      "chapter": "第六章 数学1必背考点",
+      "section": "高数·一元积分",
+      "topic": "变上限积分求导公式",
+      "title": "含变上下限积分的求导法则",
+      "content": "若 $f(t)$ 连续、$\\varphi(x),\\psi(x)$ 可导，则变限积分求导公式为：$\\frac{d}{dx}\\int_{\\varphi(x)}^{\\psi(x)} f(t)\\,dt=$ $f(\\psi(x))\\psi'(x)-f(\\varphi(x))\\varphi'(x)$ 。特别地，若被积函数含 $x$，必须先通过换元或拆分把 $x$ 移出积分号外再求导。",
+      "page": 3,
+      "blanks": [
+        {
+          "start": 99,
+          "end": 144,
+          "text": "$f(\\psi(x))\\psi'(x)-f(\\varphi(x))\\varphi'(x)$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$f(\\psi(x))-f(\\varphi(x))$",
+            "$f(\\psi(x))\\psi'(x)+f(\\varphi(x))\\varphi'(x)$",
+            "$f'(\\psi(x))\\psi'(x)-f'(\\varphi(x))\\varphi'(x)$"
+          ]
+        },
+        {
+          "start": 177,
+          "end": 186,
+          "text": "移出积分号外再求导",
+          "category": "高频定性",
+          "weight": 3,
+          "distractors": [
+            "直接代入上下限",
+            "把 $x$ 当常量忽略",
+            "对 $t$ 求偏导"
+          ]
+        }
+      ],
+      "examTip": "文职高频计算题：常把变上限积分放进 $\\frac{0}{0}$ 极限的分子里，直接用洛必达法则配合此公式一步秒杀！"
+    },
+    {
+      "id": "kp-1671",
+      "chapter": "第六章 数学1必背考点",
+      "section": "高数·一元积分",
+      "topic": "定积分对称性与华里士公式",
+      "title": "奇偶对称性与华里士点火公式",
+      "content": "对称区间 $[-a,a]$ 上，奇函数定积分为 $0$ ，偶函数为 $2\\int_0^a f(x)dx$ 。华里士（点火）公式：$\\int_0^{\\frac{\\pi}{2}}\\sin^n x\\,dx=\\int_0^{\\frac{\\pi}{2}}\\cos^n x\\,dx$，当 $n$ 为偶数时等于 $\\frac{n-1}{n}\\cdot\\frac{n-3}{n-2}\\cdots\\frac{1}{2}\\cdot\\frac{\\pi}{2}$ ，当 $n$ 为奇数时末项乘 $1$ 。",
+      "page": 3,
+      "blanks": [
+        {
+          "start": 24,
+          "end": 27,
+          "text": "$0$",
+          "category": "时间数字",
+          "weight": 3,
+          "distractors": [
+            "$1$",
+            "$2a$",
+            "$\\pi$"
+          ]
+        },
+        {
+          "start": 149,
+          "end": 219,
+          "text": "$\\frac{n-1}{n}\\cdot\\frac{n-3}{n-2}\\cdots\\frac{1}{2}\\cdot\\frac{\\pi}{2}$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$\\frac{n-1}{n}\\cdots\\frac{1}{2}\\cdot\\pi$",
+            "$\\frac{n}{n-1}\\cdots\\frac{1}{2}\\cdot\\frac{\\pi}{2}$",
+            "$\\frac{1}{n}\\cdot\\frac{\\pi}{2}$"
+          ]
+        },
+        {
+          "start": 235,
+          "end": 238,
+          "text": "$1$",
+          "category": "时间数字",
+          "weight": 3,
+          "distractors": [
+            "$\\frac{\\pi}{2}$",
+            "$2$",
+            "$0$"
+          ]
+        }
+      ],
+      "examTip": "常用结论秒记：$\\int_0^\\pi x f(\\sin x)dx=\\frac{\\pi}{2}\\int_0^\\pi f(\\sin x)dx$；周期函数在任意一个周期 $[a,a+T]$ 上的定积分都相等。"
+    },
+    {
+      "id": "kp-1672",
+      "chapter": "第六章 数学1必背考点",
+      "section": "高数·一元积分",
+      "topic": "广义积分（反常积分）敛散性",
+      "title": "两类标尺反常积分的敛散判别",
+      "content": "无穷区间反常积分 $\\int_1^{+\\infty}\\frac{dx}{x^p}$ 收敛的充要条件是 $p>1$ （$p\\le 1$ 发散）；无界函数瑕积分 $\\int_0^1\\frac{dx}{x^p}$（或 $\\int_a^b\\frac{dx}{(x-a)^p}$）收敛的充要条件是 $p<1$ （$p\\ge 1$ 发散）。",
+      "page": 3,
+      "blanks": [
+        {
+          "start": 51,
+          "end": 56,
+          "text": "$p>1$",
+          "category": "逻辑关系",
+          "weight": 3,
+          "distractors": [
+            "$p<1$",
+            "$p\\ge 1$",
+            "$p>0$"
+          ]
+        },
+        {
+          "start": 144,
+          "end": 149,
+          "text": "$p<1$",
+          "category": "逻辑关系",
+          "weight": 3,
+          "distractors": [
+            "$p>1$",
+            "$p\\le 1$",
+            "$p>0$"
+          ]
+        }
+      ],
+      "examTip": "极易记反口诀：“无穷大要大（$p>1$），零点瑕点要小（$p<1$）”；特别地，$p=1$ 时两类积分全部发散！"
+    },
+    {
+      "id": "kp-1673",
+      "chapter": "第六章 数学1必背考点",
+      "section": "高数·一元积分",
+      "topic": "定积分几何应用（面积与体积）",
+      "title": "极坐标面积与旋转体体积公式",
+      "content": "极坐标曲线 $r=r(\\theta)$（$\\alpha\\le\\theta\\le\\beta$）围成扇形面积 $A=$ $\\frac{1}{2}\\int_\\alpha^\\beta r^2(\\theta)\\,d\\theta$ 。曲线 $y=f(x)$ 在 $[a,b]$（$a\\ge 0$）绕 $x$ 轴旋转体积 $V_x=$ $\\pi\\int_a^b y^2\\,dx$ ；绕 $y$ 轴旋转的柱壳法体积 $V_y=$ $2\\pi\\int_a^b x|y|\\,dx$ 。",
+      "page": 3,
+      "blanks": [
+        {
+          "start": 58,
+          "end": 109,
+          "text": "$\\frac{1}{2}\\int_\\alpha^\\beta r^2(\\theta)\\,d\\theta$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$\\int_\\alpha^\\beta r^2(\\theta)\\,d\\theta$",
+            "$\\frac{1}{2}\\int_\\alpha^\\beta r(\\theta)\\,d\\theta$",
+            "$\\pi\\int_\\alpha^\\beta r^2(\\theta)\\,d\\theta$"
+          ]
+        },
+        {
+          "start": 161,
+          "end": 182,
+          "text": "$\\pi\\int_a^b y^2\\,dx$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$2\\pi\\int_a^b y^2\\,dx$",
+            "$\\pi\\int_a^b y\\,dx$",
+            "$\\frac{\\pi}{2}\\int_a^b y^2\\,dx$"
+          ]
+        },
+        {
+          "start": 207,
+          "end": 230,
+          "text": "$2\\pi\\int_a^b x|y|\\,dx$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$\\pi\\int_a^b x|y|\\,dx$",
+            "$2\\pi\\int_a^b x^2|y|\\,dx$",
+            "$\\pi\\int_a^b x^2\\,dx$"
+          ]
+        }
+      ],
+      "examTip": "柱壳法（套筒法）求绕 $y$ 轴或绕直线 $x=c$ 旋转体体积超级省事，绕 $x=c$ 时把 $x$ 换为 $|x-c|$ 即可。"
+    },
+    {
+      "id": "kp-1674",
+      "chapter": "第六章 数学1必背考点",
+      "section": "高数·一元积分",
+      "topic": "弧长与旋转体侧面积",
+      "title": "平面曲线弧长与旋转体侧面积公式",
+      "content": "曲线弧长公式：直角坐标 $s=\\int_a^b\\sqrt{1+y'^2}\\,dx$；参数方程 $s=$ $\\int_\\alpha^\\beta\\sqrt{x'^2+y'^2}\\,dt$ ；极坐标 $s=$ $\\int_\\alpha^\\beta\\sqrt{r^2+r'^2}\\,d\\theta$ 。曲线 $y=f(x)$ 绕 $x$ 轴旋转所得侧面积 $S_x=$ $2\\pi\\int_a^b |y|\\sqrt{1+y'^2}\\,dx$ 。",
+      "page": 3,
+      "blanks": [
+        {
+          "start": 52,
+          "end": 91,
+          "text": "$\\int_\\alpha^\\beta\\sqrt{x'^2+y'^2}\\,dt$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$\\int_\\alpha^\\beta\\sqrt{x^2+y^2}\\,dt$",
+            "$\\int_\\alpha^\\beta(x'+y')\\,dt$",
+            "$\\int_\\alpha^\\beta\\sqrt{1+y'^2}\\,dt$"
+          ]
+        },
+        {
+          "start": 102,
+          "end": 145,
+          "text": "$\\int_\\alpha^\\beta\\sqrt{r^2+r'^2}\\,d\\theta$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$\\int_\\alpha^\\beta\\sqrt{1+r'^2}\\,d\\theta$",
+            "$\\frac{1}{2}\\int_\\alpha^\\beta r^2\\,d\\theta$",
+            "$\\int_\\alpha^\\beta r\\sqrt{1+r'^2}\\,d\\theta$"
+          ]
+        },
+        {
+          "start": 181,
+          "end": 216,
+          "text": "$2\\pi\\int_a^b |y|\\sqrt{1+y'^2}\\,dx$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$\\pi\\int_a^b y^2\\sqrt{1+y'^2}\\,dx$",
+            "$2\\pi\\int_a^b |y|\\,dx$",
+            "$\\pi\\int_a^b |y|\\sqrt{1+y'^2}\\,dx$"
+          ]
+        }
+      ],
+      "examTip": "记住极坐标弧微分 $ds=\\sqrt{r^2+r'^2}\\,d\\theta$（别错写成 $\\sqrt{1+r'^2}$），侧面积就是 $2\\pi|y|\\,ds$ 的积分！"
+    },
+    {
+      "id": "kp-1675",
+      "chapter": "第六章 数学1必背考点",
+      "section": "高数·一元积分",
+      "topic": "积分中值定理与可积条件",
+      "title": "定积分可积充分条件与积分中值定理",
+      "content": "定积分可积的三大充分条件：闭区间上连续、有界且只有有限个间断点、单调有界（注意可积的必要条件是函数必有界）。积分中值定理：若 $f(x)$ 在 $[a,b]$ 连续，则存在 $\\xi\\in[a,b]$ 使 $\\int_a^b f(x)\\,dx=$ $f(\\xi)(b-a)$ 。",
+      "page": 3,
+      "blanks": [
+        {
+          "start": 23,
+          "end": 31,
+          "text": "只有有限个间断点",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "不能有任何间断点",
+            "必须有原函数",
+            "必须单调递增"
+          ]
+        },
+        {
+          "start": 47,
+          "end": 52,
+          "text": "函数必有界",
+          "category": "高频定性",
+          "weight": 3,
+          "distractors": [
+            "函数必连续",
+            "函数必可导",
+            "函数必单调"
+          ]
+        },
+        {
+          "start": 124,
+          "end": 137,
+          "text": "$f(\\xi)(b-a)$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$f'(\\xi)(b-a)$",
+            "$\\frac{f(\\xi)}{b-a}$",
+            "$f(\\xi)(a-b)$"
+          ]
+        }
+      ],
+      "examTip": "常考概念辨析：原函数存在（不一定有界）与定积分可积（必有界）互不蕴含，但连续函数既一定有原函数又一定可积。"
+    },
+    {
+      "id": "kp-1676",
+      "chapter": "第六章 数学1必背考点",
+      "section": "高数·向量与解析几何",
+      "topic": "向量点积、叉积与混合积",
+      "title": "数量积、向量积与混合积的几何判定",
+      "content": "向量数量积 $\\vec{a}\\cdot\\vec{b}=|\\vec{a}||\\vec{b}|\\cos\\theta$，两非零向量垂直的充要条件是 $\\vec{a}\\cdot\\vec{b}=0$ ；向量积模长 $|\\vec{a}\\times\\vec{b}|=|\\vec{a}||\\vec{b}|\\sin\\theta$（等于平行四边形面积），平行的充要条件是 $\\vec{a}\\times\\vec{b}=\\vec{0}$ ；三向量共面的充要条件是混合积 $[\\vec{a}\\vec{b}\\vec{c}]=(\\vec{a}\\times\\vec{b})\\cdot\\vec{c}=0$ 。",
+      "page": 3,
+      "blanks": [
+        {
+          "start": 71,
+          "end": 94,
+          "text": "$\\vec{a}\\cdot\\vec{b}=0$",
+          "category": "逻辑关系",
+          "weight": 3,
+          "distractors": [
+            "$\\vec{a}\\times\\vec{b}=\\vec{0}$",
+            "$\\vec{a}\\cdot\\vec{b}=1$",
+            "$|\\vec{a}|=|\\vec{b}|$"
+          ]
+        },
+        {
+          "start": 176,
+          "end": 206,
+          "text": "$\\vec{a}\\times\\vec{b}=\\vec{0}$",
+          "category": "逻辑关系",
+          "weight": 3,
+          "distractors": [
+            "$\\vec{a}\\cdot\\vec{b}=0$",
+            "$\\vec{a}+\\vec{b}=\\vec{0}$",
+            "$|\\vec{a}\\times\\vec{b}|=1$"
+          ]
+        },
+        {
+          "start": 219,
+          "end": 222,
+          "text": "混合积",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "数量积",
+            "方向余弦",
+            "模长和"
+          ]
+        }
+      ],
+      "examTip": "注意叉积满足反交换律 $\\vec{b}\\times\\vec{a}=-\\vec{a}\\times\\vec{b}$，且同时垂直于 $\\vec{a}$ 和 $\\vec{b}$（求公垂向量、平面法向量必备工具）。"
+    },
+    {
+      "id": "kp-1677",
+      "chapter": "第六章 数学1必背考点",
+      "section": "高数·向量与解析几何",
+      "topic": "方向余弦与投影",
+      "title": "向量的方向余弦与轴上投影",
+      "content": "非零向量 $\\vec{a}=(a_x,a_y,a_z)$ 的方向余弦为 $\\cos\\alpha=\\frac{a_x}{|\\vec{a}|},\\cos\\beta=\\frac{a_y}{|\\vec{a}|},\\cos\\gamma=\\frac{a_z}{|\\vec{a}|}$，满足恒等式 $\\cos^2\\alpha+\\cos^2\\beta+\\cos^2\\gamma=$ $1$ ；单位向量 $\\vec{e}_a=(\\cos\\alpha,\\cos\\beta,\\cos\\gamma)$。向量 $\\vec{b}$ 在非零向量 $\\vec{a}$ 上的投影为 $\\operatorname{Prj}_{\\vec{a}}\\vec{b}=$ $\\frac{\\vec{a}\\cdot\\vec{b}}{|\\vec{a}|}$ 。",
+      "page": 3,
+      "blanks": [
+        {
+          "start": 183,
+          "end": 186,
+          "text": "$1$",
+          "category": "时间数字",
+          "weight": 3,
+          "distractors": [
+            "$0$",
+            "$3$",
+            "$\\sqrt{3}$"
+          ]
+        },
+        {
+          "start": 313,
+          "end": 352,
+          "text": "$\\frac{\\vec{a}\\cdot\\vec{b}}{|\\vec{a}|}$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$\\frac{\\vec{a}\\cdot\\vec{b}}{|\\vec{b}|}$",
+            "$\\frac{|\\vec{a}\\times\\vec{b}|}{|\\vec{a}|}$",
+            "$\\frac{\\vec{a}\\cdot\\vec{b}}{|\\vec{a}||\\vec{b}|}$"
+          ]
+        }
+      ],
+      "examTip": "投影是标量（可正可负），记住“在谁上投影，分母就是谁的模长”。"
+    },
+    {
+      "id": "kp-1678",
+      "chapter": "第六章 数学1必背考点",
+      "section": "高数·向量与解析几何",
+      "topic": "平面方程与点面距离",
+      "title": "空间平面方程与点到平面的距离公式",
+      "content": "过点 $M_0(x_0,y_0,z_0)$、法向量 $\\vec{n}=(A,B,C)$ 的平面点法式方程为 $A(x-x_0)+B(y-y_0)+C(z-z_0)=0$；截距式为 $\\frac{x}{a}+\\frac{y}{b}+\\frac{z}{c}=1$。点 $(x_0,y_0,z_0)$ 到平面 $Ax+By+Cz+D=0$ 的距离公式为 $d=$ $\\frac{|Ax_0+By_0+Cz_0+D|}{\\sqrt{A^2+B^2+C^2}}$ 。",
+      "page": 3,
+      "blanks": [
+        {
+          "start": 22,
+          "end": 25,
+          "text": "法向量",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "方向向量",
+            "切向量",
+            "梯度向量"
+          ]
+        },
+        {
+          "start": 179,
+          "end": 226,
+          "text": "$\\frac{|Ax_0+By_0+Cz_0+D|}{\\sqrt{A^2+B^2+C^2}}$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$\\frac{|Ax_0+By_0+Cz_0+D|}{A^2+B^2+C^2}$",
+            "$\\frac{Ax_0+By_0+Cz_0}{\\sqrt{A^2+B^2+C^2}}$",
+            "$\\frac{|D|}{\\sqrt{A^2+B^2+C^2}}$"
+          ]
+        }
+      ],
+      "examTip": "平面缺哪一项就平行于哪条轴（如 $Ax+By+D=0$ 平行于 $z$ 轴）；常数项 $D=0$ 表示平面过原点。"
+    },
+    {
+      "id": "kp-1679",
+      "chapter": "第六章 数学1必背考点",
+      "section": "高数·向量与解析几何",
+      "topic": "空间直线与点线/异面直线距离",
+      "title": "空间直线对称式与点到直线距离",
+      "content": "过点 $M_0(x_0,y_0,z_0)$、方向向量 $\\vec{s}=(m,n,p)$ 的直线对称式方程为 $\\frac{x-x_0}{m}=\\frac{y-y_0}{n}=\\frac{z-z_0}{p}$。点 $M_1$ 到该直线的距离为 $d=$ $\\frac{|\\overrightarrow{M_0M_1}\\times\\vec{s}|}{|\\vec{s}|}$ ；两异面直线（过 $M_1,M_2$，方向 $\\vec{s}_1,\\vec{s}_2$）间距离为 $d=$ $\\frac{|(\\overrightarrow{M_1M_2},\\vec{s}_1,\\vec{s}_2)|}{|\\vec{s}_1\\times\\vec{s}_2|}$ 。",
+      "page": 3,
+      "blanks": [
+        {
+          "start": 127,
+          "end": 185,
+          "text": "$\\frac{|\\overrightarrow{M_0M_1}\\times\\vec{s}|}{|\\vec{s}|}$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$\\frac{|\\overrightarrow{M_0M_1}\\cdot\\vec{s}|}{|\\vec{s}|}$",
+            "$\\frac{|\\overrightarrow{M_0M_1}\\times\\vec{s}|}{|\\overrightarrow{M_0M_1}|}$",
+            "$|\\overrightarrow{M_0M_1}\\times\\vec{s}|$"
+          ]
+        },
+        {
+          "start": 240,
+          "end": 324,
+          "text": "$\\frac{|(\\overrightarrow{M_1M_2},\\vec{s}_1,\\vec{s}_2)|}{|\\vec{s}_1\\times\\vec{s}_2|}$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$\\frac{|\\overrightarrow{M_1M_2}\\cdot(\\vec{s}_1+\\vec{s}_2)|}{|\\vec{s}_1||\\vec{s}_2|}$",
+            "$\\frac{|\\vec{s}_1\\times\\vec{s}_2|}{|\\overrightarrow{M_1M_2}|}$",
+            "$\\frac{|\\overrightarrow{M_1M_2}\\cdot\\vec{s}_1|}{|\\vec{s}_2|}$"
+          ]
+        }
+      ],
+      "examTip": "几何理解秒记：点到直线距离 = 平行四边形面积除以底边长 $|\\vec{s}|$；异面直线距离 = 平行六面体体积除以底面积 $|\\vec{s}_1\\times\\vec{s}_2|$。"
+    },
+    {
+      "id": "kp-1680",
+      "chapter": "第六章 数学1必背考点",
+      "section": "高数·向量与解析几何",
+      "topic": "线面夹角与平面束方程",
+      "title": "直线与平面夹角及平面束方程",
+      "content": "两平面夹角余弦 $\\cos\\theta=\\frac{|\\vec{n}_1\\cdot\\vec{n}_2|}{|\\vec{n}_1||\\vec{n}_2|}$；而直线（方向 $\\vec{s}$）与平面（法向 $\\vec{n}$）的夹角 $\\varphi\\in[0,\\frac{\\pi}{2}]$ 满足正弦公式 $\\sin\\varphi=$ $\\frac{|\\vec{n}\\cdot\\vec{s}|}{|\\vec{n}||\\vec{s}|}$ 。过两相交平面交线的平面束方程为 $A_1x+B_1y+C_1z+D_1+\\lambda(A_2x+B_2y+C_2z+D_2)=0$（不含第二个平面）。",
+      "page": 3,
+      "blanks": [
+        {
+          "start": 153,
+          "end": 167,
+          "text": "$\\sin\\varphi=$",
+          "category": "高频定性",
+          "weight": 3,
+          "distractors": [
+            "$\\cos\\varphi=$",
+            "$\\tan\\varphi=$",
+            "$\\cot\\varphi=$"
+          ]
+        },
+        {
+          "start": 168,
+          "end": 218,
+          "text": "$\\frac{|\\vec{n}\\cdot\\vec{s}|}{|\\vec{n}||\\vec{s}|}$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$\\frac{|\\vec{n}\\times\\vec{s}|}{|\\vec{n}||\\vec{s}|}$",
+            "$\\frac{\\vec{n}\\cdot\\vec{s}}{|\\vec{n}|^2}$",
+            "$\\frac{|\\vec{n}\\cdot\\vec{s}|}{|\\vec{n}|+|\\vec{s}|}$"
+          ]
+        },
+        {
+          "start": 287,
+          "end": 294,
+          "text": "不含第二个平面",
+          "category": "高频定性",
+          "weight": 3,
+          "distractors": [
+            "不含第一个平面",
+            "包含全部平面",
+            "仅表示垂直平面"
+          ]
+        }
+      ],
+      "examTip": "头号易错：线线角、面面角都用 $\\cos$，唯有线面角用 $\\sin$！线面平行是 $\\vec{s}\\cdot\\vec{n}=0$，线面垂直是 $\\vec{s}\\parallel\\vec{n}$。"
+    },
+    {
+      "id": "kp-1681",
+      "chapter": "第六章 数学1必背考点",
+      "section": "高数·向量与解析几何",
+      "topic": "旋转曲面与常见二次曲面",
+      "title": "旋转曲面规律与六大常见二次曲面",
+      "content": "曲线 $f(y,z)=0$ 绕 $z$ 轴旋转一周所得旋转曲面方程为 $f\\left(\\pm\\sqrt{x^2+y^2},z\\right)=0$ （口诀：绕哪轴哪坐标不变，另一坐标换为其余两坐标平方和开根）。常见二次曲面：$\\frac{x^2}{a^2}+\\frac{y^2}{b^2}-\\frac{z^2}{c^2}=1$ 是单叶双曲面；右侧为 $-1$ 是双叶双曲面；$z=\\frac{x^2}{a^2}-\\frac{y^2}{b^2}$ 是双曲抛物面（马鞍面）。",
+      "page": 3,
+      "blanks": [
+        {
+          "start": 77,
+          "end": 85,
+          "text": "绕哪轴哪坐标不变",
+          "category": "高频定性",
+          "weight": 3,
+          "distractors": [
+            "绕哪轴哪坐标消去",
+            "三坐标同时平方",
+            "仅保留常数项"
+          ]
+        },
+        {
+          "start": 164,
+          "end": 169,
+          "text": "单叶双曲面",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "双叶双曲面",
+            "椭球面",
+            "椭圆抛物面"
+          ]
+        },
+        {
+          "start": 180,
+          "end": 185,
+          "text": "双叶双曲面",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "单叶双曲面",
+            "二次锥面",
+            "双曲抛物面"
+          ]
+        },
+        {
+          "start": 223,
+          "end": 233,
+          "text": "双曲抛物面（马鞍面）",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "椭圆抛物面",
+            "单叶双曲面",
+            "椭圆柱面"
+          ]
+        }
+      ],
+      "examTip": "二次曲面快速识别：三个平方全正=椭球面；两正一负=1 是单叶双曲面，=-1 是双叶双曲面，=0 是二次锥面；缺某个变量则是母线平行于该轴的柱面。"
+    },
+    {
+      "id": "kp-1682",
+      "chapter": "第六章 数学1必背考点",
+      "section": "高数·多元微分",
+      "topic": "多元连续、偏导与可微关系",
+      "title": "二元函数连续、偏导存在、可微与偏导连续的关系",
+      "content": "对于二元函数在某点处：偏导数连续 $\\Rightarrow$ 函数可微 $\\Rightarrow$ 函数连续且偏导数存在。注意多元与一元的最大区别：偏导数存在不一定连续，连续不一定偏导存在，且连续与偏导存在合在一起也不一定可微！",
+      "page": 4,
+      "blanks": [
+        {
+          "start": 11,
+          "end": 16,
+          "text": "偏导数连续",
+          "category": "高频定性",
+          "weight": 3,
+          "distractors": [
+            "偏导数存在",
+            "函数有界",
+            "混合偏导相等"
+          ]
+        },
+        {
+          "start": 31,
+          "end": 35,
+          "text": "函数可微",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "高阶可导",
+            "处处解析",
+            "梯度为零"
+          ]
+        },
+        {
+          "start": 79,
+          "end": 84,
+          "text": "不一定连续",
+          "category": "高频定性",
+          "weight": 3,
+          "distractors": [
+            "必定连续",
+            "必定可微",
+            "必有极值"
+          ]
+        }
+      ],
+      "examTip": "每年必考概念题！牢记单向链：偏导连续(最强) ⇒ 可微 ⇒ 连续 & 偏导存在；其余反向推论全部是错的！"
+    },
+    {
+      "id": "kp-1683",
+      "chapter": "第六章 数学1必背考点",
+      "section": "高数·多元微分",
+      "topic": "全微分与混合偏导相等",
+      "title": "全微分公式、可微判定与混合偏导定理",
+      "content": "二元函数全微分 $dz=$ $\\frac{\\partial z}{\\partial x}dx+\\frac{\\partial z}{\\partial y}dy$ ，且一阶全微分具有形式不变性。可微的充要条件是 $\\lim_{\\rho\\to 0}\\frac{\\Delta z - (f_x\\Delta x+f_y\\Delta y)}{\\sqrt{(\\Delta x)^2+(\\Delta y)^2}}=0$。若二阶混合偏导数 $f_{xy}, f_{yx}$ 在某区域内连续，则必有 $f_{xy}=f_{yx}$ 。",
+      "page": 4,
+      "blanks": [
+        {
+          "start": 14,
+          "end": 79,
+          "text": "$\\frac{\\partial z}{\\partial x}dx+\\frac{\\partial z}{\\partial y}dy$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$\\frac{\\partial z}{\\partial x}+\\frac{\\partial z}{\\partial y}$",
+            "$\\frac{\\partial z}{\\partial x}dy+\\frac{\\partial z}{\\partial y}dx$",
+            "$f_{xx}dx+f_{yy}dy$"
+          ]
+        },
+        {
+          "start": 228,
+          "end": 235,
+          "text": "在某区域内连续",
+          "category": "逻辑关系",
+          "weight": 3,
+          "distractors": [
+            "在某点存在即可",
+            "一阶偏导存在",
+            "函数有界"
+          ]
+        },
+        {
+          "start": 240,
+          "end": 255,
+          "text": "$f_{xy}=f_{yx}$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$f_{xx}=f_{yy}$",
+            "$f_x=f_y$",
+            "$f_{xy}=-f_{yx}$"
+          ]
+        }
+      ],
+      "examTip": "考场技巧：遇到判断 $z=f(x,y)$ 在 $(0,0)$ 是否可微，直接算 $\\lim_{\\rho\\to 0}\\frac{f(x,y)-f(0,0)-f_x(0,0)x-f_y(0,0)y}{\\sqrt{x^2+y^2}}$ 是否等于 $0$。"
+    },
+    {
+      "id": "kp-1684",
+      "chapter": "第六章 数学1必背考点",
+      "section": "高数·多元微分",
+      "topic": "隐函数求导公式",
+      "title": "一元与二元隐函数偏导数公式",
+      "content": "方程 $F(x,y)=0$ 确定隐函数 $y(x)$ 时，$\\frac{dy}{dx}=$ $-\\frac{F_x}{F_y}$ （$F_y\\neq 0$）；方程 $F(x,y,z)=0$ 确定隐函数 $z(x,y)$ 时，$\\frac{\\partial z}{\\partial x}=$ $-\\frac{F_x}{F_z}$ ，$\\frac{\\partial z}{\\partial y}=$ $-\\frac{F_y}{F_z}$ （$F_z\\neq 0$）。",
+      "page": 4,
+      "blanks": [
+        {
+          "start": 46,
+          "end": 64,
+          "text": "$-\\frac{F_x}{F_y}$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$\\frac{F_x}{F_y}$",
+            "$-\\frac{F_y}{F_x}$",
+            "$\\frac{F_y}{F_x}$"
+          ]
+        },
+        {
+          "start": 145,
+          "end": 163,
+          "text": "$-\\frac{F_x}{F_z}$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$\\frac{F_x}{F_z}$",
+            "$-\\frac{F_z}{F_x}$",
+            "$-\\frac{F_x}{F_y}$"
+          ]
+        },
+        {
+          "start": 198,
+          "end": 216,
+          "text": "$-\\frac{F_y}{F_z}$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$\\frac{F_y}{F_z}$",
+            "$-\\frac{F_z}{F_y}$",
+            "$-\\frac{F_x}{F_z}$"
+          ]
+        }
+      ],
+      "examTip": "超级易错：千万别漏掉前面的负号！也可以直接两边同时取一阶全微分 $F_xdx+F_ydy+F_zdz=0$ 解出 $dz$，绝对不会搞错符号！"
+    },
+    {
+      "id": "kp-1685",
+      "chapter": "第六章 数学1必背考点",
+      "section": "高数·多元微分",
+      "topic": "方向导数与梯度",
+      "title": "方向导数公式与梯度的物理几何意义",
+      "content": "可微函数 $f(x,y,z)$ 沿单位方向向量 $\\vec{e}_l=(\\cos\\alpha,\\cos\\beta,\\cos\\gamma)$ 的方向导数为 $\\frac{\\partial f}{\\partial l}=$ $\\nabla f\\cdot\\vec{e}_l=|\\nabla f|\\cos\\theta$ ，其中梯度 $\\nabla f=$ $\\left(\\frac{\\partial f}{\\partial x},\\frac{\\partial f}{\\partial y},\\frac{\\partial f}{\\partial z}\\right)$ 。沿梯度方向函数增长最快，最大方向导数等于 $|\\nabla f|$ 。",
+      "page": 4,
+      "blanks": [
+        {
+          "start": 17,
+          "end": 23,
+          "text": "单位方向向量",
+          "category": "高频定性",
+          "weight": 3,
+          "distractors": [
+            "任意方向向量",
+            "法向量",
+            "位置向量"
+          ]
+        },
+        {
+          "start": 110,
+          "end": 155,
+          "text": "$\\nabla f\\cdot\\vec{e}_l=|\\nabla f|\\cos\\theta$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$|\\nabla f\\times\\vec{e}_l|$",
+            "$|\\nabla f|\\sin\\theta$",
+            "$\\nabla f+\\vec{e}_l$"
+          ]
+        },
+        {
+          "start": 301,
+          "end": 313,
+          "text": "$|\\nabla f|$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$-|\\nabla f|$",
+            "$|\\nabla f|^2$",
+            "$0$"
+          ]
+        }
+      ],
+      "examTip": "头号陷阱：题目给的方向向量 $\\vec{l}$ 若不是单位向量，必须先单位化 $\\vec{e}_l=\\frac{\\vec{l}}{|\\vec{l}|}$ 再点乘梯度！沿负梯度方向减少最快，最小方向导数为 $-|\\nabla f|$。"
+    },
+    {
+      "id": "kp-1686",
+      "chapter": "第六章 数学1必背考点",
+      "section": "高数·多元微分",
+      "topic": "空间曲线的切线与法平面",
+      "title": "参数方程与两曲面交线的切向量",
+      "content": "参数空间曲线 $x(t),y(t),z(t)$ 在点 $t_0$ 处的切向量为 $\\vec{\\tau}=$ $(x'(t_0),y'(t_0),z'(t_0))$ ，它既是切线的方向向量，也是法平面的法向量。由两曲面 $F=0, G=0$ 相交所得曲线的切向量可由两曲面法向量叉乘求得：$\\vec{\\tau}=$ $\\vec{n}_F\\times\\vec{n}_G$ 。",
+      "page": 4,
+      "blanks": [
+        {
+          "start": 54,
+          "end": 81,
+          "text": "$(x'(t_0),y'(t_0),z'(t_0))$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$(x(t_0),y(t_0),z(t_0))$",
+            "$(x''(t_0),y''(t_0),z''(t_0))$",
+            "$(1,y'(t_0),z'(t_0))$"
+          ]
+        },
+        {
+          "start": 96,
+          "end": 103,
+          "text": "法平面的法向量",
+          "category": "逻辑关系",
+          "weight": 3,
+          "distractors": [
+            "切平面的法向量",
+            "法线的方向向量",
+            "主法向量"
+          ]
+        },
+        {
+          "start": 157,
+          "end": 183,
+          "text": "$\\vec{n}_F\\times\\vec{n}_G$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$\\vec{n}_F\\cdot\\vec{n}_G$",
+            "$\\vec{n}_F+\\vec{n}_G$",
+            "$\\vec{n}_F-\\vec{n}_G$"
+          ]
+        }
+      ],
+      "examTip": "切线用对称式，法平面用点法式，两者共用同一个切向量 $\\vec{\\tau}$！"
+    },
+    {
+      "id": "kp-1687",
+      "chapter": "第六章 数学1必背考点",
+      "section": "高数·多元微分",
+      "topic": "空间曲面的切平面与法线",
+      "title": "隐式与显式曲面的法向量",
+      "content": "隐式曲面 $F(x,y,z)=0$ 在点 $P_0$ 处的法向量为 $\\vec{n}=$ $(F_x,F_y,F_z)$ ；显式曲面 $z=f(x,y)$ 改写为 $f(x,y)-z=0$，其法向量为 $\\vec{n}=$ $(f_x,f_y,-1)$ （向上法向量取 $(-f_x,-f_y,1)$）。法向量既是切平面的法向，也是法线的方向。",
+      "page": 4,
+      "blanks": [
+        {
+          "start": 45,
+          "end": 60,
+          "text": "$(F_x,F_y,F_z)$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$(F_{xx},F_{yy},F_{zz})$",
+            "$(F_x,F_y,-1)$",
+            "$(x_0,y_0,z_0)$"
+          ]
+        },
+        {
+          "start": 112,
+          "end": 126,
+          "text": "$(f_x,f_y,-1)$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$(f_x,f_y,1)$",
+            "$(f_x,f_y,0)$",
+            "$(1,f_x,f_y)$"
+          ]
+        }
+      ],
+      "examTip": "极易错符号：显式 $z=f(x,y)$ 的法向量第三分量是 $-1$（或前两分量加负号取 $(-f_x,-f_y,1)$），千万别写成 $(f_x,f_y,1)$！"
+    },
+    {
+      "id": "kp-1688",
+      "chapter": "第六章 数学1必背考点",
+      "section": "高数·多元微分",
+      "topic": "二元函数无条件极值",
+      "title": "二元函数极值判别法（AC-B²）",
+      "content": "先解驻点 $f_x=0, f_y=0$，记 $A=f_{xx}, B=f_{xy}, C=f_{yy}$。若 $AC-B^2>0$ 则必有极值（且 $A>0$ 为极小值、$A<0$ 为极大值）；若 $AC-B^2<0$ 则一定不是极值；若 $AC-B^2=0$ 则判别法失效（需用定义判断）。",
+      "page": 4,
+      "blanks": [
+        {
+          "start": 55,
+          "end": 65,
+          "text": "$AC-B^2>0$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$B^2-4AC>0$",
+            "$AC-B^2<0$",
+            "$A+C>0$"
+          ]
+        },
+        {
+          "start": 81,
+          "end": 84,
+          "text": "极小值",
+          "category": "高频定性",
+          "weight": 3,
+          "distractors": [
+            "极大值",
+            "鞍点",
+            "拐点"
+          ]
+        },
+        {
+          "start": 111,
+          "end": 117,
+          "text": "一定不是极值",
+          "category": "高频定性",
+          "weight": 3,
+          "distractors": [
+            "一定是极大值",
+            "一定是极小值",
+            "判别法失效"
+          ]
+        }
+      ],
+      "examTip": "易错记忆：这里是 $AC-B^2$（黑塞矩阵行列式），不是一元二次方程的 $B^2-4AC$！且 $A>0$ 开口朝上是极小值。"
+    },
+    {
+      "id": "kp-1689",
+      "chapter": "第六章 数学1必背考点",
+      "section": "高数·多元微分",
+      "topic": "条件极值与拉格朗日乘数法",
+      "title": "拉格朗日乘数法构造与有界闭域最值",
+      "content": "求目标函数 $f(x,y)$ 在约束 $\\varphi(x,y)=0$ 下的条件极值，构造拉格朗日函数 $L(x,y,\\lambda)=$ $f(x,y)+\\lambda\\varphi(x,y)$ ，联立偏导方程 $L_x=0, L_y=0, L_\\lambda=0$ 求候选点。求有界闭区域上最值需同时比较区域内部驻点与边界条件极值点。",
+      "page": 4,
+      "blanks": [
+        {
+          "start": 70,
+          "end": 98,
+          "text": "$f(x,y)+\\lambda\\varphi(x,y)$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$f(x,y)\\cdot\\lambda\\varphi(x,y)$",
+            "$f'(x,y)+\\lambda\\varphi'(x,y)$",
+            "$\\lambda f(x,y)+\\varphi(x,y)$"
+          ]
+        },
+        {
+          "start": 154,
+          "end": 168,
+          "text": "区域内部驻点与边界条件极值点",
+          "category": "高频定性",
+          "weight": 3,
+          "distractors": [
+            "仅区域内部驻点",
+            "仅区域边界端点",
+            "二阶偏导为零的点"
+          ]
+        }
+      ],
+      "examTip": "有多个约束 $\\varphi=0, \\psi=0$ 时，加两个乘子 $L=f+\\lambda\\varphi+\\mu\\psi$；几何应用题若最值存在且候选点唯一，即可直接断定为最值。"
+    },
+    {
+      "id": "kp-1690",
+      "chapter": "第六章 数学1必背考点",
+      "section": "高数·多元积分",
+      "topic": "二重积分极坐标与对称性",
+      "title": "二重积分极坐标变换与奇偶/轮换对称性",
+      "content": "二重积分化为极坐标计算时，面积元素 $dx\\,dy=$ $r\\,dr\\,d\\theta$ （$x=r\\cos\\theta, y=r\\sin\\theta$）。对称性秒杀：若积分域 $D$ 关于 $y$ 轴对称，被积函数关于 $x$ 为奇函数则积分为 $0$ ；若 $D$ 关于 $y=x$ 对称，则有轮换对称性 $\\iint_D f(x,y)d\\sigma=\\iint_D f(y,x)d\\sigma$ 。",
+      "page": 4,
+      "blanks": [
+        {
+          "start": 28,
+          "end": 44,
+          "text": "$r\\,dr\\,d\\theta$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$dr\\,d\\theta$",
+            "$r^2\\,dr\\,d\\theta$",
+            "$r\\sin\\theta\\,dr\\,d\\theta$"
+          ]
+        },
+        {
+          "start": 93,
+          "end": 103,
+          "text": "关于 $y$ 轴对称",
+          "category": "逻辑关系",
+          "weight": 3,
+          "distractors": [
+            "关于 $x$ 轴对称",
+            "关于原点对称",
+            "关于 $y=x$ 对称"
+          ]
+        },
+        {
+          "start": 149,
+          "end": 154,
+          "text": "轮换对称性",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "奇偶对称性",
+            "周期性",
+            "线性可加性"
+          ]
+        }
+      ],
+      "examTip": "头号易忘：极坐标千万别漏乘雅可比因子 $r$！另外 $x$ 的奇偶性看关于 $y$ 轴对称，$y$ 的奇偶性看关于 $x$ 轴对称（简称“看谁的奇偶，就看另一个轴”）。"
+    },
+    {
+      "id": "kp-1691",
+      "chapter": "第六章 数学1必背考点",
+      "section": "高数·多元积分",
+      "topic": "三重积分柱面与球面坐标",
+      "title": "三重积分柱面坐标与球面坐标体积元素",
+      "content": "三重积分坐标变换：柱面坐标（$x=r\\cos\\theta,y=r\\sin\\theta,z=z$）体积元素 $dv=$ $r\\,dr\\,d\\theta\\,dz$ ；球面坐标（$x=r\\sin\\varphi\\cos\\theta, y=r\\sin\\varphi\\sin\\theta, z=r\\cos\\varphi$，其中 $\\varphi\\in[0,\\pi]$）体积元素 $dv=$ $r^2\\sin\\varphi\\,dr\\,d\\varphi\\,d\\theta$ 。",
+      "page": 4,
+      "blanks": [
+        {
+          "start": 59,
+          "end": 79,
+          "text": "$r\\,dr\\,d\\theta\\,dz$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$dr\\,d\\theta\\,dz$",
+            "$r^2\\,dr\\,d\\theta\\,dz$",
+            "$r\\cos\\theta\\,dr\\,d\\theta\\,dz$"
+          ]
+        },
+        {
+          "start": 158,
+          "end": 177,
+          "text": "$\\varphi\\in[0,\\pi]$",
+          "category": "时间数字",
+          "weight": 3,
+          "distractors": [
+            "$\\varphi\\in[0,2\\pi]$",
+            "$\\varphi\\in[-\\frac{\\pi}{2},\\frac{\\pi}{2}]$",
+            "$\\varphi\\in[0,\\frac{\\pi}{2}]$"
+          ]
+        },
+        {
+          "start": 189,
+          "end": 228,
+          "text": "$r^2\\sin\\varphi\\,dr\\,d\\varphi\\,d\\theta$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$r\\sin\\varphi\\,dr\\,d\\varphi\\,d\\theta$",
+            "$r^2\\cos\\varphi\\,dr\\,d\\varphi\\,d\\theta$",
+            "$r^2\\,dr\\,d\\varphi\\,d\\theta$"
+          ]
+        }
+      ],
+      "examTip": "选坐标口诀：积分域含 $x^2+y^2$（圆柱/圆锥/旋转抛物面）优先用柱面坐标；含 $x^2+y^2+z^2$（球体/球锥）优先用球面坐标。"
+    },
+    {
+      "id": "kp-1692",
+      "chapter": "第六章 数学1必背考点",
+      "section": "高数·多元积分",
+      "topic": "两类曲线积分对比",
+      "title": "对弧长与对坐标曲线积分的核心区别",
+      "content": "第一类曲线积分（对弧长）$\\int_L f\\,ds$ 与曲线方向无关，计算时下限必须小于上限，且可直接将曲线方程代入被积函数；第二类曲线积分（对坐标）$\\int_L Pdx+Qdy$ 与路径方向有关（反向变号），两类曲线积分关系为 $\\int_L Pdx+Qdy=\\int_L(P\\cos\\alpha+Q\\cos\\beta)ds$。",
+      "page": 4,
+      "blanks": [
+        {
+          "start": 27,
+          "end": 34,
+          "text": "与曲线方向无关",
+          "category": "高频定性",
+          "weight": 3,
+          "distractors": [
+            "与曲线方向有关",
+            "反向变号",
+            "必须取逆时针"
+          ]
+        },
+        {
+          "start": 38,
+          "end": 46,
+          "text": "下限必须小于上限",
+          "category": "高频定性",
+          "weight": 3,
+          "distractors": [
+            "按起点到终点定限",
+            "上限必须为正",
+            "上下限可任意互换"
+          ]
+        },
+        {
+          "start": 100,
+          "end": 104,
+          "text": "反向变号",
+          "category": "高频定性",
+          "weight": 3,
+          "distractors": [
+            "反向不变号",
+            "与路径无关",
+            "结果恒为正"
+          ]
+        }
+      ],
+      "examTip": "秒杀提示：两类曲线积分和两类曲面积分在计算前都可以直接把积分路径/曲面方程代入被积函数化简（例如圆周 $x^2+y^2=a^2$ 可直接代换为 $a^2$）！"
+    },
+    {
+      "id": "kp-1693",
+      "chapter": "第六章 数学1必背考点",
+      "section": "高数·多元积分",
+      "topic": "格林公式",
+      "title": "格林公式及其正向规定",
+      "content": "格林公式把平面闭曲线的第二类曲线积分转化为二重积分：$\\oint_L Pdx+Qdy=$ $\\iint_D\\left(\\frac{\\partial Q}{\\partial x}-\\frac{\\partial P}{\\partial y}\\right)dxdy$ 。正向边界 $L$ 规定为沿边界行走时区域 $D$ 始终在左手边（外边界逆时针、内边界顺时针）。利用格林公式可得闭区域面积 $A=$ $\\frac{1}{2}\\oint_L xdy-ydx$ 。",
+      "page": 4,
+      "blanks": [
+        {
+          "start": 45,
+          "end": 130,
+          "text": "$\\iint_D\\left(\\frac{\\partial Q}{\\partial x}-\\frac{\\partial P}{\\partial y}\\right)dxdy$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$\\iint_D\\left(\\frac{\\partial P}{\\partial x}-\\frac{\\partial Q}{\\partial y}\\right)dxdy$",
+            "$\\iint_D\\left(\\frac{\\partial P}{\\partial y}-\\frac{\\partial Q}{\\partial x}\\right)dxdy$",
+            "$\\iint_D\\left(\\frac{\\partial P}{\\partial x}+\\frac{\\partial Q}{\\partial y}\\right)dxdy$"
+          ]
+        },
+        {
+          "start": 157,
+          "end": 163,
+          "text": "始终在左手边",
+          "category": "高频定性",
+          "weight": 3,
+          "distractors": [
+            "始终在右手边",
+            "内外均逆时针",
+            "内外均顺时针"
+          ]
+        },
+        {
+          "start": 198,
+          "end": 226,
+          "text": "$\\frac{1}{2}\\oint_L xdy-ydx$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$\\oint_L xdy+ydx$",
+            "$\\frac{1}{2}\\oint_L xdy+ydx$",
+            "$\\oint_L xdy-ydx$"
+          ]
+        }
+      ],
+      "examTip": "超级易错：公式里是“后对前，减前对后”即 $\\frac{\\partial Q}{\\partial x}-\\frac{\\partial P}{\\partial y}$！若区域内有奇点（如分母 $x^2+y^2$ 含原点），必须先挖去一个小圆再套格林公式！"
+    },
+    {
+      "id": "kp-1694",
+      "chapter": "第六章 数学1必背考点",
+      "section": "高数·多元积分",
+      "topic": "曲线积分与路径无关",
+      "title": "平面曲线积分与路径无关的等价条件",
+      "content": "在单连通区域 $D$ 内，设 $P,Q$ 具有一阶连续偏导数，则以下四命题等价：① $\\int_L Pdx+Qdy$ 在 $D$ 内与路径无关；② 沿 $D$ 内任意闭曲线积分恒为 $0$；③ 存在原函数 $u(x,y)$ 使 $du=Pdx+Qdy$；④ 在 $D$ 内恒成立 $\\frac{\\partial Q}{\\partial x}=\\frac{\\partial P}{\\partial y}$ 。",
+      "page": 4,
+      "blanks": [
+        {
+          "start": 1,
+          "end": 6,
+          "text": "单连通区域",
+          "category": "高频定性",
+          "weight": 3,
+          "distractors": [
+            "多连通区域",
+            "任意开区域",
+            "有界闭区域"
+          ]
+        },
+        {
+          "start": 88,
+          "end": 94,
+          "text": "恒为 $0$",
+          "category": "时间数字",
+          "weight": 2,
+          "distractors": [
+            "等于面积",
+            "恒为 $1$",
+            "等于常数 $C$"
+          ]
+        },
+        {
+          "start": 140,
+          "end": 201,
+          "text": "$\\frac{\\partial Q}{\\partial x}=\\frac{\\partial P}{\\partial y}$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$\\frac{\\partial P}{\\partial x}=\\frac{\\partial Q}{\\partial y}$",
+            "$\\frac{\\partial Q}{\\partial x}=-\\frac{\\partial P}{\\partial y}$",
+            "$\\frac{\\partial P}{\\partial x}+\\frac{\\partial Q}{\\partial y}=0$"
+          ]
+        }
+      ],
+      "examTip": "空间曲线积分 $\\int_\\Gamma Pdx+Qdy+Rdz$ 与路径无关的充要条件是旋度为零，即 $P_y=Q_x, Q_z=R_y, R_x=P_z$。"
+    },
+    {
+      "id": "kp-1695",
+      "chapter": "第六章 数学1必背考点",
+      "section": "高数·多元积分",
+      "topic": "两类曲面积分计算",
+      "title": "对面积与对坐标的曲面积分转换",
+      "content": "第一类曲面积分（对面积，无方向）对曲面 $z=z(x,y)$ 化为二重积分时面积元素 $dS=$ $\\sqrt{1+z_x^2+z_y^2}\\,dxdy$ 。第二类曲面积分（对坐标，反向变号）计算口诀“一投、二代、三定号”：对 $dxdy$ 项，曲面取上侧为正、取下侧为负。",
+      "page": 4,
+      "blanks": [
+        {
+          "start": 49,
+          "end": 77,
+          "text": "$\\sqrt{1+z_x^2+z_y^2}\\,dxdy$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$\\sqrt{1+z_x+z_y}\\,dxdy$",
+            "$(1+z_x^2+z_y^2)\\,dxdy$",
+            "$\\sqrt{z_x^2+z_y^2}\\,dxdy$"
+          ]
+        },
+        {
+          "start": 125,
+          "end": 136,
+          "text": "取上侧为正、取下侧为负",
+          "category": "高频定性",
+          "weight": 3,
+          "distractors": [
+            "取上侧为负、取下侧为正",
+            "与曲面侧向无关",
+            "始终取正号"
+          ]
+        }
+      ],
+      "examTip": "两类曲面积分联系公式：$\\iint_\\Sigma Pdydz+Qdzdx+Rdxdy = \\iint_\\Sigma (P\\cos\\alpha+Q\\cos\\beta+R\\cos\\gamma)dS$，其中 $(\\cos\\alpha,\\cos\\beta,\\cos\\gamma)$ 是指定侧的单位法向量。"
+    },
+    {
+      "id": "kp-1696",
+      "chapter": "第六章 数学1必背考点",
+      "section": "高数·多元积分",
+      "topic": "高斯公式、斯托克斯公式与散度旋度",
+      "title": "高斯公式（散度）与斯托克斯公式（旋度）",
+      "content": "高斯公式将闭曲面外侧的第二类曲面积分转化为三重积分：$\\oiint_\\Sigma Pdydz+Qdzdx+Rdxdy=$ $\\iiint_\\Omega\\left(\\frac{\\partial P}{\\partial x}+\\frac{\\partial Q}{\\partial y}+\\frac{\\partial R}{\\partial z}\\right)dv$ ，其中被积函数即向量场 $\\vec{F}=(P,Q,R)$ 的散度 $\\operatorname{div}\\vec{F}$ 。斯托克斯公式将空间闭曲线积分转化为曲面积分，与旋度 $\\operatorname{rot}\\vec{F}$ 对应。",
+      "page": 4,
+      "blanks": [
+        {
+          "start": 61,
+          "end": 180,
+          "text": "$\\iiint_\\Omega\\left(\\frac{\\partial P}{\\partial x}+\\frac{\\partial Q}{\\partial y}+\\frac{\\partial R}{\\partial z}\\right)dv$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$\\iiint_\\Omega\\left(\\frac{\\partial P}{\\partial y}+\\frac{\\partial Q}{\\partial z}+\\frac{\\partial R}{\\partial x}\\right)dv$",
+            "$\\iiint_\\Omega(P+Q+R)\\,dv$",
+            "$\\iint_\\Sigma\\left(\\frac{\\partial P}{\\partial x}+\\frac{\\partial Q}{\\partial y}\\right)dS$"
+          ]
+        },
+        {
+          "start": 212,
+          "end": 214,
+          "text": "散度",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "旋度",
+            "梯度",
+            "方向导数"
+          ]
+        },
+        {
+          "start": 267,
+          "end": 269,
+          "text": "旋度",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "散度",
+            "通量",
+            "全微分"
+          ]
+        }
+      ],
+      "examTip": "区分记忆：通量配散度（标量，$\\operatorname{div}\\vec{F}=P_x+Q_y+R_z$，高斯公式）；环流量配旋度（向量，$\\operatorname{rot}\\vec{F}=\\nabla\\times\\vec{F}$，斯托克斯公式）。曲面取内侧时高斯公式整体加负号！"
+    },
+    {
+      "id": "kp-1697",
+      "chapter": "第六章 数学1必背考点",
+      "section": "高数·无穷级数",
+      "topic": "常数项级数与两大标尺",
+      "title": "级数收敛必要条件、几何级数与p级数",
+      "content": "常数项级数 $\\sum_{n=1}^\\infty u_n$ 收敛的必要条件是 $\\lim_{n\\to\\infty}u_n=0$ （若通项不趋于 $0$ 则必发散，但趋于 $0$ 未必收敛）。两大标尺级数：几何级数 $\\sum aq^n$（$a\\neq 0$）收敛的充要条件是 $|q|<1$ ；$p$-级数 $\\sum_{n=1}^\\infty\\frac{1}{n^p}$ 收敛的充要条件是 $p>1$ （调和级数 $\\sum\\frac{1}{n}$ 发散）。",
+      "page": 4,
+      "blanks": [
+        {
+          "start": 39,
+          "end": 63,
+          "text": "$\\lim_{n\\to\\infty}u_n=0$",
+          "category": "高频定性",
+          "weight": 3,
+          "distractors": [
+            "$\\lim_{n\\to\\infty}S_n=0$",
+            "$u_n$ 单调递减",
+            "$\\lim_{n\\to\\infty}\\frac{u_{n+1}}{u_n}=1$"
+          ]
+        },
+        {
+          "start": 138,
+          "end": 145,
+          "text": "$|q|<1$",
+          "category": "逻辑关系",
+          "weight": 3,
+          "distractors": [
+            "$|q|\\le 1$",
+            "$q<1$",
+            "$|q|>1$"
+          ]
+        },
+        {
+          "start": 196,
+          "end": 201,
+          "text": "$p>1$",
+          "category": "逻辑关系",
+          "weight": 3,
+          "distractors": [
+            "$p<1$",
+            "$p\\ge 1$",
+            "$p>0$"
+          ]
+        }
+      ],
+      "examTip": "常用性质：收敛+收敛=收敛；收敛+发散=必发散；发散+发散=不定；增删或改变级数前有限项不改变级数的敛散性。"
+    },
+    {
+      "id": "kp-1698",
+      "chapter": "第六章 数学1必背考点",
+      "section": "高数·无穷级数",
+      "topic": "正项级数审敛法",
+      "title": "比较、比值（达朗贝尔）与根值（柯西）审敛法",
+      "content": "正项级数（$u_n\\ge 0$）收敛的充要条件是部分和数列 $S_n$ 有界。比值审敛法求 $\\rho=\\lim_{n\\to\\infty}\\frac{u_{n+1}}{u_n}$ ，根值审敛法求 $\\rho=\\lim_{n\\to\\infty}\\sqrt[n]{u_n}$ ：当 $\\rho<1$ 时级数收敛，当 $\\rho>1$ 时发散，当 $\\rho=1$ 时判别法失效。",
+      "page": 4,
+      "blanks": [
+        {
+          "start": 24,
+          "end": 38,
+          "text": "部分和数列 $S_n$ 有界",
+          "category": "高频定性",
+          "weight": 3,
+          "distractors": [
+            "通项 $u_n$ 有界",
+            "通项单调递减",
+            "$\\lim u_n=0$"
+          ]
+        },
+        {
+          "start": 139,
+          "end": 147,
+          "text": "$\\rho<1$",
+          "category": "逻辑关系",
+          "weight": 3,
+          "distractors": [
+            "$\\rho>1$",
+            "$\\rho\\le 1$",
+            "$\\rho=1$"
+          ]
+        },
+        {
+          "start": 181,
+          "end": 186,
+          "text": "判别法失效",
+          "category": "高频定性",
+          "weight": 3,
+          "distractors": [
+            "级数一定收敛",
+            "级数一定发散",
+            "条件收敛"
+          ]
+        }
+      ],
+      "examTip": "选法口诀：通项含阶乘 $n!$ 或 $a^n$ 优先用比值法；通项整体带 $n$ 次方优先用根值法；有理分式优先用极限比较法找同阶 $p$-级数。"
+    },
+    {
+      "id": "kp-1699",
+      "chapter": "第六章 数学1必背考点",
+      "section": "高数·无穷级数",
+      "topic": "交错级数与绝对/条件收敛",
+      "title": "莱布尼茨定理与绝对收敛、条件收敛",
+      "content": "莱布尼茨审敛法：交错级数 $\\sum_{n=1}^\\infty(-1)^{n-1}u_n$（$u_n>0$）若满足 $u_n$ 单调递减且 $\\lim_{n\\to\\infty}u_n=0$ ，则必收敛（且余项 $|R_n|\\le u_{n+1}$）。若 $\\sum|u_n|$ 收敛称为绝对收敛（绝对收敛必收敛）；若 $\\sum u_n$ 收敛而 $\\sum|u_n|$ 发散则称为条件收敛。",
+      "page": 4,
+      "blanks": [
+        {
+          "start": 58,
+          "end": 94,
+          "text": "$u_n$ 单调递减且 $\\lim_{n\\to\\infty}u_n=0$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "仅需 $\\lim u_n=0$",
+            "$u_n$ 有界即可",
+            "$\\lim \\frac{u_{n+1}}{u_n}<1$"
+          ]
+        },
+        {
+          "start": 143,
+          "end": 147,
+          "text": "绝对收敛",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "条件收敛",
+            "一致收敛",
+            "发散"
+          ]
+        },
+        {
+          "start": 191,
+          "end": 195,
+          "text": "条件收敛",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "绝对收敛",
+            "发散",
+            "部分收敛"
+          ]
+        }
+      ],
+      "examTip": "经典必背样本：$\\sum\\frac{(-1)^{n-1}}{n^p}$ 当 $p>1$ 时绝对收敛，当 $0<p\\le 1$ 时条件收敛，当 $p\\le 0$ 时发散！"
+    },
+    {
+      "id": "kp-1700",
+      "chapter": "第六章 数学1必背考点",
+      "section": "高数·无穷级数",
+      "topic": "幂级数收敛半径与收敛域",
+      "title": "阿贝尔定理与幂级数收敛半径公式",
+      "content": "阿贝尔定理：若 $\\sum a_nx^n$ 在 $x_0\\neq 0$ 处收敛，则在 $|x|<|x_0|$ 内绝对收敛；若在 $x_0$ 发散，则在 $|x|>|x_0|$ 发散。收敛半径 $R=\\frac{1}{\\rho}$，其中 $\\rho=\\lim_{n\\to\\infty}\\left|\\frac{a_{n+1}}{a_n}\\right|$ 或 $\\lim_{n\\to\\infty}\\sqrt[n]{|a_n|}$。求收敛域时必须在收敛区间 $(-R,R)$ 基础上单独检验两个端点。",
+      "page": 5,
+      "blanks": [
+        {
+          "start": 56,
+          "end": 60,
+          "text": "绝对收敛",
+          "category": "高频定性",
+          "weight": 3,
+          "distractors": [
+            "条件收敛",
+            "发散",
+            "仅在端点收敛"
+          ]
+        },
+        {
+          "start": 96,
+          "end": 114,
+          "text": "$R=\\frac{1}{\\rho}$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$R=\\rho$",
+            "$R=\\rho^2$",
+            "$R=\\sqrt{\\rho}$"
+          ]
+        },
+        {
+          "start": 237,
+          "end": 245,
+          "text": "单独检验两个端点",
+          "category": "高频定性",
+          "weight": 3,
+          "distractors": [
+            "默认包含两端点",
+            "默认不含两端点",
+            "只需检验右端点"
+          ]
+        }
+      ],
+      "examTip": "考场巨坑：遇到缺项幂级数（如 $\\sum a_n x^{2n}$），不能直接套 $\\lim|a_n/a_{n+1}|$，而应直接对整项 $|a_n x^{2n}|$ 用比值法求 $<1$ 的范围！幂级数在收敛区间内逐项求导/积分不改变收敛半径，但可能改变端点敛散性。"
+    },
+    {
+      "id": "kp-1701",
+      "chapter": "第六章 数学1必背考点",
+      "section": "高数·无穷级数",
+      "topic": "傅里叶级数与狄利克雷定理",
+      "title": "傅里叶级数奇偶性与狄利克雷收敛定理",
+      "content": "周期 $2\\pi$ 函数的傅里叶级数 $\\frac{a_0}{2}+\\sum_{n=1}^\\infty(a_n\\cos nx+b_n\\sin nx)$ 中，偶函数展开只含余弦项（$b_n=0$），奇函数展开只含正弦项（$a_n=0$）。狄利克雷收敛定理：在连续点级数收敛于 $f(x)$ ，在第一类间断点收敛于左右极限平均值 $\\frac{f(x^-)+f(x^+)}{2}$ 。",
+      "page": 5,
+      "blanks": [
+        {
+          "start": 83,
+          "end": 97,
+          "text": "只含余弦项（$b_n=0$）",
+          "category": "高频定性",
+          "weight": 3,
+          "distractors": [
+            "只含正弦项（$a_n=0$）",
+            "常数项为零",
+            "正余弦项均不为零"
+          ]
+        },
+        {
+          "start": 103,
+          "end": 117,
+          "text": "只含正弦项（$a_n=0$）",
+          "category": "高频定性",
+          "weight": 3,
+          "distractors": [
+            "只含余弦项（$b_n=0$）",
+            "仅有常数项",
+            "系数全相等"
+          ]
+        },
+        {
+          "start": 163,
+          "end": 188,
+          "text": "$\\frac{f(x^-)+f(x^+)}{2}$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$f(x^-)+f(x^+)$",
+            "$f(x)$",
+            "$0$"
+          ]
+        }
+      ],
+      "examTip": "高频选择秒杀题：求傅里叶级数在间断点（含周期延拓端点 $\\pm\\pi$ 或 $\\pm l$）的和函数值，直接套 $\\frac{f(x^-)+f(x^+)}{2}$ 5 秒出答案！"
+    },
+    {
+      "id": "kp-1702",
+      "chapter": "第六章 数学1必背考点",
+      "section": "高数·常微分方程",
+      "topic": "一阶线性微分方程通解",
+      "title": "一阶线性微分方程必背通解公式",
+      "content": "一阶非齐次线性微分方程标准形式 $y'+P(x)y=Q(x)$ 的通解公式为：$y=$ $e^{-\\int P(x)dx}\\left(\\int Q(x)e^{\\int P(x)dx}\\,dx+C\\right)$ 。若方程对 $y$ 非线性但对 $x$ 线性，可将 $x$ 视作 $y$ 的函数改写为 $\\frac{dx}{dy}+P(y)x=Q(y)$ 求解。",
+      "page": 5,
+      "blanks": [
+        {
+          "start": 44,
+          "end": 105,
+          "text": "$e^{-\\int P(x)dx}\\left(\\int Q(x)e^{\\int P(x)dx}\\,dx+C\\right)$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$e^{\\int P(x)dx}\\left(\\int Q(x)e^{-\\int P(x)dx}\\,dx+C\\right)$",
+            "$e^{-\\int P(x)dx}\\int Q(x)\\,dx+C$",
+            "$C e^{-\\int P(x)dx}+Q(x)$"
+          ]
+        },
+        {
+          "start": 130,
+          "end": 146,
+          "text": "将 $x$ 视作 $y$ 的函数",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "直接求二阶导",
+            "用分离变量法",
+            "令 $P(x)=0$"
+          ]
+        }
+      ],
+      "examTip": "口诀“外负内正”：括号外是指数负号 $e^{-\\int Pdx}$，括号内是正号 $e^{\\int Pdx}$，且 $y'$ 系数必须先化为 $1$！"
+    },
+    {
+      "id": "kp-1703",
+      "chapter": "第六章 数学1必背考点",
+      "section": "高数·常微分方程",
+      "topic": "齐次、伯努利与全微分方程",
+      "title": "三类一阶特殊微分方程的代换法",
+      "content": "一阶特殊方程转化法：齐次方程 $\\frac{dy}{dx}=\\varphi(\\frac{y}{x})$ 令 $u=\\frac{y}{x}$ 化为可分离变量；伯努利方程 $y'+P(x)y=Q(x)y^n$ 令 $z=y^{1-n}$ 化为一阶线性方程；全微分方程 $Pdx+Qdy=0$ 满足充要条件 $\\frac{\\partial P}{\\partial y}=\\frac{\\partial Q}{\\partial x}$ ，通解为原函数 $u(x,y)=C$。",
+      "page": 5,
+      "blanks": [
+        {
+          "start": 54,
+          "end": 69,
+          "text": "$u=\\frac{y}{x}$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$u=xy$",
+            "$u=x+y$",
+            "$u=y^2$"
+          ]
+        },
+        {
+          "start": 105,
+          "end": 116,
+          "text": "$z=y^{1-n}$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$z=y^n$",
+            "$z=y^{n-1}$",
+            "$z=\\ln y$"
+          ]
+        },
+        {
+          "start": 151,
+          "end": 212,
+          "text": "$\\frac{\\partial P}{\\partial y}=\\frac{\\partial Q}{\\partial x}$",
+          "category": "逻辑关系",
+          "weight": 3,
+          "distractors": [
+            "$\\frac{\\partial P}{\\partial x}=\\frac{\\partial Q}{\\partial y}$",
+            "$\\frac{\\partial P}{\\partial y}=-\\frac{\\partial Q}{\\partial x}$",
+            "$P+Q=0$"
+          ]
+        }
+      ],
+      "examTip": "伯努利方程具体步骤：先两边同除以 $y^n$，再令 $z=y^{1-n}$，注意 $z'=(1-n)y^{-n}y'$ 别忘乘系数 $(1-n)$！"
+    },
+    {
+      "id": "kp-1704",
+      "chapter": "第六章 数学1必背考点",
+      "section": "高数·常微分方程",
+      "topic": "可降阶高阶微分方程",
+      "title": "缺y型与缺x型二阶方程降阶代换",
+      "content": "二阶可降阶方程分两类：不显含未知函数 $y$ 的方程 $y''=f(x,y')$，令 $p=y'$，则 $y''=$ $\\frac{dp}{dx}$ ；不显含自变量 $x$ 的方程 $y''=f(y,y')$，令 $p=y'$ 并把 $p$ 看作 $y$ 的函数，则 $y''=$ $p\\frac{dp}{dy}$ 。",
+      "page": 5,
+      "blanks": [
+        {
+          "start": 59,
+          "end": 74,
+          "text": "$\\frac{dp}{dx}$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$p\\frac{dp}{dy}$",
+            "$\\frac{dp}{dy}$",
+            "$p\\frac{dp}{dx}$"
+          ]
+        },
+        {
+          "start": 141,
+          "end": 157,
+          "text": "$p\\frac{dp}{dy}$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$\\frac{dp}{dy}$",
+            "$\\frac{dp}{dx}$",
+            "$y\\frac{dp}{dy}$"
+          ]
+        }
+      ],
+      "examTip": "记住：“缺 $y$ 换 $p'(x)$，缺 $x$ 换 $p\\cdot p'(y)$”，由链式法则 $\\frac{dp}{dx}=\\frac{dp}{dy}\\frac{dy}{dx}=p\\frac{dp}{dy}$ 秒推不记混！"
+    },
+    {
+      "id": "kp-1705",
+      "chapter": "第六章 数学1必背考点",
+      "section": "高数·常微分方程",
+      "topic": "二阶常系数齐次线性方程",
+      "title": "特征方程与齐次通解的三种情形",
+      "content": "二阶常系数齐次方程 $y''+py'+qy=0$ 的特征方程为 $r^2+pr+q=0$：① 两相异实根 $r_1\\neq r_2$，通解 $y=C_1e^{r_1x}+C_2e^{r_2x}$ ；② 二重实根 $r_1=r_2=r$，通解 $y=$ $(C_1+C_2x)e^{rx}$ ；③ 共轭复根 $\\alpha\\pm\\beta i$，通解 $y=$ $e^{\\alpha x}(C_1\\cos\\beta x+C_2\\sin\\beta x)$ 。",
+      "page": 5,
+      "blanks": [
+        {
+          "start": 126,
+          "end": 144,
+          "text": "$(C_1+C_2x)e^{rx}$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$(C_1+C_2)e^{rx}$",
+            "$C_1e^{rx}+C_2e^{-rx}$",
+            "$C_1x e^{rx}$"
+          ]
+        },
+        {
+          "start": 180,
+          "end": 225,
+          "text": "$e^{\\alpha x}(C_1\\cos\\beta x+C_2\\sin\\beta x)$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$e^{\\beta x}(C_1\\cos\\alpha x+C_2\\sin\\alpha x)$",
+            "$C_1\\cos\\beta x+C_2\\sin\\beta x$",
+            "$e^{\\alpha x}(C_1+C_2x)\\cos\\beta x$"
+          ]
+        }
+      ],
+      "examTip": "高频必考点！$n$ 阶线性齐次方程通解恰含 $n$ 个独立任意常数；非齐次通解 = 对应齐次通解 + 非齐次一个特解。"
+    },
+    {
+      "id": "kp-1706",
+      "chapter": "第六章 数学1必背考点",
+      "section": "高数·常微分方程",
+      "topic": "二阶常系数非齐次特解设法",
+      "title": "待定系数法特解形式与叠加原理",
+      "content": "对 $y''+py'+qy=e^{\\lambda x}P_m(x)$，特解设为 $y^*=$ $x^k Q_m(x)e^{\\lambda x}$ ，其中 $k$ 为 $\\lambda$ 作为特征方程根的重数（不是特征根取 $0$、单根取 $1$、二重根取 $2$）。对 $e^{\\alpha x}[P_l\\cos\\beta x+Q_n\\sin\\beta x]$，特解含 $x^k e^{\\alpha x}[R_m\\cos\\beta x+S_m\\sin\\beta x]$，其中 $k$ 取 $0$ 或 $1$（取决于 $\\alpha\\pm\\beta i$ 是否为特征根）。",
+      "page": 5,
+      "blanks": [
+        {
+          "start": 47,
+          "end": 72,
+          "text": "$x^k Q_m(x)e^{\\lambda x}$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$Q_m(x)e^{\\lambda x}$",
+            "$x^m Q_m(x)e^{\\lambda x}$",
+            "$e^{\\lambda x}(C_1+C_2x)$"
+          ]
+        },
+        {
+          "start": 83,
+          "end": 103,
+          "text": "$\\lambda$ 作为特征方程根的重数",
+          "category": "高频定性",
+          "weight": 3,
+          "distractors": [
+            "多项式 $P_m(x)$ 的次数",
+            "方程的阶数",
+            "固定取 $1$"
+          ]
+        },
+        {
+          "start": 258,
+          "end": 283,
+          "text": "$\\alpha\\pm\\beta i$ 是否为特征根",
+          "category": "逻辑关系",
+          "weight": 3,
+          "distractors": [
+            "$\\alpha$ 是否为零",
+            "$\\beta$ 是否为特征根",
+            "多项式次数是否相等"
+          ]
+        }
+      ],
+      "examTip": "文职客观题最爱直接考“方程的特解形式应设为哪一项”，牢记 $k$ 由特征根匹配决定，且 $\\cos/\\sin$ 即使右边只出现一个，特解也要把 $\\cos$ 和 $\\sin$ 成对设全！"
+    },
+    {
+      "id": "kp-1707",
+      "chapter": "第六章 数学1必背考点",
+      "section": "线代·行列式与矩阵",
+      "topic": "行列式核心性质",
+      "title": "行列式的转置、互换、数乘与倍加性质",
+      "content": "行列式核心性质：① 转置不变：$|A^T|=|A|$；② 互换两行（列）行列式变号；③ 某行公因子 $k$ 可提到行列式外，整体数乘满足 $|kA|=$ $k^n|A|$ ；④ 两行相同或成比例则行列式为 $0$ ；⑤ 将某行的 $k$ 倍加到另一行上，行列式的值不变。",
+      "page": 6,
+      "blanks": [
+        {
+          "start": 39,
+          "end": 41,
+          "text": "变号",
+          "category": "高频定性",
+          "weight": 3,
+          "distractors": [
+            "不变",
+            "变为零",
+            "乘以2"
+          ]
+        },
+        {
+          "start": 77,
+          "end": 85,
+          "text": "$k^n|A|$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$k|A|$",
+            "$nk|A|$",
+            "$k^{n-1}|A|$"
+          ]
+        },
+        {
+          "start": 127,
+          "end": 134,
+          "text": "行列式的值不变",
+          "category": "高频定性",
+          "weight": 3,
+          "distractors": [
+            "行列式变为 $k$ 倍",
+            "行列式变号",
+            "行列式变为零"
+          ]
+        }
+      ],
+      "examTip": "第一大坑：$|kA|=k^n|A|$（提 $n$ 个 $k$）与矩阵数乘 $kA$（每个元素乘 $k$）别混！特别地，$|-A|=(-1)^n|A|$，奇数阶反对称矩阵（$A^T=-A$）行列式必为 $0$。"
+    },
+    {
+      "id": "kp-1708",
+      "chapter": "第六章 数学1必背考点",
+      "section": "线代·行列式与矩阵",
+      "topic": "余子式与按行展开定理",
+      "title": "代数余子式与异乘变零性质",
+      "content": "代数余子式与余子式关系为 $A_{ij}=$ $(-1)^{i+j}M_{ij}$ 。按行展开定理：某行元素与本行对应代数余子式乘积之和等于 $|A|$ ；而某行元素与另一行对应代数余子式乘积之和必等于 $0$ （异乘变零：$\\sum_{k=1}^n a_{ik}A_{jk}=|A|\\delta_{ij}$）。",
+      "page": 6,
+      "blanks": [
+        {
+          "start": 23,
+          "end": 41,
+          "text": "$(-1)^{i+j}M_{ij}$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$(-1)^{ij}M_{ij}$",
+            "$M_{ij}$",
+            "$(-1)^{i-j+1}M_{ij}$"
+          ]
+        },
+        {
+          "start": 71,
+          "end": 76,
+          "text": "$|A|$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$0$",
+            "$1$",
+            "$|A^*|$"
+          ]
+        },
+        {
+          "start": 102,
+          "end": 105,
+          "text": "$0$",
+          "category": "时间数字",
+          "weight": 3,
+          "distractors": [
+            "$|A|$",
+            "$-|A|$",
+            "$1$"
+          ]
+        }
+      ],
+      "examTip": "考场秒杀技：题目要求求 $c_1 A_{k1}+c_2 A_{k2}+\\cdots+c_n A_{kn}$ 的值，直接把原行列式第 $k$ 行替换成 $(c_1,c_2,\\dots,c_n)$ 算新行列式即可（因为 $A_{kj}$ 与第 $k$ 行元素本身无关）！"
+    },
+    {
+      "id": "kp-1709",
+      "chapter": "第六章 数学1必背考点",
+      "section": "线代·行列式与矩阵",
+      "topic": "范德蒙德与分块行列式",
+      "title": "范德蒙德行列式与拉普拉斯分块公式",
+      "content": "$n$ 阶范德蒙德行列式（首行全为 $1$，第 $i$ 行为 $x_j^{i-1}$）的值等于 $\\prod_{1\\le j<i\\le n}(x_i-x_j)$ 。分块三角行列式满足 $\\begin{vmatrix}A & C\\\\O & B\\end{vmatrix}=|A||B|$；副对角分块（$A$ 为 $m$ 阶、$B$ 为 $n$ 阶）满足 $\\begin{vmatrix}O & A\\\\B & C\\end{vmatrix}=$ $(-1)^{mn}|A||B|$ 。",
+      "page": 6,
+      "blanks": [
+        {
+          "start": 48,
+          "end": 80,
+          "text": "$\\prod_{1\\le j<i\\le n}(x_i-x_j)$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$\\prod_{i=1}^n x_i$",
+            "$\\sum_{1\\le j<i\\le n}(x_i-x_j)$",
+            "$\\prod_{1\\le j<i\\le n}(x_i+x_j)$"
+          ]
+        },
+        {
+          "start": 219,
+          "end": 236,
+          "text": "$(-1)^{mn}|A||B|$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$(-1)^{m+n}|A||B|$",
+            "$|A||B|$",
+            "$-|A||B|$"
+          ]
+        }
+      ],
+      "examTip": "易错符号：副对角分块行列式符号是 $(-1)^{mn}$（两阶数相乘，不是相加！）；$n$ 阶副对角矩阵行列式符号是 $(-1)^{\\frac{n(n-1)}{2}}$。"
+    },
+    {
+      "id": "kp-1710",
+      "chapter": "第六章 数学1必背考点",
+      "section": "线代·行列式与矩阵",
+      "topic": "矩阵运算、转置与对称矩阵",
+      "title": "矩阵乘法禁忌与转置、行列式法则",
+      "content": "矩阵乘法一般不满足交换律（$AB\\neq BA$）和消去律（$AB=O$ 不能推出 $A=O$ 或 $B=O$）。转置穿脱原则 $(AB)^T=$ $B^T A^T$ ；同阶方阵乘积行列式 $|AB|=$ $|A||B|$ 。对称矩阵满足 $A^T=A$，反对称矩阵满足 $A^T=-A$（主对角元素必全为 $0$）。",
+      "page": 6,
+      "blanks": [
+        {
+          "start": 6,
+          "end": 12,
+          "text": "不满足交换律",
+          "category": "高频定性",
+          "weight": 3,
+          "distractors": [
+            "满足交换律",
+            "不满足结合律",
+            "不满足分配律"
+          ]
+        },
+        {
+          "start": 74,
+          "end": 83,
+          "text": "$B^T A^T$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$A^T B^T$",
+            "$(BA)^T$",
+            "$-B^T A^T$"
+          ]
+        },
+        {
+          "start": 103,
+          "end": 111,
+          "text": "$|A||B|$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$|A|+|B|$",
+            "$|B|-|A|$",
+            "$|A|^n|B|$"
+          ]
+        },
+        {
+          "start": 150,
+          "end": 157,
+          "text": "必全为 $0$",
+          "category": "高频定性",
+          "weight": 3,
+          "distractors": [
+            "必全为 $1$",
+            "互为相反数",
+            "可任意取值"
+          ]
+        }
+      ],
+      "examTip": "易错公式：$(A+B)^2=A^2+AB+BA+B^2$，只有当 $AB=BA$（可交换）时才等于 $A^2+2AB+B^2$！另外对任意矩阵，$A^TA$ 必为对称矩阵。"
+    },
+    {
+      "id": "kp-1711",
+      "chapter": "第六章 数学1必背考点",
+      "section": "线代·行列式与矩阵",
+      "topic": "伴随矩阵核心公式",
+      "title": "伴随矩阵五大必背恒等式",
+      "content": "设 $A$ 为 $n$ 阶方阵（$n\\ge 2$），$A^*$ 为其伴随矩阵（注意元素为代数余子式转置排列），必背五大公式：① $AA^*=A^*A=$ $|A|E$ ；② 可逆时 $A^{-1}=\\frac{1}{|A|}A^*$；③ $|A^*|=$ $|A|^{n-1}$ ；④ $(kA)^*=$ $k^{n-1}A^*$ ；⑤ $(A^*)^*=$ $|A|^{n-2}A$ 。",
+      "page": 6,
+      "blanks": [
+        {
+          "start": 77,
+          "end": 83,
+          "text": "$|A|E$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$E$",
+            "$|A|A$",
+            "$|A|^{n-1}E$"
+          ]
+        },
+        {
+          "start": 128,
+          "end": 139,
+          "text": "$|A|^{n-1}$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$|A|^n$",
+            "$|A|^{n-2}$",
+            "$|A|$"
+          ]
+        },
+        {
+          "start": 153,
+          "end": 165,
+          "text": "$k^{n-1}A^*$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$k^n A^*$",
+            "$kA^*$",
+            "$k^{-1}A^*$"
+          ]
+        },
+        {
+          "start": 180,
+          "end": 192,
+          "text": "$|A|^{n-2}A$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$|A|^{n-1}A$",
+            "$|A|A$",
+            "$A$"
+          ]
+        }
+      ],
+      "examTip": "二阶伴随口诀“主对调，副变号”：$\\begin{pmatrix}a&b\\\\c&d\\end{pmatrix}^*=\\begin{pmatrix}d&-b\\\\-c&a\\end{pmatrix}$！另外 $(AB)^*=B^*A^*$，$(A^*)^T=(A^T)^*$。"
+    },
+    {
+      "id": "kp-1712",
+      "chapter": "第六章 数学1必背考点",
+      "section": "线代·行列式与矩阵",
+      "topic": "逆矩阵性质与可逆充要条件",
+      "title": "逆矩阵运算律与n阶方阵可逆六大充要条件",
+      "content": "逆矩阵满足穿脱原则 $(AB)^{-1}=$ $B^{-1}A^{-1}$ ，$(kA)^{-1}=\\frac{1}{k}A^{-1}$，$|A^{-1}|=|A|^{-1}$。$n$ 阶方阵 $A$ 可逆的充要条件互相等价：$|A|\\neq 0$ $\\Leftrightarrow$ $r(A)=n$ $\\Leftrightarrow$ 列（行）向量组线性无关 $\\Leftrightarrow$ $Ax=0$ 只有零解 $\\Leftrightarrow$ $0$ 不是 $A$ 的特征值 $\\Leftrightarrow$ $A$ 可表示为有限个初等矩阵的乘积。",
+      "page": 6,
+      "blanks": [
+        {
+          "start": 23,
+          "end": 37,
+          "text": "$B^{-1}A^{-1}$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$A^{-1}B^{-1}$",
+            "$(BA)^{-1}$",
+            "$B^TA^T$"
+          ]
+        },
+        {
+          "start": 113,
+          "end": 124,
+          "text": "$|A|\\neq 0$",
+          "category": "高频定性",
+          "weight": 3,
+          "distractors": [
+            "$|A|=0$",
+            "$|A|=1$",
+            "$|A|>0$"
+          ]
+        },
+        {
+          "start": 230,
+          "end": 245,
+          "text": "$0$ 不是 $A$ 的特征值",
+          "category": "高频定性",
+          "weight": 3,
+          "distractors": [
+            "$1$ 是 $A$ 的特征值",
+            "特征值全为正",
+            "特征值互不相同"
+          ]
+        },
+        {
+          "start": 272,
+          "end": 282,
+          "text": "有限个初等矩阵的乘积",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "对称矩阵之和",
+            "对角矩阵的幂",
+            "正交矩阵之和"
+          ]
+        }
+      ],
+      "examTip": "常见陷阱：$(A+B)^{-1}$ 一般不等于 $A^{-1}+B^{-1}$！用定义法证明可逆（如由 $A^2-2A-3E=O$ 得 $A(A-2E)=3E$）是文职高频题。"
+    },
+    {
+      "id": "kp-1713",
+      "chapter": "第六章 数学1必背考点",
+      "section": "线代·行列式与矩阵",
+      "topic": "分块矩阵求逆",
+      "title": "分块对角与副对角矩阵求逆公式",
+      "content": "设 $A,B$ 均为可逆方阵：分块对角矩阵求逆直接各自求逆，$\\begin{pmatrix}A&O\\\\O&B\\end{pmatrix}^{-1}=\\begin{pmatrix}A^{-1}&O\\\\O&B^{-1}\\end{pmatrix}$；分块副对角矩阵求逆既求逆又要互换位置：$\\begin{pmatrix}O&A\\\\B&O\\end{pmatrix}^{-1}=$ $\\begin{pmatrix}O&B^{-1}\\\\A^{-1}&O\\end{pmatrix}$ 。",
+      "page": 6,
+      "blanks": [
+        {
+          "start": 130,
+          "end": 139,
+          "text": "既求逆又要互换位置",
+          "category": "高频定性",
+          "weight": 3,
+          "distractors": [
+            "原位各自求逆即可",
+            "只需互换位置不求逆",
+            "需整体加负号"
+          ]
+        },
+        {
+          "start": 185,
+          "end": 233,
+          "text": "$\\begin{pmatrix}O&B^{-1}\\\\A^{-1}&O\\end{pmatrix}$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$\\begin{pmatrix}O&A^{-1}\\\\B^{-1}&O\\end{pmatrix}$",
+            "$\\begin{pmatrix}B^{-1}&O\\\\O&A^{-1}\\end{pmatrix}$",
+            "$\\begin{pmatrix}O&-B^{-1}\\\\-A^{-1}&O\\end{pmatrix}$"
+          ]
+        }
+      ],
+      "examTip": "分块三角矩阵 $\\begin{pmatrix}A&C\\\\O&B\\end{pmatrix}^{-1}=\\begin{pmatrix}A^{-1}&-A^{-1}CB^{-1}\\\\O&B^{-1}\\end{pmatrix}$，注意右上角是 $-A^{-1}CB^{-1}$（左乘 $A^{-1}$ 右乘 $B^{-1}$）。"
+    },
+    {
+      "id": "kp-1714",
+      "chapter": "第六章 数学1必背考点",
+      "section": "线代·行列式与矩阵",
+      "topic": "初等变换与初等矩阵",
+      "title": "“左行右列”定律与初等矩阵的逆",
+      "content": "对矩阵 $A$ 施行一次初等行变换，相当于在 $A$ 左边乘以相应的初等矩阵；施行一次初等列变换，相当于在 $A$ 右边乘以相应的初等矩阵（口诀“左行右列”）。三类初等矩阵均可逆，其逆仍为同类型初等矩阵：互换的逆是自身，倍乘 $k$ 的逆是倍乘 $\\frac{1}{k}$ ，倍加 $k$ 的逆是倍加 $-k$ 。",
+      "page": 6,
+      "blanks": [
+        {
+          "start": 73,
+          "end": 77,
+          "text": "左行右列",
+          "category": "高频定性",
+          "weight": 3,
+          "distractors": [
+            "左列右行",
+            "全在左侧乘",
+            "全在右侧乘"
+          ]
+        },
+        {
+          "start": 120,
+          "end": 136,
+          "text": "倍乘 $\\frac{1}{k}$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "倍乘 $-k$",
+            "仍是倍乘 $k$",
+            "倍加 $-k$"
+          ]
+        },
+        {
+          "start": 148,
+          "end": 155,
+          "text": "倍加 $-k$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "倍加 $\\frac{1}{k}$",
+            "仍是倍加 $k$",
+            "互换两行"
+          ]
+        }
+      ],
+      "examTip": "求逆与解矩阵方程统一套路：解 $AX=B$，拼成 $(A|B)$ 只做初等行变换化为 $(E|A^{-1}B)$；解 $XA=B$ 则竖拼做列变换（或转置成 $A^TX^T=B^T$）。"
+    },
+    {
+      "id": "kp-1715",
+      "chapter": "第六章 数学1必背考点",
+      "section": "线代·行列式与矩阵",
+      "topic": "矩阵的秩核心不等式",
+      "title": "矩阵的秩必背六大性质与伴随阵的秩",
+      "content": "矩阵的秩核心公式：① 初等变换和乘以可逆阵不改变矩阵的秩；② $r(AB)\\le$ $\\min\\{r(A),r(B)\\}$ ；③ $r(A+B)\\le r(A)+r(B)$；④ 若 $AB=O$（$A$ 为 $m\\times n$），则 $r(A)+r(B)\\le$ $n$ ；⑤ $r(A^TA)=r(A^T)=r(A)$；⑥ $n$ 阶伴随阵的秩：$r(A)=n$ 时为 $n$，$r(A)=n-1$ 时为 $1$ ，$r(A)<n-1$ 时为 $0$ 。",
+      "page": 6,
+      "blanks": [
+        {
+          "start": 42,
+          "end": 61,
+          "text": "$\\min\\{r(A),r(B)\\}$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$\\max\\{r(A),r(B)\\}$",
+            "$r(A)+r(B)$",
+            "$r(A)\\cdot r(B)$"
+          ]
+        },
+        {
+          "start": 134,
+          "end": 137,
+          "text": "$n$",
+          "category": "时间数字",
+          "weight": 3,
+          "distractors": [
+            "$m$",
+            "$0$",
+            "$n-1$"
+          ]
+        },
+        {
+          "start": 206,
+          "end": 209,
+          "text": "$1$",
+          "category": "时间数字",
+          "weight": 3,
+          "distractors": [
+            "$n-1$",
+            "$n$",
+            "$0$"
+          ]
+        }
+      ],
+      "examTip": "超级高频考点！尤其第④条 $AB=O \\Rightarrow r(A)+r(B)\\le n$ 和第⑥条伴随矩阵的秩三档（$n / 1 / 0$），几乎年年出选择题！"
+    },
+    {
+      "id": "kp-1716",
+      "chapter": "第六章 数学1必背考点",
+      "section": "线代·行列式与矩阵",
+      "topic": "矩阵等价充要条件",
+      "title": "等价、相似与合同矩阵的层级关系",
+      "content": "两个同型矩阵 $A,B$ 等价（存在可逆阵 $P,Q$ 使 $PAQ=B$）的充要条件是它们的秩相等（$r(A)=r(B)$） 。方阵三种关系的严格蕴含关系为：相似（$P^{-1}AP=B$）和合同（$C^TAC=B$）都能推出等价，但相似与合同之间一般互不蕴含（实对称矩阵正交相似时既相似又合同）。",
+      "page": 6,
+      "blanks": [
+        {
+          "start": 44,
+          "end": 63,
+          "text": "它们的秩相等（$r(A)=r(B)$）",
+          "category": "高频定性",
+          "weight": 3,
+          "distractors": [
+            "行列式相等",
+            "特征值相同",
+            "迹相等"
+          ]
+        },
+        {
+          "start": 110,
+          "end": 116,
+          "text": "都能推出等价",
+          "category": "逻辑关系",
+          "weight": 3,
+          "distractors": [
+            "都能推出相似",
+            "都能推出合同",
+            "彼此等价"
+          ]
+        },
+        {
+          "start": 142,
+          "end": 148,
+          "text": "既相似又合同",
+          "category": "高频定性",
+          "weight": 3,
+          "distractors": [
+            "仅相似不合同",
+            "仅合同不相似",
+            "既不相似也不合同"
+          ]
+        }
+      ],
+      "examTip": "一句话区分三兄弟：等价看秩 $r$；合同看正负惯性指数 $(p,q)$；相似看特征值（实对称阵特征值相同即相似）。"
+    },
+    {
+      "id": "kp-1717",
+      "chapter": "第六章 数学1必背考点",
+      "section": "线代·向量与方程组",
+      "topic": "向量组线性相关性判定",
+      "title": "线性相关与线性无关的等价判定",
+      "content": "向量组 $\\alpha_1,\\dots,\\alpha_s$ 线性相关的充要条件是齐次方程 $x_1\\alpha_1+\\dots+x_s\\alpha_s=0$ 有非零解 ，等价于矩阵秩 $r(\\alpha_1,\\dots,\\alpha_s)<$ $s$ （线性无关 $\\Leftrightarrow r=s$）。特别地，$n$ 个 $n$ 维向量线性相关 $\\Leftrightarrow$ 行列式 $|A|=0$ ；向量个数大于维数（$s>n$）必线性相关。",
+      "page": 7,
+      "blanks": [
+        {
+          "start": 79,
+          "end": 83,
+          "text": "有非零解",
+          "category": "高频定性",
+          "weight": 3,
+          "distractors": [
+            "只有零解",
+            "无解",
+            "有唯一解"
+          ]
+        },
+        {
+          "start": 122,
+          "end": 125,
+          "text": "$s$",
+          "category": "时间数字",
+          "weight": 3,
+          "distractors": [
+            "$n$",
+            "$0$",
+            "$1$"
+          ]
+        },
+        {
+          "start": 195,
+          "end": 206,
+          "text": "行列式 $|A|=0$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "行列式 $|A|\\neq 0$",
+            "矩阵迹为 $0$",
+            "对角元全为 $0$"
+          ]
+        }
+      ],
+      "examTip": "特例秒记：含零向量的向量组必线性相关；单个非零向量线性无关；两个向量相关 ⇔ 分量对应成比例。"
+    },
+    {
+      "id": "kp-1718",
+      "chapter": "第六章 数学1必背考点",
+      "section": "线代·向量与方程组",
+      "topic": "线性相关性四大高频定理",
+      "title": "部分整体与维数伸缩、以少表多定理",
+      "content": "线性相关性四大黄金口诀：① 部分相关则整体必相关，整体无关则部分必无关；② 原组无关，增加分量（延长维数）后仍无关 ；原组相关，减少分量（截短维数）后仍相关；③ 以少表多，多必相关（若 $s$ 个向量可由 $t$ 个向量线性表示且 $s>t$，则这 $s$ 个向量必线性相关）。",
+      "page": 7,
+      "blanks": [
+        {
+          "start": 19,
+          "end": 24,
+          "text": "整体必相关",
+          "category": "逻辑关系",
+          "weight": 3,
+          "distractors": [
+            "整体必无关",
+            "整体相关性不定",
+            "部分必无关"
+          ]
+        },
+        {
+          "start": 43,
+          "end": 57,
+          "text": "增加分量（延长维数）后仍无关",
+          "category": "高频定性",
+          "weight": 3,
+          "distractors": [
+            "减少分量后仍无关",
+            "增加分量后变相关",
+            "维数变化相关性不变"
+          ]
+        },
+        {
+          "start": 81,
+          "end": 90,
+          "text": "以少表多，多必相关",
+          "category": "高频定性",
+          "weight": 3,
+          "distractors": [
+            "以多表少，少必相关",
+            "以少表多，多必无关",
+            "个数相等必等价"
+          ]
+        }
+      ],
+      "examTip": "记忆绝招：“无关怕减（怕缺信息），相关怕加（怕多约束）；少表多，多必相关”。"
+    },
+    {
+      "id": "kp-1719",
+      "chapter": "第六章 数学1必背考点",
+      "section": "线代·向量与方程组",
+      "topic": "线性表示与向量组等价",
+      "title": "线性表示充要条件与向量组等价判定",
+      "content": "向量 $\\beta$ 可由向量组 $A$ 线性表示的充要条件是 $r(A)=$ $r(A,\\beta)$ ；若 $\\alpha_1,\\dots,\\alpha_s$ 线性无关，而添加 $\\beta$ 后线性相关，则 $\\beta$ 可由该组唯一线性表示。两个向量组 $A,B$ 等价（能互相线性表示）的充要条件是 $r(A)=r(B)=$ $r(A,B)$ 。",
+      "page": 7,
+      "blanks": [
+        {
+          "start": 40,
+          "end": 52,
+          "text": "$r(A,\\beta)$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$r(A)+1$",
+            "$r(\\beta)$",
+            "$n$"
+          ]
+        },
+        {
+          "start": 119,
+          "end": 125,
+          "text": "唯一线性表示",
+          "category": "高频定性",
+          "weight": 3,
+          "distractors": [
+            "无穷多种线性表示",
+            "不能线性表示",
+            "必为零向量"
+          ]
+        },
+        {
+          "start": 169,
+          "end": 177,
+          "text": "$r(A,B)$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$r(A)+r(B)$",
+            "$r(AB)$",
+            "$0$"
+          ]
+        }
+      ],
+      "examTip": "易错区分：矩阵等价只需 $r(A)=r(B)$（同型即可）；向量组等价除了秩相等，还必须加上 $r(A,B)$ 也相等（即张成同一个子空间）！"
+    },
+    {
+      "id": "kp-1720",
+      "chapter": "第六章 数学1必背考点",
+      "section": "线代·向量与方程组",
+      "topic": "极大线性无关组与三秩相等",
+      "title": "极大线性无关组性质与矩阵三秩相等定理",
+      "content": "向量组的极大线性无关组本身线性无关，且原组中任意向量都可由它线性表示；同一向量组的极大线性无关组一般不唯一，但所含向量个数一定相同（即向量组的秩）。三秩相等定理：任意矩阵的秩 = 行秩 = 列秩，且初等行变换不改变列向量之间的线性关系。",
+      "page": 7,
+      "blanks": [
+        {
+          "start": 48,
+          "end": 53,
+          "text": "一般不唯一",
+          "category": "高频定性",
+          "weight": 3,
+          "distractors": [
+            "一定是唯一的",
+            "最多有两个",
+            "与顺序无关"
+          ]
+        },
+        {
+          "start": 90,
+          "end": 97,
+          "text": "行秩 = 列秩",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "行数 = 列数",
+            "特征值个数",
+            "非零元个数"
+          ]
+        },
+        {
+          "start": 104,
+          "end": 117,
+          "text": "不改变列向量之间的线性关系",
+          "category": "高频定性",
+          "weight": 3,
+          "distractors": [
+            "不改变行向量组本身",
+            "改变列向量组的秩",
+            "使所有列线性无关"
+          ]
+        }
+      ],
+      "examTip": "求极大无关组标准步骤：把向量竖排成矩阵做初等行变换化为行阶梯形，主元（台阶首非零元）所在的列对应的原向量即构成极大线性无关组！"
+    },
+    {
+      "id": "kp-1721",
+      "chapter": "第六章 数学1必背考点",
+      "section": "线代·向量与方程组",
+      "topic": "向量空间、过渡矩阵与坐标变换",
+      "title": "基变换公式与坐标变换公式",
+      "content": "设 $\\alpha_1,\\dots,\\alpha_n$（旧基）与 $\\beta_1,\\dots,\\beta_n$（新基）满足基变换公式 $(\\beta_1,\\dots,\\beta_n)=(\\alpha_1,\\dots,\\alpha_n)P$，其中可逆矩阵 $P$ 称为由旧基到新基的过渡矩阵。同一向量在旧、新基下的坐标 $X,Y$ 满足坐标变换公式 $X=$ $PY$ ，即 $Y=$ $P^{-1}X$ 。",
+      "page": 7,
+      "blanks": [
+        {
+          "start": 141,
+          "end": 145,
+          "text": "过渡矩阵",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "伴随矩阵",
+            "增广矩阵",
+            "正交矩阵"
+          ]
+        },
+        {
+          "start": 180,
+          "end": 184,
+          "text": "$PY$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$P^{-1}Y$",
+            "$P^TY$",
+            "$YP$"
+          ]
+        },
+        {
+          "start": 193,
+          "end": 202,
+          "text": "$P^{-1}X$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$PX$",
+            "$P^TX$",
+            "$XP^{-1}$"
+          ]
+        }
+      ],
+      "examTip": "防记反黄金口诀：“基右乘 $P$，旧坐标等于 $P$ 乘新坐标”，直接写恒等式 $\\alpha X = \\beta Y = (\\alpha P)Y \\Rightarrow X=PY$ 一秒推导绝不出错！"
+    },
+    {
+      "id": "kp-1722",
+      "chapter": "第六章 数学1必背考点",
+      "section": "线代·向量与方程组",
+      "topic": "内积、正交向量组与施密特正交化",
+      "title": "正交向量组性质与施密特正交化公式",
+      "content": "实向量内积 $[\\alpha,\\beta]=\\alpha^T\\beta$，满足柯西-施瓦茨不等式 $|[\\alpha,\\beta]|\\le\\|\\alpha\\|\\|\\beta\\|$。两两正交的非零向量组必线性无关 。施密特正交化：取 $\\beta_1=\\alpha_1$，$\\beta_2=$ $\\alpha_2-\\frac{[\\alpha_2,\\beta_1]}{[\\beta_1,\\beta_1]}\\beta_1$ ，$\\beta_3=\\alpha_3-\\frac{[\\alpha_3,\\beta_1]}{[\\beta_1,\\beta_1]}\\beta_1-\\frac{[\\alpha_3,\\beta_2]}{[\\beta_2,\\beta_2]}\\beta_2$，最后逐个单位化。",
+      "page": 7,
+      "blanks": [
+        {
+          "start": 100,
+          "end": 105,
+          "text": "必线性无关",
+          "category": "高频定性",
+          "weight": 3,
+          "distractors": [
+            "必线性相关",
+            "一定是单位向量",
+            "维数必等于个数"
+          ]
+        },
+        {
+          "start": 146,
+          "end": 208,
+          "text": "$\\alpha_2-\\frac{[\\alpha_2,\\beta_1]}{[\\beta_1,\\beta_1]}\\beta_1$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$\\alpha_2+\\frac{[\\alpha_2,\\beta_1]}{[\\beta_1,\\beta_1]}\\beta_1$",
+            "$\\alpha_2-\\frac{[\\alpha_2,\\beta_1]}{\\|\\beta_1\\|}\\beta_1$",
+            "$\\alpha_2-[\\alpha_2,\\beta_1]\\beta_1$"
+          ]
+        }
+      ],
+      "examTip": "施密特正交化别忘了分母是内积 $[\\beta_1,\\beta_1]=\\|\\beta_1\\|^2$（平方，不是长度！），单位化才是除以 $\\|\\beta_i\\|$。"
+    },
+    {
+      "id": "kp-1723",
+      "chapter": "第六章 数学1必背考点",
+      "section": "线代·向量与方程组",
+      "topic": "正交矩阵与正交变换",
+      "title": "正交矩阵的等价定义与性质",
+      "content": "$n$ 阶实矩阵 $A$ 为正交矩阵的充要条件是 $A^TA=E$（即 $A^{-1}=A^T$），等价于 $A$ 的列（行）向量组均为标准正交向量组 。正交矩阵性质：行列式 $|A|=$ $\\pm 1$ ；正交矩阵的逆、转置和乘积仍为正交矩阵；正交变换 $y=Ax$ 保持向量的内积、长度与夹角不变。",
+      "page": 7,
+      "blanks": [
+        {
+          "start": 36,
+          "end": 48,
+          "text": "$A^{-1}=A^T$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$A^2=E$",
+            "$A=A^T$",
+            "$A^{-1}=-A^T$"
+          ]
+        },
+        {
+          "start": 68,
+          "end": 75,
+          "text": "标准正交向量组",
+          "category": "高频定性",
+          "weight": 3,
+          "distractors": [
+            "任意线性无关组",
+            "对称向量组",
+            "非零正交组即可"
+          ]
+        },
+        {
+          "start": 95,
+          "end": 102,
+          "text": "$\\pm 1$",
+          "category": "时间数字",
+          "weight": 3,
+          "distractors": [
+            "仅等于 $1$",
+            "$0$ 或 $1$",
+            "任意非零实数"
+          ]
+        }
+      ],
+      "examTip": "高频细节：仅仅“两两正交”不够，每个列向量的长度还必须等于 $1$（单位化）才是正交矩阵！"
+    },
+    {
+      "id": "kp-1724",
+      "chapter": "第六章 数学1必背考点",
+      "section": "线代·向量与方程组",
+      "topic": "齐次线性方程组解的结构",
+      "title": "齐次方程组基础解系与解空间维数",
+      "content": "齐次线性方程组 $A_{m\\times n}x=0$：当 $r(A)=n$ 时只有零解；当 $r(A)=r<n$ 时有非零解，且其解空间维数（基础解系所含线性无关解向量的个数）为 $n-r$ 。方程个数小于未知数个数（$m<n$）的齐次方程组必有非零解。",
+      "page": 7,
+      "blanks": [
+        {
+          "start": 39,
+          "end": 43,
+          "text": "只有零解",
+          "category": "高频定性",
+          "weight": 3,
+          "distractors": [
+            "无解",
+            "有唯一非零解",
+            "有无穷多解"
+          ]
+        },
+        {
+          "start": 90,
+          "end": 95,
+          "text": "$n-r$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$m-r$",
+            "$r$",
+            "$n-r+1$"
+          ]
+        },
+        {
+          "start": 121,
+          "end": 126,
+          "text": "必有非零解",
+          "category": "高频定性",
+          "weight": 3,
+          "distractors": [
+            "必只有零解",
+            "必无解",
+            "解的个数不定"
+          ]
+        }
+      ],
+      "examTip": "注意：减的是未知数个数 $n$（列数），不是方程个数 $m$！基础解系本身必须既是解向量、又线性无关、且个数恰为 $n-r$。"
+    },
+    {
+      "id": "kp-1725",
+      "chapter": "第六章 数学1必背考点",
+      "section": "线代·向量与方程组",
+      "topic": "非齐次线性方程组解的判别与结构",
+      "title": "非齐次方程组有解判别与通解结构",
+      "content": "非齐次方程组 $A_{m\\times n}x=b$（增广矩阵 $\\bar{A}=(A,b)$）：$r(A)<r(\\bar{A})$ 时无解 ；$r(A)=r(\\bar{A})=n$ 时有唯一解 ；$r(A)=r(\\bar{A})=r<n$ 时有无穷多解，通解为对应齐次通解加一个非齐次特解。若 $\\eta_1,\\eta_2$ 是非齐次解，则 $\\eta_1-\\eta_2$ 是齐次解，且 $\\sum c_i\\eta_i$ 仍是非齐次解当且仅当 $\\sum c_i=1$ 。",
+      "page": 7,
+      "blanks": [
+        {
+          "start": 67,
+          "end": 69,
+          "text": "无解",
+          "category": "高频定性",
+          "weight": 3,
+          "distractors": [
+            "唯一解",
+            "无穷多解",
+            "只有零解"
+          ]
+        },
+        {
+          "start": 92,
+          "end": 96,
+          "text": "有唯一解",
+          "category": "高频定性",
+          "weight": 3,
+          "distractors": [
+            "无解",
+            "无穷多解",
+            "只有零解"
+          ]
+        },
+        {
+          "start": 222,
+          "end": 234,
+          "text": "$\\sum c_i=1$",
+          "category": "逻辑关系",
+          "weight": 3,
+          "distractors": [
+            "$\\sum c_i=0$",
+            "$c_i$ 任意",
+            "$\\prod c_i=1$"
+          ]
+        }
+      ],
+      "examTip": "必考秒杀结论：设 $\\eta_1,\\dots,\\eta_k$ 是 $Ax=b$ 的解，系数和为 $0$ 时线性组合是齐次解；系数和为 $1$ 时仍是非齐次解！"
+    },
+    {
+      "id": "kp-1726",
+      "chapter": "第六章 数学1必背考点",
+      "section": "线代·特征值与二次型",
+      "topic": "特征值与特征向量核心公式",
+      "title": "特征值之和（迹）与特征值之积（行列式）",
+      "content": "满足 $A\\alpha=\\lambda\\alpha$（其中特征向量必须满足 $\\alpha\\neq 0$ ）的 $\\lambda$ 称为特征值，由特征方程 $|\\lambda E-A|=0$ 求出。两大必背恒等式：全部特征值之和等于矩阵的迹 $\\sum_{i=1}^n\\lambda_i=$ $\\operatorname{tr}(A)=\\sum_{i=1}^n a_{ii}$ ；全部特征值之积等于行列式 $\\prod_{i=1}^n\\lambda_i=$ $|A|$ 。",
+      "page": 7,
+      "blanks": [
+        {
+          "start": 38,
+          "end": 52,
+          "text": "$\\alpha\\neq 0$",
+          "category": "高频定性",
+          "weight": 3,
+          "distractors": [
+            "$\\lambda\\neq 0$",
+            "$|A|\\neq 0$",
+            "$\\alpha$ 为单位向量"
+          ]
+        },
+        {
+          "start": 146,
+          "end": 188,
+          "text": "$\\operatorname{tr}(A)=\\sum_{i=1}^n a_{ii}$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$|A|$",
+            "$r(A)$",
+            "$n$"
+          ]
+        },
+        {
+          "start": 229,
+          "end": 234,
+          "text": "$|A|$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$\\operatorname{tr}(A)$",
+            "$|A|^n$",
+            "$0$"
+          ]
+        }
+      ],
+      "examTip": "考试高频套路：已知 $n-1$ 个特征值求第 $n$ 个特征值，直接用主对角线之和 $\\operatorname{tr}(A)$ 减去已知特征值，3 秒出答案！另外秩为 1 的矩阵 $A=\\alpha\\beta^T$ 的特征值为 $\\beta^T\\alpha, 0, \\dots, 0$。"
+    },
+    {
+      "id": "kp-1727",
+      "chapter": "第六章 数学1必背考点",
+      "section": "线代·特征值与二次型",
+      "topic": "衍生矩阵的特征值",
+      "title": "多项式、逆矩阵与伴随矩阵的特征值变化",
+      "content": "若 $\\lambda$ 是 $A$ 的特征值（对应特征向量 $\\alpha$），则：$f(A)$ 的特征值为 $f(\\lambda)$ ；转置 $A^T$ 与 $A$ 特征值相同；若 $A$ 可逆，则 $A^{-1}$ 特征值为 $\\frac{1}{\\lambda}$ ，伴随矩阵 $A^*$ 特征值为 $\\frac{|A|}{\\lambda}$ （上述除 $A^T$ 外，对应特征向量仍为 $\\alpha$）。",
+      "page": 7,
+      "blanks": [
+        {
+          "start": 55,
+          "end": 67,
+          "text": "$f(\\lambda)$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$f'(\\lambda)$",
+            "$\\lambda$",
+            "$f(1/\\lambda)$"
+          ]
+        },
+        {
+          "start": 115,
+          "end": 134,
+          "text": "$\\frac{1}{\\lambda}$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$-\\lambda$",
+            "$\\frac{|A|}{\\lambda}$",
+            "$\\lambda^2$"
+          ]
+        },
+        {
+          "start": 152,
+          "end": 173,
+          "text": "$\\frac{|A|}{\\lambda}$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$\\frac{1}{\\lambda}$",
+            "$|A|\\lambda$",
+            "$\\lambda^{n-1}$"
+          ]
+        }
+      ],
+      "examTip": "注意陷阱：$A^T$ 与 $A$ 特征值相同，但特征向量一般不同！由 $A\\alpha=\\lambda\\alpha$ 可顺手验算 $A^*=|A|A^{-1}$ 的特征值恰为 $\\frac{|A|}{\\lambda}$。"
+    },
+    {
+      "id": "kp-1728",
+      "chapter": "第六章 数学1必背考点",
+      "section": "线代·特征值与二次型",
+      "topic": "特征向量的线性无关性",
+      "title": "特征向量线性无关与重根几何重数定理",
+      "content": "属于不同特征值的特征向量必线性无关；属于不同特征值的线性无关特征向量合并起来仍线性无关。一个 $k$ 重特征值所对应的线性无关特征向量的最大个数（即 $n-r(\\lambda E-A)$）满足小于等于 $k$ （不会超过代数重数 $k$）。",
+      "page": 7,
+      "blanks": [
+        {
+          "start": 12,
+          "end": 17,
+          "text": "必线性无关",
+          "category": "高频定性",
+          "weight": 3,
+          "distractors": [
+            "必相互正交",
+            "必线性相关",
+            "个数必为1"
+          ]
+        },
+        {
+          "start": 96,
+          "end": 104,
+          "text": "小于等于 $k$",
+          "category": "逻辑关系",
+          "weight": 3,
+          "distractors": [
+            "一定等于 $k$",
+            "大于等于 $k$",
+            "只能等于 $1$"
+          ]
+        }
+      ],
+      "examTip": "注意：对一般矩阵，不同特征值的特征向量只是“线性无关”，不一定正交；只有“实对称矩阵”不同特征值的特征向量才保证正交！"
+    },
+    {
+      "id": "kp-1729",
+      "chapter": "第六章 数学1必背考点",
+      "section": "线代·特征值与二次型",
+      "topic": "相似矩阵五大不变量",
+      "title": "相似矩阵的必要条件（五大不变量）",
+      "content": "若 $A\\sim B$（存在可逆矩阵 $P$ 使 $P^{-1}AP=B$），则 $A,B$ 具有五大相同不变量：秩相等、行列式相等、迹相等、特征多项式相同、特征值完全相同 （且 $A+kE\\sim B+kE$、$A^m\\sim B^m$）。注意：仅特征值相同一般不能推出相似（除非都可相似对角化）。",
+      "page": 8,
+      "blanks": [
+        {
+          "start": 25,
+          "end": 37,
+          "text": "$P^{-1}AP=B$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$P^TAP=B$",
+            "$PAQ=B$",
+            "$P^{-1}A^TP=B$"
+          ]
+        },
+        {
+          "start": 67,
+          "end": 70,
+          "text": "迹相等",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "特征向量相同",
+            "对称性相同",
+            "元素之和相等"
+          ]
+        },
+        {
+          "start": 79,
+          "end": 86,
+          "text": "特征值完全相同",
+          "category": "高频定性",
+          "weight": 3,
+          "distractors": [
+            "特征向量完全相同",
+            "逆矩阵相等",
+            "必为实对称矩阵"
+          ]
+        }
+      ],
+      "examTip": "文职经典选择题：给两个含未知参数 $a,b$ 的矩阵告知相似，直接列 $\\operatorname{tr}(A)=\\operatorname{tr}(B)$ 和 $|A|=|B|$ 两个方程，十秒解出 $a,b$！"
+    },
+    {
+      "id": "kp-1730",
+      "chapter": "第六章 数学1必背考点",
+      "section": "线代·特征值与二次型",
+      "topic": "矩阵相似对角化判定",
+      "title": "n阶方阵可相似对角化的充要与充分条件",
+      "content": "$n$ 阶矩阵 $A$ 可相似对角化（存在可逆 $P$ 使 $P^{-1}AP=\\Lambda$）的充要条件是 $A$ 有 $n$ 个线性无关的特征向量 ，等价于对每个 $k$ 重特征值 $\\lambda_i$ 均满足 $n-r(\\lambda_i E-A)=$ $k$ 。两大常用充分条件：① $A$ 有 $n$ 个互不相同的特征值；② $A$ 是实对称矩阵。",
+      "page": 8,
+      "blanks": [
+        {
+          "start": 62,
+          "end": 76,
+          "text": "$n$ 个线性无关的特征向量",
+          "category": "高频定性",
+          "weight": 3,
+          "distractors": [
+            "$n$ 个互异特征值",
+            "矩阵可逆",
+            "行列式大于零"
+          ]
+        },
+        {
+          "start": 85,
+          "end": 88,
+          "text": "$k$",
+          "category": "时间数字",
+          "weight": 3,
+          "distractors": [
+            "$n-k$",
+            "$1$",
+            "$0$"
+          ]
+        },
+        {
+          "start": 175,
+          "end": 180,
+          "text": "实对称矩阵",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "可逆矩阵",
+            "反对称矩阵",
+            "上三角矩阵"
+          ]
+        }
+      ],
+      "examTip": "注意：对角阵 $\\Lambda$ 对角元顺序必须与可逆矩阵 $P=(\\alpha_1,\\dots,\\alpha_n)$ 的特征向量列顺序一一对应！"
+    },
+    {
+      "id": "kp-1731",
+      "chapter": "第六章 数学1必背考点",
+      "section": "线代·特征值与二次型",
+      "topic": "实对称矩阵三大黄金性质",
+      "title": "实对称矩阵特征值、特征向量与正交对角化",
+      "content": "实对称矩阵（$A^T=A$）具有三大黄金性质：① 特征值全部为实数 ；② 属于不同特征值的特征向量必相互正交 ；③ 必存在正交矩阵 $Q$ 使 $Q^{-1}AQ=Q^TAQ=$ $\\Lambda$ （步骤：求特征值与特征向量 → 重根特征向量施密特正交化 → 全部单位化拼成 $Q$）。",
+      "page": 8,
+      "blanks": [
+        {
+          "start": 28,
+          "end": 33,
+          "text": "全部为实数",
+          "category": "高频定性",
+          "weight": 3,
+          "distractors": [
+            "全部为正数",
+            "互不相同",
+            "全部非零"
+          ]
+        },
+        {
+          "start": 49,
+          "end": 54,
+          "text": "必相互正交",
+          "category": "高频定性",
+          "weight": 3,
+          "distractors": [
+            "仅线性无关",
+            "互为相反数",
+            "长度相等"
+          ]
+        },
+        {
+          "start": 61,
+          "end": 69,
+          "text": "正交矩阵 $Q$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "对称矩阵",
+            "初等矩阵",
+            "上三角矩阵"
+          ]
+        }
+      ],
+      "examTip": "注意：实对称阵不同特征值的特征向量已经自动正交，只需要对“同一个重特征值”求出的多个特征向量做施密特正交化，最后全员单位化即可！"
+    },
+    {
+      "id": "kp-1732",
+      "chapter": "第六章 数学1必背考点",
+      "section": "线代·特征值与二次型",
+      "topic": "二次型矩阵表示与惯性定理",
+      "title": "二次型矩阵、合同矩阵与惯性定理",
+      "content": "二次型 $f(x)=x^TAx$ 对应唯一实对称矩阵 $A$，其中平方项 $x_i^2$ 系数放主对角线 $a_{ii}$，交叉项 $2a_{ij}x_ix_j$ 系数除以 $2$ 后对称放于 $a_{ij}$ 与 $a_{ji}$。经可逆线性变换 $x=Cy$ 后矩阵变为 $C^TAC$（称为合同矩阵）。惯性定理指出：无论采用何种可逆线性变换化为标准形，正惯性指数 $p$ 与负惯性指数 $q$ 唯一不变。",
+      "page": 8,
+      "blanks": [
+        {
+          "start": 84,
+          "end": 90,
+          "text": "除以 $2$",
+          "category": "高频定性",
+          "weight": 3,
+          "distractors": [
+            "乘以 $2$",
+            "直接填入",
+            "取相反数"
+          ]
+        },
+        {
+          "start": 138,
+          "end": 145,
+          "text": "$C^TAC$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$C^{-1}AC$",
+            "$CA C^T$",
+            "$C^TA$"
+          ]
+        },
+        {
+          "start": 179,
+          "end": 204,
+          "text": "正惯性指数 $p$ 与负惯性指数 $q$ 唯一不变",
+          "category": "高频定性",
+          "weight": 3,
+          "distractors": [
+            "标准形系数唯一不变",
+            "特征值唯一不变",
+            "变换矩阵唯一"
+          ]
+        }
+      ],
+      "examTip": "实对称矩阵 $A,B$ 合同的充要条件是它们有相同的正、负惯性指数（即正特征值个数相同、负特征值个数相同），且 $p+q=r(A)$。"
+    },
+    {
+      "id": "kp-1733",
+      "chapter": "第六章 数学1必背考点",
+      "section": "线代·特征值与二次型",
+      "topic": "二次型标准形与规范形",
+      "title": "正交变换法与配方法化二次型为标准形",
+      "content": "化二次型为标准形有两大方法：① 正交变换法（$x=Qy$），所得标准形 $f=\\lambda_1y_1^2+\\dots+\\lambda_ny_n^2$ 的系数恰好是矩阵 $A$ 的特征值 ；② 配方法（只需可逆线性变换），系数不一定是特征值但正负个数不变。进一步把正系数缩为 $+1$、负系数缩为 $-1$ 即得规范形 $z_1^2+\\dots+z_p^2-z_{p+1}^2-\\dots-z_r^2$。",
+      "page": 8,
+      "blanks": [
+        {
+          "start": 82,
+          "end": 93,
+          "text": "矩阵 $A$ 的特征值",
+          "category": "高频定性",
+          "weight": 3,
+          "distractors": [
+            "$A$ 的主对角元素",
+            "$A$ 的顺序主子式",
+            "只能是 $\\pm 1$"
+          ]
+        },
+        {
+          "start": 103,
+          "end": 109,
+          "text": "可逆线性变换",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "必须是正交变换",
+            "必须是相似变换",
+            "奇异变换"
+          ]
+        },
+        {
+          "start": 156,
+          "end": 159,
+          "text": "规范形",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "行最简形",
+            "阶梯形",
+            "若尔当形"
+          ]
+        }
+      ],
+      "examTip": "配方法遇无平方项（如 $2x_1x_2$）时，先令 $x_1=y_1+y_2, x_2=y_1-y_2$ 凑出 $2(y_1^2-y_2^2)$！注意正交变换化标准形时系数唯一（不计次序），一般可逆变换标准形不唯一。"
+    },
+    {
+      "id": "kp-1734",
+      "chapter": "第六章 数学1必背考点",
+      "section": "线代·特征值与二次型",
+      "topic": "正定二次型与正定矩阵",
+      "title": "实对称矩阵正定的五大充要条件",
+      "content": "实对称矩阵 $A$（及二次型 $x^TAx$）正定的五大等价充要条件：① $A$ 的全部特征值均大于 $0$ ；② 正惯性指数 $p=n$ ；③ $A$ 与单位矩阵 $E$ 合同（即存在可逆矩阵 $C$ 使 $A=C^TC$）；④ 赫尔维茨定理：$A$ 的各阶顺序主子式全大于 $0$ 。必要条件（不能反推）：主对角元 $a_{ii}>0$ 且 $|A|>0$。",
+      "page": 8,
+      "blanks": [
+        {
+          "start": 42,
+          "end": 54,
+          "text": "全部特征值均大于 $0$",
+          "category": "高频定性",
+          "weight": 3,
+          "distractors": [
+            "全部特征值非零",
+            "行列式大于 $0$",
+            "迹大于 $0$"
+          ]
+        },
+        {
+          "start": 77,
+          "end": 89,
+          "text": "与单位矩阵 $E$ 合同",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "与单位矩阵 $E$ 相似",
+            "与 $E$ 等价",
+            "是正交矩阵"
+          ]
+        },
+        {
+          "start": 128,
+          "end": 142,
+          "text": "各阶顺序主子式全大于 $0$",
+          "category": "高频定性",
+          "weight": 3,
+          "distractors": [
+            "所有子式大于 $0$",
+            "仅行列式大于 $0$",
+            "主对角元全大于 $0$"
+          ]
+        }
+      ],
+      "examTip": "每年必考！判断具体含参对称矩阵是否正定，最快就是算一阶、二阶、三阶顺序主子式全 $>0$；判断抽象矩阵是否正定，优先看特征值是否全 $>0$ 或写为 $C^TC$。"
+    },
+    {
+      "id": "kp-1735",
+      "chapter": "第六章 数学1必背考点",
+      "section": "概统·概率与常见分布",
+      "topic": "事件运算与概率基本公式",
+      "title": "德摩根律、加法公式与减法公式",
+      "content": "事件运算德摩根律：$\\overline{A\\cup B}=$ $\\bar{A}\\cap\\bar{B}$ ，$\\overline{A\\cap B}=\\bar{A}\\cup\\bar{B}$。概率基本公式：加法公式 $P(A\\cup B)=$ $P(A)+P(B)-P(AB)$ ；减法公式 $P(A-B)=P(A\\bar{B})=$ $P(A)-P(AB)$ （仅当 $B\\subset A$ 时才等于 $P(A)-P(B)$）。",
+      "page": 9,
+      "blanks": [
+        {
+          "start": 31,
+          "end": 51,
+          "text": "$\\bar{A}\\cap\\bar{B}$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$\\bar{A}\\cup\\bar{B}$",
+            "$A\\cap B$",
+            "$\\overline{AB}$"
+          ]
+        },
+        {
+          "start": 119,
+          "end": 136,
+          "text": "$P(A)+P(B)-P(AB)$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$P(A)+P(B)$",
+            "$P(A)+P(B)+P(AB)$",
+            "$P(A)P(B)$"
+          ]
+        },
+        {
+          "start": 165,
+          "end": 177,
+          "text": "$P(A)-P(AB)$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$P(A)-P(B)$",
+            "$P(A)+P(AB)$",
+            "$1-P(B)$"
+          ]
+        }
+      ],
+      "examTip": "高频小坑：计算 $P(A-B)$ 千万别直接写成 $P(A)-P(B)$，必须写成 $P(A)-P(AB)$！三事件并的概率满足容斥原理“加单减双加三”。"
+    },
+    {
+      "id": "kp-1736",
+      "chapter": "第六章 数学1必背考点",
+      "section": "概统·概率与常见分布",
+      "topic": "古典概型与几何概型",
+      "title": "古典概型与几何概型的适用条件与公式",
+      "content": "古典概型满足两大特征：样本点总数有限且每个基本事件等可能出现，概率 $P(A)=\\frac{k}{n}$。几何概型把有限改为无穷可度量区域（长度、面积或体积），且落在各处均匀等可能，概率 $P(A)=$ $\\frac{\\mu(A)}{\\mu(\\Omega)}$ （即构成 $A$ 的区域测度除以样本空间总测度）。",
+      "page": 9,
+      "blanks": [
+        {
+          "start": 16,
+          "end": 30,
+          "text": "有限且每个基本事件等可能出现",
+          "category": "高频定性",
+          "weight": 3,
+          "distractors": [
+            "样本点无穷多",
+            "事件两两独立",
+            "事件互不相容"
+          ]
+        },
+        {
+          "start": 102,
+          "end": 130,
+          "text": "$\\frac{\\mu(A)}{\\mu(\\Omega)}$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$\\frac{\\mu(\\Omega)}{\\mu(A)}$",
+            "$\\mu(A)\\cdot\\mu(\\Omega)$",
+            "$1-\\frac{\\mu(A)}{\\mu(\\Omega)}$"
+          ]
+        }
+      ],
+      "examTip": "注意：在几何概型和连续型随机变量中，概率为 $0$ 的事件不一定是不可能事件（如取到某单个实数点），概率为 $1$ 也不一定是必然事件！"
+    },
+    {
+      "id": "kp-1737",
+      "chapter": "第六章 数学1必背考点",
+      "section": "概统·概率与常见分布",
+      "topic": "条件概率与乘法定理",
+      "title": "条件概率定义与乘法公式",
+      "content": "设 $P(A)>0$，在 $A$ 发生的条件下 $B$ 发生的条件概率为 $P(B|A)=$ $\\frac{P(AB)}{P(A)}$ 。由此导出乘法公式 $P(AB)=$ $P(A)P(B|A)$ ；三事件推广 $P(ABC)=P(A)P(B|A)P(C|AB)$。条件概率同样满足概率的所有性质（如 $P(\\bar{B}|A)=1-P(B|A)$）。",
+      "page": 9,
+      "blanks": [
+        {
+          "start": 47,
+          "end": 67,
+          "text": "$\\frac{P(AB)}{P(A)}$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$\\frac{P(AB)}{P(B)}$",
+            "$P(A)P(B)$",
+            "$\\frac{P(A)+P(B)}{P(A)}$"
+          ]
+        },
+        {
+          "start": 87,
+          "end": 99,
+          "text": "$P(A)P(B|A)$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$P(A)P(B)$",
+            "$P(A)+P(B|A)$",
+            "$P(B)P(B|A)$"
+          ]
+        }
+      ],
+      "examTip": "易错提醒：$P(\\bar{B}|A)=1-P(B|A)$ 成立，但 $P(B|\\bar{A})$ 一般不等于 $1-P(B|A)$！"
+    },
+    {
+      "id": "kp-1738",
+      "chapter": "第六章 数学1必背考点",
+      "section": "概统·概率与常见分布",
+      "topic": "全概率公式与贝叶斯公式",
+      "title": "全概率公式（由因推果）与贝叶斯公式（由果溯因）",
+      "content": "设 $B_1,\\dots,B_n$ 是样本空间的一个划分（两两互斥且并集为 $\\Omega$，$P(B_i)>0$）。全概率公式（由因推果）：$P(A)=$ $\\sum_{i=1}^n P(B_i)P(A|B_i)$ 。贝叶斯公式（已知结果 $A$ 求某原因 $B_i$ 的后验概率）：$P(B_i|A)=$ $\\frac{P(B_i)P(A|B_i)}{\\sum_{j=1}^n P(B_j)P(A|B_j)}$ 。",
+      "page": 9,
+      "blanks": [
+        {
+          "start": 29,
+          "end": 46,
+          "text": "两两互斥且并集为 $\\Omega$",
+          "category": "高频定性",
+          "weight": 3,
+          "distractors": [
+            "相互独立",
+            "概率全相等",
+            "交集非空"
+          ]
+        },
+        {
+          "start": 79,
+          "end": 108,
+          "text": "$\\sum_{i=1}^n P(B_i)P(A|B_i)$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$\\sum_{i=1}^n P(B_i)P(B_i|A)$",
+            "$\\prod_{i=1}^n P(A|B_i)$",
+            "$\\sum_{i=1}^n P(A|B_i)$"
+          ]
+        },
+        {
+          "start": 155,
+          "end": 207,
+          "text": "$\\frac{P(B_i)P(A|B_i)}{\\sum_{j=1}^n P(B_j)P(A|B_j)}$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$\\frac{P(A|B_i)}{\\sum P(A|B_j)}$",
+            "$\\frac{P(B_i)}{P(A)}$",
+            "$P(B_i)P(A|B_i)$"
+          ]
+        }
+      ],
+      "examTip": "考题常见场景：多台机器次品率、摸球、疾病筛查假阳性。先画树状图，各支路相加得全概率，指定支路除以总和即贝叶斯后验概率！"
+    },
+    {
+      "id": "kp-1739",
+      "chapter": "第六章 数学1必背考点",
+      "section": "概统·概率与常见分布",
+      "topic": "事件独立性与互斥辨析",
+      "title": "相互独立与互不相容（互斥）的本质区别",
+      "content": "事件 $A,B$ 相互独立的充要条件是 $P(AB)=$ $P(A)P(B)$ （若 $A,B$ 独立，则 $A$ 与 $\\bar{B}$、$\\bar{A}$ 与 $\\bar{B}$ 也均独立）。对于 $P(A)>0,P(B)>0$ 的两事件，互不相容（$P(AB)=0$）与相互独立绝不能同时成立 ！三事件相互独立需同时满足三个两两独立以及 $P(ABC)=P(A)P(B)P(C)$ 。",
+      "page": 9,
+      "blanks": [
+        {
+          "start": 29,
+          "end": 39,
+          "text": "$P(A)P(B)$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$0$",
+            "$P(A)+P(B)$",
+            "$P(A|B)$"
+          ]
+        },
+        {
+          "start": 142,
+          "end": 149,
+          "text": "绝不能同时成立",
+          "category": "高频定性",
+          "weight": 3,
+          "distractors": [
+            "互为充要条件",
+            "互斥必独立",
+            "独立必互斥"
+          ]
+        },
+        {
+          "start": 172,
+          "end": 193,
+          "text": "$P(ABC)=P(A)P(B)P(C)$",
+          "category": "逻辑关系",
+          "weight": 3,
+          "distractors": [
+            "两两独立即足够",
+            "$P(A\\cup B\\cup C)=1$",
+            "$P(ABC)=0$"
+          ]
+        }
+      ],
+      "examTip": "必考辨析：互斥是“有你没我”的集合关系（$AB=\\varnothing$），独立是“互不影响”的概率乘积关系；两两独立不能推出三者相互独立！"
+    },
+    {
+      "id": "kp-1740",
+      "chapter": "第六章 数学1必背考点",
+      "section": "概统·概率与常见分布",
+      "topic": "分布函数与概率密度性质",
+      "title": "分布函数F(x)四大性质与密度函数f(x)性质",
+      "content": "分布函数 $F(x)=P(X\\le x)$ 具有四大性质：① 单调不减；② $0\\le F(x)\\le 1$ 且 $F(-\\infty)=0, F(+\\infty)=1$；③ 右连续 （$F(x+0)=F(x)$）；④ $P(a<X\\le b)=$ $F(b)-F(a)$ 。连续型概率密度 $f(x)$ 充要性质：非负性 $f(x)\\ge 0$ 且规范性 $\\int_{-\\infty}^{+\\infty}f(x)\\,dx=$ $1$ 。",
+      "page": 9,
+      "blanks": [
+        {
+          "start": 88,
+          "end": 91,
+          "text": "右连续",
+          "category": "高频定性",
+          "weight": 3,
+          "distractors": [
+            "左连续",
+            "处处连续",
+            "处处可导"
+          ]
+        },
+        {
+          "start": 125,
+          "end": 136,
+          "text": "$F(b)-F(a)$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$F(b)+F(a)$",
+            "$f(b)-f(a)$",
+            "$F(a)-F(b)$"
+          ]
+        },
+        {
+          "start": 215,
+          "end": 218,
+          "text": "$1$",
+          "category": "时间数字",
+          "weight": 3,
+          "distractors": [
+            "$0$",
+            "$\\infty$",
+            "$\\frac{1}{2}$"
+          ]
+        }
+      ],
+      "examTip": "高频提醒：连续型随机变量单点概率 $P(X=a)=0$，故开区间闭区间概率完全一样；但离散型必须严格区分 $<$ 与 $\\le$！$f(x)$ 可以大于 $1$（只要积分等于 $1$）。"
+    },
+    {
+      "id": "kp-1741",
+      "chapter": "第六章 数学1必背考点",
+      "section": "概统·概率与常见分布",
+      "topic": "0-1分布与二项分布",
+      "title": "二项分布B(n,p)分布律、期望与方差",
+      "content": "$n$ 重伯努利试验中成功次数 $X\\sim B(n,p)$，其分布律为 $P(X=k)=$ $C_n^k p^k(1-p)^{n-k}$ （$k=0,1,\\dots,n$）。其数学期望 $E(X)=$ $np$ ，方差 $D(X)=$ $np(1-p)$ 。特别地，$n=1$ 时退化为 $0\\text{-}1$ 分布（$E=p, D=p(1-p)$）。",
+      "page": 9,
+      "blanks": [
+        {
+          "start": 47,
+          "end": 69,
+          "text": "$C_n^k p^k(1-p)^{n-k}$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$p^k(1-p)^{n-k}$",
+            "$C_n^k p^{n-k}(1-p)^k$",
+            "$\\frac{\\lambda^k}{k!}e^{-\\lambda}$"
+          ]
+        },
+        {
+          "start": 102,
+          "end": 106,
+          "text": "$np$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$p$",
+            "$np(1-p)$",
+            "$n/p$"
+          ]
+        },
+        {
+          "start": 119,
+          "end": 128,
+          "text": "$np(1-p)$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$np$",
+            "$p(1-p)$",
+            "$np^2$"
+          ]
+        }
+      ],
+      "examTip": "二项分布可加性：若 $X\\sim B(n_1,p), Y\\sim B(n_2,p)$ 独立且 $p$ 相同，则 $X+Y\\sim B(n_1+n_2,p)$！"
+    },
+    {
+      "id": "kp-1742",
+      "chapter": "第六章 数学1必背考点",
+      "section": "概统·概率与常见分布",
+      "topic": "几何分布与泊松分布",
+      "title": "几何分布G(p)与泊松分布P(λ)必背公式",
+      "content": "几何分布 $X\\sim G(p)$（首次成功试验次数）：$P(X=k)=(1-p)^{k-1}p$（$k=1,2,\\dots$），期望 $E(X)=$ $\\frac{1}{p}$ ，方差 $D(X)=$ $\\frac{1-p}{p^2}$ （具无记忆性）。泊松分布 $X\\sim P(\\lambda)$：$P(X=k)=$ $\\frac{\\lambda^k}{k!}e^{-\\lambda}$ （$k=0,1,\\dots$），期望与方差均等于 $\\lambda$ 。",
+      "page": 9,
+      "blanks": [
+        {
+          "start": 76,
+          "end": 89,
+          "text": "$\\frac{1}{p}$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$p$",
+            "$\\frac{1-p}{p}$",
+            "$\\frac{1}{p^2}$"
+          ]
+        },
+        {
+          "start": 102,
+          "end": 119,
+          "text": "$\\frac{1-p}{p^2}$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$\\frac{1}{p^2}$",
+            "$\\frac{p}{1-p}$",
+            "$p(1-p)$"
+          ]
+        },
+        {
+          "start": 162,
+          "end": 196,
+          "text": "$\\frac{\\lambda^k}{k!}e^{-\\lambda}$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$\\lambda^k e^{-\\lambda}$",
+            "$\\frac{\\lambda^k}{k!}e^{\\lambda}$",
+            "$\\lambda e^{-\\lambda k}$"
+          ]
+        },
+        {
+          "start": 222,
+          "end": 231,
+          "text": "$\\lambda$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$\\lambda^2$",
+            "$\\frac{1}{\\lambda}$",
+            "$\\sqrt{\\lambda}$"
+          ]
+        }
+      ],
+      "examTip": "泊松分布重要性质：独立可加性 $X\\sim P(\\lambda_1), Y\\sim P(\\lambda_2) \\Rightarrow X+Y\\sim P(\\lambda_1+\\lambda_2)$；且 $n$ 很大 $p$ 很小时，$B(n,p)$ 可用 $P(np)$ 近似！"
+    },
+    {
+      "id": "kp-1743",
+      "chapter": "第六章 数学1必背考点",
+      "section": "概统·概率与常见分布",
+      "topic": "均匀分布与指数分布",
+      "title": "均匀分布U(a,b)与指数分布E(λ)期望方差",
+      "content": "均匀分布 $X\\sim U(a,b)$ 在 $(a,b)$ 内密度为 $\\frac{1}{b-a}$，期望 $E(X)=$ $\\frac{a+b}{2}$ ，方差 $D(X)=$ $\\frac{(b-a)^2}{12}$ 。指数分布 $X\\sim E(\\lambda)$ 密度 $f(x)=\\lambda e^{-\\lambda x}$（$x>0$），期望 $E(X)=$ $\\frac{1}{\\lambda}$ ，方差 $D(X)=$ $\\frac{1}{\\lambda^2}$ ，具有无记忆性 $P(X>s+t|X>s)=P(X>t)$。",
+      "page": 9,
+      "blanks": [
+        {
+          "start": 62,
+          "end": 77,
+          "text": "$\\frac{a+b}{2}$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$\\frac{b-a}{2}$",
+            "$a+b$",
+            "$\\frac{1}{b-a}$"
+          ]
+        },
+        {
+          "start": 90,
+          "end": 110,
+          "text": "$\\frac{(b-a)^2}{12}$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$\\frac{(b-a)^2}{6}$",
+            "$\\frac{(a+b)^2}{12}$",
+            "$\\frac{b-a}{12}$"
+          ]
+        },
+        {
+          "start": 187,
+          "end": 206,
+          "text": "$\\frac{1}{\\lambda}$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$\\lambda$",
+            "$\\frac{1}{\\lambda^2}$",
+            "$e^{-\\lambda}$"
+          ]
+        },
+        {
+          "start": 219,
+          "end": 240,
+          "text": "$\\frac{1}{\\lambda^2}$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$\\frac{1}{\\lambda}$",
+            "$\\lambda^2$",
+            "$2\\lambda$"
+          ]
+        }
+      ],
+      "examTip": "易错提醒：有些教材指数分布参数写作 $\\theta=\\frac{1}{\\lambda}$（此时 $E=\\theta, D=\\theta^2$），考场先看清题目给的密度函数是 $\\lambda e^{-\\lambda x}$ 还是 $\\frac{1}{\\theta}e^{-x/\\theta}$！"
+    },
+    {
+      "id": "kp-1744",
+      "chapter": "第六章 数学1必背考点",
+      "section": "概统·概率与常见分布",
+      "topic": "正态分布与Γ分布",
+      "title": "正态分布N(μ,σ²)标准化与Γ分布特征",
+      "content": "正态分布 $X\\sim N(\\mu,\\sigma^2)$ 密度 $f(x)=\\frac{1}{\\sqrt{2\\pi}\\sigma}e^{-\\frac{(x-\\mu)^2}{2\\sigma^2}}$，标准化变量 $Z=$ $\\frac{X-\\mu}{\\sigma}$ $\\sim N(0,1)$，标准正态分布函数满足对称性 $\\Phi(-x)=$ $1-\\Phi(x)$ 。独立正态变量的线性组合仍服从正态分布。$\\Gamma(\\alpha,\\lambda)$ 分布的期望为 $\\frac{\\alpha}{\\lambda}$ 、方差为 $\\frac{\\alpha}{\\lambda^2}$（指数分布与 $\\chi^2$ 分布都是其特例）。",
+      "page": 9,
+      "blanks": [
+        {
+          "start": 110,
+          "end": 132,
+          "text": "$\\frac{X-\\mu}{\\sigma}$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$\\frac{X-\\mu}{\\sigma^2}$",
+            "$\\frac{X+\\mu}{\\sigma}$",
+            "$\\frac{\\mu-X}{\\sigma^2}$"
+          ]
+        },
+        {
+          "start": 173,
+          "end": 184,
+          "text": "$1-\\Phi(x)$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$-\\Phi(x)$",
+            "$\\Phi(x)$",
+            "$2\\Phi(x)-1$"
+          ]
+        },
+        {
+          "start": 237,
+          "end": 261,
+          "text": "$\\frac{\\alpha}{\\lambda}$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$\\frac{\\lambda}{\\alpha}$",
+            "$\\alpha\\lambda$",
+            "$\\frac{\\alpha}{\\lambda^2}$"
+          ]
+        }
+      ],
+      "examTip": "考前必背三组正态概率：$P(|X-\\mu|<\\sigma)\\approx 0.6826$，$P(|X-\\mu|<2\\sigma)\\approx 0.9544$，$P(|X-\\mu|<3\\sigma)\\approx 0.9974$；注意 $N(\\mu,\\sigma^2)$ 第二参数是方差 $\\sigma^2$ 不是标准差 $\\sigma$！"
+    },
+    {
+      "id": "kp-1745",
+      "chapter": "第六章 数学1必背考点",
+      "section": "概统·概率与常见分布",
+      "topic": "随机变量函数的分布",
+      "title": "连续型严格单调函数的概率密度公式",
+      "content": "求连续型随机变量函数 $Y=g(X)$ 的分布通法是分布函数法（先算 $F_Y(y)=P(g(X)\\le y)$ 再求导）。当 $g(x)$ 严格单调且存在可导反函数 $x=h(y)$ 时，可直接套公式：$f_Y(y)=$ $f_X(h(y))\\cdot |h'(y)|$ （在 $y$ 取值区间内，区间外为 $0$）。",
+      "page": 9,
+      "blanks": [
+        {
+          "start": 26,
+          "end": 31,
+          "text": "分布函数法",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "卷积公式法",
+            "矩估计法",
+            "最大似然法"
+          ]
+        },
+        {
+          "start": 112,
+          "end": 136,
+          "text": "$f_X(h(y))\\cdot |h'(y)|$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$f_X(h(y))\\cdot h'(y)$",
+            "$f_X(g(y))\\cdot |g'(y)|$",
+            "$f_X(h(y))$"
+          ]
+        }
+      ],
+      "examTip": "千万别忘绝对值 $|h'(y)|$！尤其是单调递减函数（如 $Y=-2X+1$），若漏绝对值算出的密度会变成负数！"
+    },
+    {
+      "id": "kp-1746",
+      "chapter": "第六章 数学1必背考点",
+      "section": "概统·概率与常见分布",
+      "topic": "二维联合、边缘与条件分布",
+      "title": "边缘概率密度与条件概率密度公式",
+      "content": "设二维连续型随机变量 $(X,Y)$ 联合密度为 $f(x,y)$，则关于 $X$ 的边缘概率密度为 $f_X(x)=$ $\\int_{-\\infty}^{+\\infty}f(x,y)\\,dy$ （求谁的边缘就对另一个变量全积分）。在 $Y=y$（$f_Y(y)>0$）条件下 $X$ 的条件概率密度为 $f_{X|Y}(x|y)=$ $\\frac{f(x,y)}{f_Y(y)}$ 。",
+      "page": 10,
+      "blanks": [
+        {
+          "start": 61,
+          "end": 97,
+          "text": "$\\int_{-\\infty}^{+\\infty}f(x,y)\\,dy$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$\\int_{-\\infty}^{+\\infty}f(x,y)\\,dx$",
+            "$\\frac{\\partial f}{\\partial y}$",
+            "$f(x,0)$"
+          ]
+        },
+        {
+          "start": 168,
+          "end": 191,
+          "text": "$\\frac{f(x,y)}{f_Y(y)}$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$\\frac{f(x,y)}{f_X(x)}$",
+            "$f(x,y)f_Y(y)$",
+            "$\\frac{f_X(x)}{f_Y(y)}$"
+          ]
+        }
+      ],
+      "examTip": "离散型同理：求边缘分布律就把联合表按行/列求和；条件分布律 $P(X=x_i|Y=y_j)=\\frac{p_{ij}}{p_{\\cdot j}}$。积分上下限一定先画区域草图确定！"
+    },
+    {
+      "id": "kp-1747",
+      "chapter": "第六章 数学1必背考点",
+      "section": "概统·概率与常见分布",
+      "topic": "二维正态分布黄金结论",
+      "title": "二维正态分布的边缘分布与独立等价性",
+      "content": "若 $(X,Y)\\sim N(\\mu_1,\\mu_2,\\sigma_1^2,\\sigma_2^2,\\rho)$，必背三大结论：① 边缘分布必是一维正态 $X\\sim N(\\mu_1,\\sigma_1^2), Y\\sim N(\\mu_2,\\sigma_2^2)$（注意边缘分布与相关系数 $\\rho$ 无关）；② $X$ 与 $Y$ 相互独立 $\\Leftrightarrow$ $\\rho=0$ $\\Leftrightarrow$ $X$ 与 $Y$ 不相关；③ 任意非零线性组合 $aX+bY$ 仍服从正态分布。",
+      "page": 10,
+      "blanks": [
+        {
+          "start": 137,
+          "end": 152,
+          "text": "与相关系数 $\\rho$ 无关",
+          "category": "高频定性",
+          "weight": 3,
+          "distractors": [
+            "随 $\\rho$ 增大而变大",
+            "方差乘以 $1-\\rho^2$",
+            "仅当 $\\rho=0$ 才是正态"
+          ]
+        },
+        {
+          "start": 189,
+          "end": 197,
+          "text": "$\\rho=0$",
+          "category": "逻辑关系",
+          "weight": 3,
+          "distractors": [
+            "$|\\rho|=1$",
+            "$\\mu_1=\\mu_2$",
+            "$\\sigma_1=\\sigma_2$"
+          ]
+        },
+        {
+          "start": 249,
+          "end": 256,
+          "text": "仍服从正态分布",
+          "category": "高频定性",
+          "weight": 3,
+          "distractors": [
+            "服从卡方分布",
+            "仅独立时服从正态",
+            "服从 $t$ 分布"
+          ]
+        }
+      ],
+      "examTip": "易错反考：二维正态的边缘必是正态，但两个正态变量拼起来的联合分布不一定是二维正态！只有联合服从二维正态时，“不相关 ⇔ 独立”才成立。"
+    },
+    {
+      "id": "kp-1748",
+      "chapter": "第六章 数学1必背考点",
+      "section": "概统·概率与常见分布",
+      "topic": "随机变量相互独立判定",
+      "title": "离散型与连续型随机变量独立的充要条件",
+      "content": "随机变量 $X,Y$ 相互独立的充要条件是联合分布函数等于边缘分布函数之积 $F(x,y)=$ $F_X(x)F_Y(y)$ 。具体到离散型为 $p_{ij}=p_{i\\cdot}p_{\\cdot j}$；连续型为 $f(x,y)=$ $f_X(x)f_Y(y)$ （几乎处处成立）。若 $X,Y$ 独立，则它们的函数 $g(X)$ 与 $h(Y)$ 也必相互独立。",
+      "page": 10,
+      "blanks": [
+        {
+          "start": 48,
+          "end": 62,
+          "text": "$F_X(x)F_Y(y)$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$F_X(x)+F_Y(y)$",
+            "$F_X(x)-F_Y(y)$",
+            "$1-F_X(x)F_Y(y)$"
+          ]
+        },
+        {
+          "start": 118,
+          "end": 132,
+          "text": "$f_X(x)f_Y(y)$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$f_X(x)+f_Y(y)$",
+            "$\\frac{f_X(x)}{f_Y(y)}$",
+            "$f_X(x)F_Y(y)$"
+          ]
+        },
+        {
+          "start": 176,
+          "end": 182,
+          "text": "也必相互独立",
+          "category": "高频定性",
+          "weight": 3,
+          "distractors": [
+            "不一定独立",
+            "必线性相关",
+            "方差相等"
+          ]
+        }
+      ],
+      "examTip": "快速目测不独立：若联合密度非零区域不是平行于坐标轴的矩形（例如三角形 $0<x<y<1$ 或圆盘 $x^2+y^2\\le 1$），无需计算直接秒判 $X,Y$ 必不独立！"
+    },
+    {
+      "id": "kp-1749",
+      "chapter": "第六章 数学1必背考点",
+      "section": "概统·概率与常见分布",
+      "topic": "和的卷积与独立极值分布",
+      "title": "两变量和的卷积公式与最大值/最小值分布",
+      "content": "两独立连续变量 $Z=X+Y$ 的概率密度由卷积公式给出：$f_Z(z)=$ $\\int_{-\\infty}^{+\\infty}f_X(x)f_Y(z-x)\\,dx$ 。设 $X_1,\\dots,X_n$ 相互独立，则最大值 $M=\\max\\{X_i\\}$ 的分布函数为 $F_M(z)=$ $\\prod_{i=1}^n F_i(z)$ ；最小值 $N=\\min\\{X_i\\}$ 的分布函数为 $F_N(z)=$ $1-\\prod_{i=1}^n [1-F_i(z)]$ 。",
+      "page": 10,
+      "blanks": [
+        {
+          "start": 39,
+          "end": 83,
+          "text": "$\\int_{-\\infty}^{+\\infty}f_X(x)f_Y(z-x)\\,dx$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$\\int_{-\\infty}^{+\\infty}f_X(x)f_Y(x)\\,dx$",
+            "$f_X(z)+f_Y(z)$",
+            "$\\int_{-\\infty}^{+\\infty}f_X(x)f_Y(z+x)\\,dx$"
+          ]
+        },
+        {
+          "start": 146,
+          "end": 168,
+          "text": "$\\prod_{i=1}^n F_i(z)$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$1-\\prod_{i=1}^n[1-F_i(z)]$",
+            "$\\sum_{i=1}^n F_i(z)$",
+            "$1-\\prod_{i=1}^n F_i(z)$"
+          ]
+        },
+        {
+          "start": 207,
+          "end": 235,
+          "text": "$1-\\prod_{i=1}^n [1-F_i(z)]$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$\\prod_{i=1}^n F_i(z)$",
+            "$\\prod_{i=1}^n[1-F_i(z)]$",
+            "$1-\\sum_{i=1}^n F_i(z)$"
+          ]
+        }
+      ],
+      "examTip": "高频应用：独立指数分布 $X_i\\sim E(\\lambda_i)$ 的最小值 $N=\\min\\{X_i\\}$ 仍服从指数分布，参数为 $\\sum \\lambda_i$（串联系统寿命秒杀）！"
+    },
+    {
+      "id": "kp-1750",
+      "chapter": "第六章 数学1必背考点",
+      "section": "概统·数字特征与数理统计",
+      "topic": "数学期望的性质",
+      "title": "数学期望的线性性与独立乘积性",
+      "content": "数学期望满足线性性质：$E(aX+bY+c)=$ $aE(X)+bE(Y)+c$ （无论 $X,Y$ 是否独立均成立）。当 $X,Y$ 相互独立（或不相关）时，乘积期望满足 $E(XY)=$ $E(X)E(Y)$ 。随机变量函数期望 $E[g(X)]=\\int_{-\\infty}^{+\\infty}g(x)f(x)dx$（无需先求 $g(X)$ 分布）。",
+      "page": 10,
+      "blanks": [
+        {
+          "start": 25,
+          "end": 40,
+          "text": "$aE(X)+bE(Y)+c$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$a^2E(X)+b^2E(Y)$",
+            "$aE(X)+bE(Y)$",
+            "$aE(X)bE(Y)+c$"
+          ]
+        },
+        {
+          "start": 96,
+          "end": 106,
+          "text": "$E(X)E(Y)$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$E(X)+E(Y)$",
+            "$0$",
+            "$E(X)^2$"
+          ]
+        },
+        {
+          "start": 162,
+          "end": 176,
+          "text": "无需先求 $g(X)$ 分布",
+          "category": "高频定性",
+          "weight": 2,
+          "distractors": [
+            "必须先求 $g(X)$ 密度",
+            "仅线性函数适用",
+            "仅独立时适用"
+          ]
+        }
+      ],
+      "examTip": "记住：期望对任意线性组合直接拆开（不需要独立性），而 $E(XY)=E(X)E(Y)$ 才需要独立或不相关条件！"
+    },
+    {
+      "id": "kp-1751",
+      "chapter": "第六章 数学1必背考点",
+      "section": "概统·数字特征与数理统计",
+      "topic": "方差计算与性质",
+      "title": "方差必背计算公式与运算性质",
+      "content": "方差计算最常用公式：$D(X)=$ $E(X^2)-[E(X)]^2$ （逆用得 $E(X^2)=D(X)+[E(X)]^2$）。方差性质：① $D(aX+b)=$ $a^2D(X)$ （常数 $b$ 消去，系数 $a$ 平方）；② 一般情形 $D(X\\pm Y)=$ $D(X)+D(Y)\\pm 2\\operatorname{Cov}(X,Y)$ ；当 $X,Y$ 独立时，$D(X\\pm Y)=D(X)+D(Y)$（相减也是加号！）。",
+      "page": 10,
+      "blanks": [
+        {
+          "start": 18,
+          "end": 35,
+          "text": "$E(X^2)-[E(X)]^2$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$[E(X)]^2-E(X^2)$",
+            "$E(X^2)+[E(X)]^2$",
+            "$E(X^2)-E(X)$"
+          ]
+        },
+        {
+          "start": 83,
+          "end": 92,
+          "text": "$a^2D(X)$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$aD(X)+b$",
+            "$aD(X)$",
+            "$a^2D(X)+b^2$"
+          ]
+        },
+        {
+          "start": 135,
+          "end": 174,
+          "text": "$D(X)+D(Y)\\pm 2\\operatorname{Cov}(X,Y)$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$D(X)\\pm D(Y)$",
+            "$D(X)+D(Y)\\mp 2\\operatorname{Cov}(X,Y)$",
+            "$D(X)D(Y)$"
+          ]
+        }
+      ],
+      "examTip": "头号高频坑：独立时 $D(X-Y)=D(X)+D(Y)$，不是相减！因为 $(-1)^2=+1$！"
+    },
+    {
+      "id": "kp-1752",
+      "chapter": "第六章 数学1必背考点",
+      "section": "概统·数字特征与数理统计",
+      "topic": "切比雪夫不等式",
+      "title": "切比雪夫不等式的两种等价形式",
+      "content": "设随机变量 $X$ 具有期望 $\\mu$ 和方差 $\\sigma^2$，则对任意 $\\varepsilon>0$，切比雪夫不等式成立：$P\\{|X-\\mu|\\ge\\varepsilon\\}\\le$ $\\frac{\\sigma^2}{\\varepsilon^2}$ ，其等价对立形式为 $P\\{|X-\\mu|<\\varepsilon\\}\\ge$ $1-\\frac{\\sigma^2}{\\varepsilon^2}$ 。",
+      "page": 10,
+      "blanks": [
+        {
+          "start": 99,
+          "end": 131,
+          "text": "$\\frac{\\sigma^2}{\\varepsilon^2}$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$\\frac{\\sigma}{\\varepsilon}$",
+            "$\\frac{\\varepsilon^2}{\\sigma^2}$",
+            "$\\frac{\\sigma^2}{\\varepsilon}$"
+          ]
+        },
+        {
+          "start": 172,
+          "end": 206,
+          "text": "$1-\\frac{\\sigma^2}{\\varepsilon^2}$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$1-\\frac{\\sigma}{\\varepsilon}$",
+            "$1+\\frac{\\sigma^2}{\\varepsilon^2}$",
+            "$\\frac{\\sigma^2}{\\varepsilon^2}$"
+          ]
+        }
+      ],
+      "examTip": "当题目只给期望和方差、没给具体分布，却要估计落在区间 $(\\mu-\\varepsilon,\\mu+\\varepsilon)$ 内的概率下界时，100% 考切比雪夫不等式！"
+    },
+    {
+      "id": "kp-1753",
+      "chapter": "第六章 数学1必背考点",
+      "section": "概统·数字特征与数理统计",
+      "topic": "协方差与相关系数",
+      "title": "协方差、相关系数性质及不相关与独立关系",
+      "content": "协方差计算公式 $\\operatorname{Cov}(X,Y)=$ $E(XY)-E(X)E(Y)$ ，线性性 $\\operatorname{Cov}(aX,bY)=ab\\operatorname{Cov}(X,Y)$。相关系数 $\\rho_{XY}=$ $\\frac{\\operatorname{Cov}(X,Y)}{\\sqrt{D(X)}\\sqrt{D(Y)}}$ ，恒满足 $|\\rho_{XY}|\\le 1$ ；$|\\rho_{XY}|=1$ 的充要条件是 $X,Y$ 存在严格线性关系。一般地，独立必不相关，但不相关未必独立（二维正态除外）。",
+      "page": 10,
+      "blanks": [
+        {
+          "start": 35,
+          "end": 51,
+          "text": "$E(XY)-E(X)E(Y)$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$E(XY)+E(X)E(Y)$",
+            "$E(X)E(Y)-E(XY)$",
+            "$D(X+Y)-D(X)$"
+          ]
+        },
+        {
+          "start": 129,
+          "end": 185,
+          "text": "$\\frac{\\operatorname{Cov}(X,Y)}{\\sqrt{D(X)}\\sqrt{D(Y)}}$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$\\frac{\\operatorname{Cov}(X,Y)}{D(X)D(Y)}$",
+            "$\\frac{E(XY)}{\\sqrt{D(X)D(Y)}}$",
+            "$\\frac{\\operatorname{Cov}(X,Y)}{E(X)E(Y)}$"
+          ]
+        },
+        {
+          "start": 253,
+          "end": 268,
+          "text": "独立必不相关，但不相关未必独立",
+          "category": "高频定性",
+          "weight": 3,
+          "distractors": [
+            "独立与不相关恒等价",
+            "不相关必独立",
+            "独立必相关系数为1"
+          ]
+        }
+      ],
+      "examTip": "注意：相关系数衡量的是“线性相关”程度！如 $X\\sim U(-1,1)$ 与 $Y=X^2$ 显然不独立，但 $\\operatorname{Cov}(X,Y)=0$，二者不相关。"
+    },
+    {
+      "id": "kp-1754",
+      "chapter": "第六章 数学1必背考点",
+      "section": "概统·数字特征与数理统计",
+      "topic": "矩与协方差矩阵",
+      "title": "原点矩、中心矩与协方差矩阵性质",
+      "content": "$k$ 阶原点矩 $A_k=E(X^k)$（一阶原点矩即数学期望）；$k$ 阶中心矩 $B_k=E\\{[X-E(X)]^k\\}$（二阶中心矩即方差 $D(X)$）。$n$ 维随机变量的协方差矩阵 $C=(c_{ij})$，其中 $c_{ij}=\\operatorname{Cov}(X_i,X_j)$，它必为对称半正定矩阵（主对角元素为各分量方差 $D(X_i)$）。",
+      "page": 10,
+      "blanks": [
+        {
+          "start": 28,
+          "end": 32,
+          "text": "数学期望",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "方差",
+            "协方差",
+            "标准差"
+          ]
+        },
+        {
+          "start": 71,
+          "end": 80,
+          "text": "方差 $D(X)$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "数学期望",
+            "二阶原点矩",
+            "相关系数"
+          ]
+        },
+        {
+          "start": 154,
+          "end": 161,
+          "text": "对称半正定矩阵",
+          "category": "高频定性",
+          "weight": 3,
+          "distractors": [
+            "正交矩阵",
+            "反对称矩阵",
+            "对角矩阵"
+          ]
+        }
+      ],
+      "examTip": "记住“原是 $E(X^k)$，中是减期望再 $k$ 次方”，这在后续的矩估计法中直接用到！"
+    },
+    {
+      "id": "kp-1755",
+      "chapter": "第六章 数学1必背考点",
+      "section": "概统·数字特征与数理统计",
+      "topic": "依概率收敛与大数定律",
+      "title": "辛钦大数定律与伯努利大数定律",
+      "content": "若对任意 $\\varepsilon>0$ 有 $\\lim_{n\\to\\infty}P\\{|Y_n-a|<\\varepsilon\\}=1$，称 $Y_n$ 依概率收敛于 $a$。辛钦大数定律：若 $X_1,X_2,\\dots$ 独立同分布且存在有限期望 $\\mu$，则样本均值 $\\bar{X}=\\frac{1}{n}\\sum_{i=1}^n X_i$ 依概率收敛于 $\\mu$ 。伯努利大数定律：$n$ 重伯努利试验中事件发生频率 $\\frac{n_A}{n}$ 依概率收敛于概率 $p$ 。",
+      "page": 11,
+      "blanks": [
+        {
+          "start": 77,
+          "end": 82,
+          "text": "依概率收敛",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "依分布收敛",
+            "处处收敛",
+            "均方收敛"
+          ]
+        },
+        {
+          "start": 133,
+          "end": 137,
+          "text": "样本均值",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "样本方差",
+            "样本总和",
+            "样本中位数"
+          ]
+        },
+        {
+          "start": 213,
+          "end": 244,
+          "text": "频率 $\\frac{n_A}{n}$ 依概率收敛于概率 $p$",
+          "category": "高频定性",
+          "weight": 3,
+          "distractors": [
+            "频数收敛于 $p$",
+            "频率恒等于 $p$",
+            "方差收敛于 $p$"
+          ]
+        }
+      ],
+      "examTip": "注意条件细节：辛钦大数定律只需要“独立同分布 + 期望存在”（不要求方差存在！）；切比雪夫大数定律才要求方差一致有界。"
+    },
+    {
+      "id": "kp-1756",
+      "chapter": "第六章 数学1必背考点",
+      "section": "概统·数字特征与数理统计",
+      "topic": "中心极限定理",
+      "title": "独立同分布与棣莫夫-拉普拉斯中心极限定理",
+      "content": "独立同分布中心极限定理（列维-林德伯格）：若 $X_1,\\dots,X_n$ 独立同分布且 $E(X_i)=\\mu, D(X_i)=\\sigma^2>0$，则当 $n$ 充分大时，标准化和 $\\frac{\\sum_{i=1}^n X_i - n\\mu}{\\sqrt{n}\\sigma}$ 近似服从标准正态分布 $N(0,1)$ 。特例为棣莫夫-拉普拉斯定理：二项分布 $B(n,p)$ 标准化 $\\frac{X-np}{\\sqrt{np(1-p)}}$ 近似服从 $N(0,1)$ 。",
+      "page": 11,
+      "blanks": [
+        {
+          "start": 95,
+          "end": 143,
+          "text": "$\\frac{\\sum_{i=1}^n X_i - n\\mu}{\\sqrt{n}\\sigma}$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$\\frac{\\sum X_i - \\mu}{\\sqrt{n}\\sigma}$",
+            "$\\frac{\\sum X_i - n\\mu}{n\\sigma}$",
+            "$\\frac{\\sum X_i - n\\mu}{n\\sigma^2}$"
+          ]
+        },
+        {
+          "start": 155,
+          "end": 163,
+          "text": "$N(0,1)$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$N(0,\\sigma^2)$",
+            "$t(n-1)$",
+            "$\\chi^2(n)$"
+          ]
+        },
+        {
+          "start": 197,
+          "end": 226,
+          "text": "$\\frac{X-np}{\\sqrt{np(1-p)}}$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$\\frac{X-np}{np(1-p)}$",
+            "$\\frac{X-p}{\\sqrt{np(1-p)}}$",
+            "$\\frac{X-np}{\\sqrt{n}p}$"
+          ]
+        }
+      ],
+      "examTip": "一句话区分两大定理：大数定律说明平均值趋于常数 $\\mu$；中心极限定理说明大量独立变量之和（或均值）的分布趋于正态分布！分母切记是 $\\sqrt{n}\\sigma$！"
+    },
+    {
+      "id": "kp-1757",
+      "chapter": "第六章 数学1必背考点",
+      "section": "概统·数字特征与数理统计",
+      "topic": "样本均值与样本方差",
+      "title": "简单随机样本的数字特征（无偏性）",
+      "content": "设 $X_1,\\dots,X_n$ 是来自总体（期望 $\\mu$，方差 $\\sigma^2$）的简单随机样本（即独立且与总体同分布）。样本均值 $\\bar{X}=\\frac{1}{n}\\sum X_i$ 满足 $E(\\bar{X})=$ $\\mu$ ，$D(\\bar{X})=$ $\\frac{\\sigma^2}{n}$ 。样本方差 $S^2=\\frac{1}{n-1}\\sum_{i=1}^n(X_i-\\bar{X})^2$（分母为 $n-1$）满足 $E(S^2)=$ $\\sigma^2$ 。",
+      "page": 11,
+      "blanks": [
+        {
+          "start": 36,
+          "end": 46,
+          "text": "$\\sigma^2$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$\\frac{n-1}{n}\\sigma^2$",
+            "$\\frac{\\sigma^2}{n}$",
+            "$\\mu$"
+          ]
+        },
+        {
+          "start": 56,
+          "end": 65,
+          "text": "独立且与总体同分布",
+          "category": "高频定性",
+          "weight": 3,
+          "distractors": [
+            "两两互斥",
+            "均服从正态分布",
+            "样本值互不相同"
+          ]
+        },
+        {
+          "start": 140,
+          "end": 160,
+          "text": "$\\frac{\\sigma^2}{n}$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$\\sigma^2$",
+            "$\\frac{\\sigma^2}{n-1}$",
+            "$\\frac{\\sigma}{\\sqrt{n}}$"
+          ]
+        },
+        {
+          "start": 218,
+          "end": 223,
+          "text": "$n-1$",
+          "category": "时间数字",
+          "weight": 3,
+          "distractors": [
+            "$n$",
+            "$n+1$",
+            "$n-2$"
+          ]
+        }
+      ],
+      "examTip": "注意：这三条数字特征（$E(\\bar{X})=\\mu, D(\\bar{X})=\\frac{\\sigma^2}{n}, E(S^2)=\\sigma^2$）对任意总体分布都成立，不要求总体是正态！若分母写成 $n$，则期望为 $\\frac{n-1}{n}\\sigma^2$（有偏）。"
+    },
+    {
+      "id": "kp-1758",
+      "chapter": "第六章 数学1必背考点",
+      "section": "概统·数字特征与数理统计",
+      "topic": "三大抽样分布构造与性质",
+      "title": "χ²分布、t分布与F分布的构造和自由度",
+      "content": "三大抽样分布（分量均独立）：① 若 $X_i\\sim N(0,1)$，则 $\\sum_{i=1}^n X_i^2\\sim\\chi^2(n)$，其期望为 $n$ 、方差为 $2n$ ；② 若 $X\\sim N(0,1), Y\\sim\\chi^2(n)$，则 $\\frac{X}{\\sqrt{Y/n}}\\sim$ $t(n)$ （对称分布，$t_{1-\\alpha}(n)=-t_\\alpha(n)$）；③ 若 $U\\sim\\chi^2(n_1), V\\sim\\chi^2(n_2)$，则 $\\frac{U/n_1}{V/n_2}\\sim$ $F(n_1,n_2)$ （倒数性质 $F_{1-\\alpha}(n_1,n_2)=\\frac{1}{F_\\alpha(n_2,n_1)}$）。",
+      "page": 11,
+      "blanks": [
+        {
+          "start": 72,
+          "end": 89,
+          "text": "期望为 $n$ 、方差为 $2n$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "期望为 $n$、方差为 $n$",
+            "期望为 $0$、方差为 $n$",
+            "期望为 $2n$、方差为 $4n$"
+          ]
+        },
+        {
+          "start": 155,
+          "end": 161,
+          "text": "$t(n)$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$N(0,1)$",
+            "$\\chi^2(n)$",
+            "$F(1,n)$"
+          ]
+        },
+        {
+          "start": 269,
+          "end": 281,
+          "text": "$F(n_1,n_2)$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$F(n_2,n_1)$",
+            "$\\chi^2(n_1+n_2)$",
+            "$t(n_1+n_2)$"
+          ]
+        }
+      ],
+      "examTip": "必背转化关系：若 $T\\sim t(n)$，则 $T^2\\sim F(1,n)$；若 $F\\sim F(n_1,n_2)$，则 $\\frac{1}{F}\\sim F(n_2,n_1)$；卡方分布满足独立可加性 $\\chi^2(n_1)+\\chi^2(n_2)\\sim\\chi^2(n_1+n_2)$！"
+    },
+    {
+      "id": "kp-1759",
+      "chapter": "第六章 数学1必背考点",
+      "section": "概统·数字特征与数理统计",
+      "topic": "正态总体抽样分布四大定理",
+      "title": "正态总体样本均值与样本方差的抽样分布",
+      "content": "设样本来自正态总体 $N(\\mu,\\sigma^2)$，必背四大定理：① $\\bar{X}\\sim N\\left(\\mu,\\frac{\\sigma^2}{n}\\right)$；② $\\bar{X}$ 与 $S^2$ 相互独立 ；③ $\\frac{(n-1)S^2}{\\sigma^2}\\sim$ $\\chi^2(n-1)$ （注意自由度减 1！而已知 $\\mu$ 时 $\\frac{1}{\\sigma^2}\\sum(X_i-\\mu)^2\\sim\\chi^2(n)$）；④ $\\frac{\\bar{X}-\\mu}{S/\\sqrt{n}}\\sim$ $t(n-1)$ 。",
+      "page": 11,
+      "blanks": [
+        {
+          "start": 90,
+          "end": 112,
+          "text": "$\\bar{X}$ 与 $S^2$ 相互独立",
+          "category": "高频定性",
+          "weight": 3,
+          "distractors": [
+            "$\\bar{X}$ 与 $S^2$ 线性相关",
+            "$S^2$ 服从正态分布",
+            "$\\bar{X}$ 服从 $t$ 分布"
+          ]
+        },
+        {
+          "start": 148,
+          "end": 161,
+          "text": "$\\chi^2(n-1)$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$\\chi^2(n)$",
+            "$t(n-1)$",
+            "$N(0,1)$"
+          ]
+        },
+        {
+          "start": 273,
+          "end": 281,
+          "text": "$t(n-1)$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$t(n)$",
+            "$N(0,1)$",
+            "$\\chi^2(n-1)$"
+          ]
+        }
+      ],
+      "examTip": "每年必考至少 1~2 题！记住：用样本均值 $\\bar{X}$ 替代了未知 $\\mu$ 就损失 1个自由度（变为 $n-1$）；且由③立即可推出 $D(S^2)=\\frac{2\\sigma^4}{n-1}$！"
+    },
+    {
+      "id": "kp-1760",
+      "chapter": "第六章 数学1必背考点",
+      "section": "概统·数字特征与数理统计",
+      "topic": "矩估计与最大似然估计",
+      "title": "矩估计法与最大似然估计法核心步骤",
+      "content": "点估计两大方法：① 矩估计法：用样本 $k$ 阶原点矩 $A_k=\\frac{1}{n}\\sum X_i^k$ 替代总体 $k$ 阶原点矩 $\\mu_k(\\theta)$，解方程组得未知参数估计量；② 最大似然估计法（MLE）：构造似然函数 $L(\\theta)=$ $\\prod_{i=1}^n f(x_i;\\theta)$ ，通常先取对数 $\\ln L(\\theta)$ 再对 $\\theta$ 求导令导数为 $0$（若单调无驻点则在参数边界取极值）。",
+      "page": 11,
+      "blanks": [
+        {
+          "start": 16,
+          "end": 27,
+          "text": "样本 $k$ 阶原点矩",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "样本方差",
+            "极大似然值",
+            "置信上限"
+          ]
+        },
+        {
+          "start": 134,
+          "end": 163,
+          "text": "$\\prod_{i=1}^n f(x_i;\\theta)$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$\\sum_{i=1}^n f(x_i;\\theta)$",
+            "$\\int f(x;\\theta)dx$",
+            "$\\frac{1}{n}\\sum f(x_i;\\theta)$"
+          ]
+        },
+        {
+          "start": 218,
+          "end": 226,
+          "text": "在参数边界取极值",
+          "category": "高频定性",
+          "weight": 3,
+          "distractors": [
+            "最大似然估计不存在",
+            "取样本均值",
+            "令参数等于零"
+          ]
+        }
+      ],
+      "examTip": "经典边界极值例子：均匀分布 $U(0,\\theta)$ 的最大似然估计是 $\\hat{\\theta}=\\max\\{X_1,\\dots,X_n\\}$（不是求导求出来的！），而矩估计是 $2\\bar{X}$！"
+    },
+    {
+      "id": "kp-1761",
+      "chapter": "第六章 数学1必背考点",
+      "section": "概统·数字特征与数理统计",
+      "topic": "估计量的三大评选标准",
+      "title": "无偏性、有效性（最小方差）与相合性",
+      "content": "优良估计量的三大标准：① 无偏性：$E(\\hat{\\theta})=$ $\\theta$ （系统误差为零）；② 有效性：在两个都是无偏估计量中，方差越小越有效（$D(\\hat{\\theta}_1)\\le D(\\hat{\\theta}_2)$）；③ 相合性（一致性）：当样本容量 $n\\to\\infty$ 时，$\\hat{\\theta}_n$ 依概率收敛于真值 $\\theta$ 。",
+      "page": 11,
+      "blanks": [
+        {
+          "start": 36,
+          "end": 44,
+          "text": "$\\theta$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$0$",
+            "$1$",
+            "$\\theta^2$"
+          ]
+        },
+        {
+          "start": 72,
+          "end": 79,
+          "text": "方差越小越有效",
+          "category": "高频定性",
+          "weight": 3,
+          "distractors": [
+            "方差越大越有效",
+            "期望越大越有效",
+            "与样本量无关"
+          ]
+        },
+        {
+          "start": 171,
+          "end": 188,
+          "text": "依概率收敛于真值 $\\theta$",
+          "category": "高频定性",
+          "weight": 3,
+          "distractors": [
+            "恒等于真值 $\\theta$",
+            "方差趋于无穷",
+            "分布趋于均匀"
+          ]
+        }
+      ],
+      "examTip": "高频题型：给线性组合 $\\hat{\\mu}=c_1X_1+c_2X_2+c_3X_3$，无偏只需 $\\sum c_i=1$；最有效就是使 $\\sum c_i^2$ 最小（由柯西不等式，取各系数相等 $c_i=\\frac{1}{n}$ 即样本均值 $\\bar{X}$ 最有效）！"
+    },
+    {
+      "id": "kp-1762",
+      "chapter": "第六章 数学1必背考点",
+      "section": "概统·数字特征与数理统计",
+      "topic": "正态总体均值与方差的置信区间",
+      "title": "正态总体均值（已知/未知σ）与方差置信区间",
+      "content": "置信水平 $1-\\alpha$ 下，正态总体均值 $\\mu$ 的双侧置信区间：$\\sigma^2$ 已知用 $Z$ 枢轴，为 $\\bar{X}\\pm \\frac{\\sigma}{\\sqrt{n}}z_{\\frac{\\alpha}{2}}$ ；$\\sigma^2$ 未知用 $t$ 枢轴，为 $\\bar{X}\\pm \\frac{S}{\\sqrt{n}}t_{\\frac{\\alpha}{2}}(n-1)$ 。总体方差 $\\sigma^2$（$\\mu$ 未知）置信区间为 $\\left(\\frac{(n-1)S^2}{\\chi^2_{\\frac{\\alpha}{2}}(n-1)},\\;\\frac{(n-1)S^2}{\\chi^2_{1-\\frac{\\alpha}{2}}(n-1)}\\right)$ 。",
+      "page": 11,
+      "blanks": [
+        {
+          "start": 63,
+          "end": 119,
+          "text": "$\\bar{X}\\pm \\frac{\\sigma}{\\sqrt{n}}z_{\\frac{\\alpha}{2}}$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$\\bar{X}\\pm \\frac{\\sigma}{n}z_{\\frac{\\alpha}{2}}$",
+            "$\\bar{X}\\pm \\frac{\\sigma}{\\sqrt{n}}z_{\\alpha}$",
+            "$\\bar{X}\\pm \\frac{S}{\\sqrt{n}}z_{\\frac{\\alpha}{2}}$"
+          ]
+        },
+        {
+          "start": 145,
+          "end": 201,
+          "text": "$\\bar{X}\\pm \\frac{S}{\\sqrt{n}}t_{\\frac{\\alpha}{2}}(n-1)$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$\\bar{X}\\pm \\frac{S}{\\sqrt{n}}t_{\\frac{\\alpha}{2}}(n)$",
+            "$\\bar{X}\\pm \\frac{S}{n}t_{\\frac{\\alpha}{2}}(n-1)$",
+            "$\\bar{X}\\pm \\frac{S}{\\sqrt{n}}t_{\\alpha}(n-1)$"
+          ]
+        },
+        {
+          "start": 234,
+          "end": 348,
+          "text": "$\\left(\\frac{(n-1)S^2}{\\chi^2_{\\frac{\\alpha}{2}}(n-1)},\\;\\frac{(n-1)S^2}{\\chi^2_{1-\\frac{\\alpha}{2}}(n-1)}\\right)$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$\\left(\\frac{(n-1)S^2}{\\chi^2_{1-\\frac{\\alpha}{2}}(n-1)},\\;\\frac{(n-1)S^2}{\\chi^2_{\\frac{\\alpha}{2}}(n-1)}\\right)$",
+            "$\\left(\\frac{nS^2}{\\chi^2_{\\frac{\\alpha}{2}}(n)},\\;\\frac{nS^2}{\\chi^2_{1-\\frac{\\alpha}{2}}(n)}\\right)$",
+            "$\\left(\\frac{(n-1)S^2}{\\chi^2_{\\alpha}(n-1)},\\;\\frac{(n-1)S^2}{\\chi^2_{1-\\alpha}(n-1)}\\right)$"
+          ]
+        }
+      ],
+      "examTip": "两大高频坑：① 双侧区间用 $\\frac{\\alpha}{2}$，单侧置信上下限才用 $\\alpha$；② 方差置信区间左端分母是大数 $\\chi^2_{\\alpha/2}$，右端分母是小数 $\\chi^2_{1-\\alpha/2}$（大在左小在右）！样本量 $n$ 越大、置信水平越低，区间越短越精确。"
+    },
+    {
+      "id": "kp-1763",
+      "chapter": "第六章 数学1必背考点",
+      "section": "概统·数字特征与数理统计",
+      "topic": "假设检验原理与两类错误",
+      "title": "假设检验基本逻辑与第一类、第二类错误",
+      "content": "假设检验基于“小概率事件在一次试验中几乎不发生”原理。两类错误：① 第一类错误（弃真错误）：原假设 $H_0$ 为真却拒绝 $H_0$，其概率为显著性水平 $\\alpha$ ；② 第二类错误（取伪错误）：$H_0$ 不真却接受 $H_0$，其概率记为 $\\beta$ 。样本容量 $n$ 固定时，$\\alpha$ 与 $\\beta$ 无法同时减小（一个变小另一个往往变大）。",
+      "page": 12,
+      "blanks": [
+        {
+          "start": 40,
+          "end": 44,
+          "text": "弃真错误",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "取伪错误",
+            "系统误差",
+            "抽样偏差"
+          ]
+        },
+        {
+          "start": 72,
+          "end": 86,
+          "text": "显著性水平 $\\alpha$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "置信水平 $1-\\alpha$",
+            "第二类错误概率 $\\beta$",
+            "检验功效 $1-\\beta$"
+          ]
+        },
+        {
+          "start": 96,
+          "end": 100,
+          "text": "取伪错误",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "弃真错误",
+            "显著性错误",
+            "随机误差"
+          ]
+        },
+        {
+          "start": 167,
+          "end": 173,
+          "text": "无法同时减小",
+          "category": "高频定性",
+          "weight": 3,
+          "distractors": [
+            "必然同时减小",
+            "之和恒等于 $1$",
+            "互不影响"
+          ]
+        }
+      ],
+      "examTip": "易错辨析：$\\alpha+\\beta$ 不一定等于 $1$！要同时减小两类错误，唯一办法是增大样本容量 $n$。检验通常是“控制犯第一类错误概率不超过 $\\alpha$”。"
+    },
+    {
+      "id": "kp-1764",
+      "chapter": "第六章 数学1必背考点",
+      "section": "概统·数字特征与数理统计",
+      "topic": "正态假设检验与χ²拟合检验",
+      "title": "单双总体检验统计量与皮尔逊χ²拟合检验",
+      "content": "正态总体假设检验选统计量：均值检验 $\\sigma$ 已知用 $U$（正态）检验、$\\sigma$ 未知用 $t$ 检验；单总体方差检验用 $\\chi^2$ 检验；两总体方差相等检验用 $F=\\frac{S_1^2}{S_2^2}$ 检验。皮尔逊 $\\chi^2$ 分布拟合检验统计量为 $\\chi^2=\\sum_{i=1}^k\\frac{(f_i-np_i)^2}{np_i}$，渐近服从 $\\chi^2(k-r-1)$ （$k$ 为分组数，$r$ 为待估参数个数）。",
+      "page": 12,
+      "blanks": [
+        {
+          "start": 54,
+          "end": 60,
+          "text": "$t$ 检验",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$U$ 检验",
+            "$\\chi^2$ 检验",
+            "$F$ 检验"
+          ]
+        },
+        {
+          "start": 93,
+          "end": 116,
+          "text": "$F=\\frac{S_1^2}{S_2^2}$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$\\chi^2=\\frac{S_1^2}{S_2^2}$",
+            "$t=\\frac{S_1-S_2}{n}$",
+            "$U=\\frac{S_1^2}{S_2^2}$"
+          ]
+        },
+        {
+          "start": 196,
+          "end": 211,
+          "text": "$\\chi^2(k-r-1)$",
+          "category": "核心概念",
+          "weight": 3,
+          "distractors": [
+            "$\\chi^2(k-1)$",
+            "$\\chi^2(n-r-1)$",
+            "$\\chi^2(k-r)$"
+          ]
+        }
+      ],
+      "examTip": "拟合检验自由度必背：完全已知分布（无未知参数 $r=0$）时自由度为 $k-1$；分布族含 $r$ 个需估计的参数（如正态分布估 $\\mu,\\sigma$ 时 $r=2$）时自由度为 $k-r-1$！"
     }
   ]
 }

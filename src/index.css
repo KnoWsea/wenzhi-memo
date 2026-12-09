@@ -120,6 +120,40 @@ body,
   animation: slideDownPop 260ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
+/* 数学公式高可读性排版（配合 KaTeX） */
+.math-inline {
+  display: inline-block;
+  margin: 0 0.14em;
+  vertical-align: baseline;
+  max-width: 100%;
+}
+
+.math-inline .katex {
+  font-size: 1.03em;
+  line-height: 1.35;
+}
+
+.math-block {
+  display: block;
+  margin: 0.55rem 0;
+  padding: 0.65rem 0.85rem;
+  border-radius: 16px;
+  background: #FFFBF4;
+  border: 1px solid #EFE0CF;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  text-align: center;
+}
+
+.math-block .katex-display {
+  margin: 0;
+}
+
+.math-block .katex {
+  font-size: 1.08em;
+}
+
 @keyframes floatGentle {
   0%, 100% {
     transform: translateY(0px);

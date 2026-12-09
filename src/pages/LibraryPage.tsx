@@ -26,6 +26,7 @@ import {
   renderHighlightedPointText,
 } from '../components/ConfuseGroupBox';
 import { PointNoteBox } from '../components/PointNoteBox';
+import { containsMathSyntax, MathText } from '../components/MathText';
 import { SpeakButton } from '../components/SpeakButton';
 import type { KnowledgePoint } from '../types';
 import type { PracticeLaunchConfig } from './HomePage';
@@ -117,27 +118,35 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({ onStartPractice }) => 
 
   const renderHighlightedContent = (item: KnowledgePoint) => {
     if (!highlightBlanks || item.blanks.length === 0) {
-      return item.content;
+      return <MathText text={item.content} />;
     }
     const parts: React.ReactNode[] = [];
     let cursor = 0;
     const sorted = [...item.blanks].sort((a, b) => a.start - b.start);
     sorted.forEach((b, idx) => {
       if (b.start > cursor) {
-        parts.push(<span key={`t-${idx}`}>{item.content.slice(cursor, b.start)}</span>);
+        parts.push(
+          <span key={`t-${idx}`}>
+            <MathText text={item.content.slice(cursor, b.start)} />
+          </span>
+        );
       }
       parts.push(
         <mark
           key={`b-${idx}`}
           className="rounded-md bg-[#FFF0C8] px-1 py-0.5 text-[#7A4400] font-bold"
         >
-          {item.content.slice(b.start, b.end)}
+          <MathText text={item.content.slice(b.start, b.end)} compact />
         </mark>
       );
       cursor = b.end;
     });
     if (cursor < item.content.length) {
-      parts.push(<span key="tail">{item.content.slice(cursor)}</span>);
+      parts.push(
+        <span key="tail">
+          <MathText text={item.content.slice(cursor)} />
+        </span>
+      );
     }
     return parts;
   };
@@ -527,7 +536,7 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({ onStartPractice }) => 
                                       key={o.key}
                                       className="rounded-lg bg-[#E9FBF2] border border-[#BDECD5] px-2 py-0.5 text-[11px] font-bold text-[#1D7F57]"
                                     >
-                                      答 {o.key}. {o.text}
+                                      答 {o.key}. <MathText text={o.text} compact />
                                     </span>
                                   ))}
                                 </div>
@@ -692,9 +701,18 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({ onStartPractice }) => 
                 />
               )}
 
-              <p className="text-[14.5px] leading-[1.85] text-[#433226]">
-                {isChoice ? item.content : renderHighlightedContent(item)}
-              </p>
+              <div className="text-[14.5px] leading-[1.95] text-[#433226] break-words">
+                {isChoice ? <MathText text={item.content} /> : renderHighlightedContent(item)}
+              </div>
+
+              {containsMathSyntax(item.content) && item.examTip && (
+                <div className="rounded-xl bg-[#FFFBF2] border border-[#F5E4C3] px-3 py-2 text-xs text-[#6B5030] leading-relaxed flex items-start gap-1.5">
+                  <Lightbulb className="h-3.5 w-3.5 text-[#D89614] shrink-0 mt-0.5" />
+                  <span className="min-w-0 break-words">
+                    <MathText text={item.examTip} />
+                  </span>
+                </div>
+              )}
 
               {isChoice && item.options && (
                 <div className="space-y-1 pt-0.5">
@@ -710,7 +728,9 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({ onStartPractice }) => 
                         }`}
                       >
                         <span className="font-extrabold shrink-0">{opt.key}.</span>
-                        <span className="break-words">{opt.text}</span>
+                        <span className="break-words">
+                          <MathText text={opt.text} compact />
+                        </span>
                       </div>
                     );
                   })}

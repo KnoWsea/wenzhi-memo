@@ -27,6 +27,7 @@ import { audioEngine } from '../engine/audioEngine';
 import { isAudioFeatureEnabled } from '../engine/updateService';
 import { Mascot } from '../components/Mascot';
 import { ConfuseCompareBar, ConfusePickerPanel } from '../components/ConfuseGroupBox';
+import { containsMathSyntax, MathText } from '../components/MathText';
 import { PointNoteBox } from '../components/PointNoteBox';
 import { SpeakButton } from '../components/SpeakButton';
 import type { ClozeDensity, PracticeMode } from '../types';
@@ -416,6 +417,13 @@ export const PracticePage: React.FC<PracticePageProps> = ({ config, onExit, onGo
     setShowTip(true);
   };
 
+  const hasMathBlank = useMemo(
+    () => Boolean(exercise?.activeBlanks.some((ab) => containsMathSyntax(ab.span.text))),
+    [exercise]
+  );
+  const effectivePracticeMode: PracticeMode =
+    settings.practiceMode === 'type' && hasMathBlank ? 'pick' : settings.practiceMode;
+
   const handleSubmitPickOrType = () => {
     if (!exercise || submitted) return;
     const results: Record<number, boolean> = {};
@@ -425,7 +433,7 @@ export const PracticePage: React.FC<PracticePageProps> = ({ config, onExit, onGo
     for (const ab of exercise.activeBlanks) {
       const userVal = answers[ab.blankIndex] ?? '';
       const ok =
-        settings.practiceMode === 'pick'
+        effectivePracticeMode === 'pick'
           ? userVal === ab.span.text
           : isBlankAnswerCorrect(userVal, ab.span.text);
       results[ab.blankIndex] = ok;
@@ -861,7 +869,7 @@ export const PracticePage: React.FC<PracticePageProps> = ({ config, onExit, onGo
           )}
 
           <div className="text-[17px] md:text-[20px] leading-[1.85] md:leading-[1.95] text-[#433226] font-semibold tracking-wide break-words">
-            {currentPoint.content}
+            <MathText text={currentPoint.content} />
           </div>
 
           <div className="space-y-2.5 pt-1">
@@ -915,7 +923,7 @@ export const PracticePage: React.FC<PracticePageProps> = ({ config, onExit, onGo
                     {opt.key}
                   </span>
                   <span className="flex-1 text-sm md:text-base font-bold leading-relaxed break-words">
-                    {opt.text}
+                    <MathText text={opt.text} compact />
                   </span>
                   {statusTag}
                 </button>
@@ -975,7 +983,7 @@ export const PracticePage: React.FC<PracticePageProps> = ({ config, onExit, onGo
 
               {showTip && (
                 <div className="rounded-xl bg-white/90 px-3 py-2.5 text-xs md:text-[13px] text-[#5D493A] leading-relaxed">
-                  {currentPoint.examTip}
+                  <MathText text={currentPoint.examTip} />
                 </div>
               )}
             </div>
@@ -1104,10 +1112,14 @@ export const PracticePage: React.FC<PracticePageProps> = ({ config, onExit, onGo
           )}
 
           {/* 知识点正文 + 极简空位 */}
-          <div className="text-[17.5px] md:text-[21px] leading-[2.08] md:leading-[2.18] text-[#433226] font-medium tracking-wide break-words">
+          <div className="text-[17.5px] md:text-[21px] leading-[2.12] md:leading-[2.22] text-[#433226] font-medium tracking-wide break-words">
             {exercise.segments.map((seg, segIdx) => {
               if (seg.type === 'text') {
-                return <span key={segIdx}>{seg.text}</span>;
+                return (
+                  <span key={segIdx}>
+                    <MathText text={seg.text} />
+                  </span>
+                );
               }
 
               const bIdx = seg.blankIndex;
@@ -1127,18 +1139,18 @@ export const PracticePage: React.FC<PracticePageProps> = ({ config, onExit, onGo
                           : 'bg-[#FFF0F3] border-[#E54865] text-[#D13352] line-through'
                       }`}
                     >
-                      {ok ? expected : userVal || '未填'}
+                      <MathText text={ok ? expected : userVal || '未填'} compact />
                     </span>
                     {!ok && (
                       <span className="inline-flex items-center rounded-xl bg-[#E9FBF2] px-2.5 py-0.5 text-[15px] font-extrabold text-[#1D7F57]">
-                        {expected}
+                        <MathText text={expected} compact />
                       </span>
                     )}
                   </span>
                 );
               }
 
-              if (settings.practiceMode === 'reveal') {
+              if (effectivePracticeMode === 'reveal') {
                 const revealed = Boolean(revealedBlanks[bIdx]);
                 return (
                   <button
@@ -1151,12 +1163,12 @@ export const PracticePage: React.FC<PracticePageProps> = ({ config, onExit, onGo
                         : 'border-dashed border-[#F2667D] bg-[#FFF0F3] text-[#D94B63]'
                     }`}
                   >
-                    {revealed ? expected : <Eye className="h-4 w-4" />}
+                    {revealed ? <MathText text={expected} compact /> : <Eye className="h-4 w-4" />}
                   </button>
                 );
               }
 
-              if (settings.practiceMode === 'type') {
+              if (effectivePracticeMode === 'type') {
                 const widthCh = Math.max(4.5, Math.min(14, expected.length + 1.5));
                 return (
                   <input
@@ -1189,50 +1201,57 @@ export const PracticePage: React.FC<PracticePageProps> = ({ config, onExit, onGo
                         : 'border-dashed border-[var(--border-soft)] bg-[var(--bg-cream)] text-[#B49A86]'
                   }`}
                 >
-                  {userVal || numBadge}
+                  {userVal ? <MathText text={userVal} compact /> : numBadge}
                 </button>
               );
             })}
           </div>
 
           {/* 点选词条池（支持再点已选词条单独撤回 + 右下角逐个撤回） */}
-          {!submitted && settings.practiceMode === 'pick' && (
-            <div className="pt-3 border-t border-[#F4E9DE] flex flex-wrap items-center gap-2">
-              {exercise.optionChips.map((chip, cIdx) => {
-                const used = (usedChipCounts[chip] ?? 0) > 0;
-                return (
-                  <button
-                    key={`${chip}-${cIdx}`}
-                    type="button"
-                    onClick={() => handleToggleChip(chip)}
-                    title={used ? '点击撤回该词条' : undefined}
-                    className={`min-h-[40px] md:min-h-[44px] rounded-2xl border-2 px-3.5 md:px-4 py-1.5 md:py-2 text-sm md:text-base font-bold transition-all cursor-pointer ${
-                      used
-                        ? 'border-[#EFE4D8] bg-[#FAF4ED] text-[#C2B0A0] line-through hover:border-[#FAD2DB] hover:text-[#D94B63]'
-                        : 'border-[#F1E3D5] bg-[#FFFDF9] text-[#433226] shadow-[0_3px_0_#EAD9C8] hover:border-[#F2667D] active:translate-y-0.5'
-                    }`}
-                  >
-                    {chip}
-                  </button>
-                );
-              })}
-              {Object.keys(answers).length > 0 && (
-                <button
-                  type="button"
-                  onClick={handleUndoLastBlank}
-                  className="ml-auto flex h-9 items-center gap-1 rounded-xl px-2.5 text-xs font-bold text-[#A08A78] hover:bg-[#FFF0F3] hover:text-[#D94B63] cursor-pointer"
-                  aria-label="撤回上一空"
-                  title="撤回刚选的一空"
-                >
-                  <RotateCcw className="h-3.5 w-3.5" />
-                  撤回
-                </button>
+          {!submitted && effectivePracticeMode === 'pick' && (
+            <div className="pt-3 border-t border-[#F4E9DE] space-y-2">
+              {settings.practiceMode === 'type' && hasMathBlank && (
+                <div className="text-[11px] font-bold text-[#9A8574]">
+                  本题含数学公式，已自动切换为点选模式方便作答
+                </div>
               )}
+              <div className="flex flex-wrap items-center gap-2">
+                {exercise.optionChips.map((chip, cIdx) => {
+                  const used = (usedChipCounts[chip] ?? 0) > 0;
+                  return (
+                    <button
+                      key={`${chip}-${cIdx}`}
+                      type="button"
+                      onClick={() => handleToggleChip(chip)}
+                      title={used ? '点击撤回该词条' : undefined}
+                      className={`min-h-[40px] md:min-h-[44px] rounded-2xl border-2 px-3.5 md:px-4 py-1.5 md:py-2 text-sm md:text-base font-bold transition-all cursor-pointer ${
+                        used
+                          ? 'border-[#EFE4D8] bg-[#FAF4ED] text-[#C2B0A0] line-through hover:border-[#FAD2DB] hover:text-[#D94B63]'
+                          : 'border-[#F1E3D5] bg-[#FFFDF9] text-[#433226] shadow-[0_3px_0_#EAD9C8] hover:border-[#F2667D] active:translate-y-0.5'
+                      }`}
+                    >
+                      <MathText text={chip} compact />
+                    </button>
+                  );
+                })}
+                {Object.keys(answers).length > 0 && (
+                  <button
+                    type="button"
+                    onClick={handleUndoLastBlank}
+                    className="ml-auto flex h-9 items-center gap-1 rounded-xl px-2.5 text-xs font-bold text-[#A08A78] hover:bg-[#FFF0F3] hover:text-[#D94B63] cursor-pointer"
+                    aria-label="撤回上一空"
+                    title="撤回刚选的一空"
+                  >
+                    <RotateCcw className="h-3.5 w-3.5" />
+                    撤回
+                  </button>
+                )}
+              </div>
             </div>
           )}
 
           {/* 默写模式仅保留首字提示按钮 */}
-          {!submitted && settings.practiceMode === 'type' && (
+          {!submitted && effectivePracticeMode === 'type' && (
             <div className="flex justify-end pt-1">
               <button
                 type="button"
@@ -1297,7 +1316,7 @@ export const PracticePage: React.FC<PracticePageProps> = ({ config, onExit, onGo
 
               {showTip && (
                 <div className="rounded-xl bg-white/85 px-3 py-2 text-xs text-[#6E5949] leading-relaxed">
-                  {currentPoint.examTip}
+                  <MathText text={currentPoint.examTip} />
                 </div>
               )}
             </div>

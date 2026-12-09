@@ -1,30 +1,33 @@
 {
-  "appVersion": "1.0.24",
+  "appVersion": "1.0.35",
   "versionCode": 105,
-  "bundleVersion": "1.0.24",
-  "bundleUrl": "ota/bundle-v1.0.24.zip",
+  "bundleVersion": "1.0.35",
+  "bundleUrl": "ota/bundle-v1.0.35.zip",
   "bundleUrls": [
-    "https://fastly.jsdelivr.net/gh/KnoWsea/wenzhi-memo@main/docs/ota/bundle-v1.0.24.zip",
-    "https://gcore.jsdelivr.net/gh/KnoWsea/wenzhi-memo@main/docs/ota/bundle-v1.0.24.zip",
-    "https://knowsea.github.io/wenzhi-memo/ota/bundle-v1.0.24.zip",
-    "https://gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.24.zip"
+    "https://gh-proxy.org/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.35.zip",
+    "https://gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.35.zip",
+    "https://hk.gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.35.zip",
+    "https://edgeone.gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.35.zip",
+    "https://knowsea.github.io/wenzhi-memo/ota/bundle-v1.0.35.zip",
+    "https://ghfast.top/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.35.zip"
   ],
-  "dataVersion": "2026.12.07.1",
-  "updatedAt": "2026-12-07T00:06:24+08:00",
-  "releaseTitle": "新增政治理论冲刺讲义",
+  "dataVersion": "2026.12.09.1",
+  "updatedAt": "2026-12-09T18:15:00+08:00",
+  "releaseTitle": "新增「数学1必背考点」维度（+115条）+ KaTeX 公式高清排版",
   "releaseNotes": [
-    "新增463张知识卡、199道选择题",
-    "按现有大纲归入马克思主义理论和时事政治；保留原有卡片编号与学习进度",
-    "内容依据用户提供讲义整理，题目答案采用讲义答案表"
+    "全新上线「第六章 数学1必背考点」（115 条），按 2023 军队文职数学1考纲完整覆盖高等数学、线性代数、概率论与数理统计 13 个精准小节",
+    "内置 KaTeX 教材级数学公式渲染引擎：极限、积分、分式、矩阵、希腊字母在刷题正文、点选选项、资料库与复习本中清晰易读，含公式题在默写模式下自动切点选方便手机作答",
+    "资料库数学卡片自带考前速记口诀与避坑提示，总题库扩充至 1,764 条，1 秒热更新即刻开背"
   ],
   "forceUpdate": false,
-  "androidDownloadUrl": "https://gh-proxy.com/https://github.com/KnoWsea/wenzhi-memo/releases/download/v1.0.5/wenzhi-memo-v1.0.5.apk",
+  "androidDownloadUrl": "https://gh-proxy.org/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/releases/wenzhi-memo-v1.0.31.apk",
   "androidDownloadUrls": [
-    "https://gh-proxy.com/https://github.com/KnoWsea/wenzhi-memo/releases/download/v1.0.5/wenzhi-memo-v1.0.5.apk",
-    "https://ghfast.top/https://github.com/KnoWsea/wenzhi-memo/releases/download/v1.0.5/wenzhi-memo-v1.0.5.apk",
-    "https://fastly.jsdelivr.net/gh/KnoWsea/wenzhi-memo@main/docs/releases/wenzhi-memo-v1.0.5.apk",
-    "https://gcore.jsdelivr.net/gh/KnoWsea/wenzhi-memo@main/docs/releases/wenzhi-memo-v1.0.5.apk",
-    "https://knowsea.github.io/wenzhi-memo/releases/wenzhi-memo-v1.0.5.apk"
+    "https://gh-proxy.org/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/releases/wenzhi-memo-v1.0.31.apk",
+    "https://gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/releases/wenzhi-memo-v1.0.31.apk",
+    "https://hk.gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/releases/wenzhi-memo-v1.0.31.apk",
+    "https://edgeone.gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/releases/wenzhi-memo-v1.0.31.apk",
+    "https://knowsea.github.io/wenzhi-memo/releases/wenzhi-memo-v1.0.31.apk",
+    "https://ghfast.top/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/releases/wenzhi-memo-v1.0.31.apk"
   ],
   "iosDownloadUrl": "https://knowsea.github.io/wenzhi-memo/app/",
   "dataUrl": "knowledge-bank.json"

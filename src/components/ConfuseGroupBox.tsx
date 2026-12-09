@@ -11,6 +11,7 @@ import {
   X,
 } from 'lucide-react';
 import { useAppStore } from '../store/useAppStore';
+import { MathText } from './MathText';
 import type { ConfuseGroup, KnowledgePoint } from '../types';
 import type { PracticeLaunchConfig } from '../pages/HomePage';
 
@@ -19,27 +20,35 @@ import type { PracticeLaunchConfig } from '../pages/HomePage';
  */
 export function renderHighlightedPointText(item: KnowledgePoint): React.ReactNode {
   if (item.kind === 'choice' || item.blanks.length === 0) {
-    return item.content;
+    return <MathText text={item.content} />;
   }
   const parts: React.ReactNode[] = [];
   let cursor = 0;
   const sorted = [...item.blanks].sort((a, b) => a.start - b.start);
   sorted.forEach((b, idx) => {
     if (b.start > cursor) {
-      parts.push(<span key={`t-${idx}`}>{item.content.slice(cursor, b.start)}</span>);
+      parts.push(
+        <span key={`t-${idx}`}>
+          <MathText text={item.content.slice(cursor, b.start)} />
+        </span>
+      );
     }
     parts.push(
       <mark
         key={`b-${idx}`}
         className="rounded-md bg-[#FFF0C8] px-1 py-0.5 text-[#7A4400] font-extrabold"
       >
-        {item.content.slice(b.start, b.end)}
+        <MathText text={item.content.slice(b.start, b.end)} compact />
       </mark>
     );
     cursor = b.end;
   });
   if (cursor < item.content.length) {
-    parts.push(<span key="tail">{item.content.slice(cursor)}</span>);
+    parts.push(
+      <span key="tail">
+        <MathText text={item.content.slice(cursor)} />
+      </span>
+    );
   }
   return parts;
 }
@@ -290,7 +299,9 @@ export const ConfuseCompareBar: React.FC<ConfuseCompareBarProps> = ({
         <div className="rounded-xl bg-[#FFFBEA] border border-[#F3DF9E] px-2.5 py-2 flex items-start justify-between gap-2 text-xs text-[#6B4E1B]">
           <span className="flex items-start gap-1.5 leading-relaxed font-semibold">
             <Lightbulb className="h-3.5 w-3.5 text-[#D89614] shrink-0 mt-0.5" />
-            <span>{activeGroup.tip}</span>
+            <span>
+              <MathText text={activeGroup.tip} compact />
+            </span>
           </span>
           <button
             type="button"
@@ -357,7 +368,7 @@ export const ConfuseCompareBar: React.FC<ConfuseCompareBarProps> = ({
                       key={o.key}
                       className="rounded-lg bg-[#E9FBF2] border border-[#BDECD5] px-2 py-0.5 text-[11px] font-bold text-[#1D7F57]"
                     >
-                      答 {o.key}. {o.text}
+                      答 {o.key}. <MathText text={o.text} compact />
                     </span>
                   ))}
                 </div>

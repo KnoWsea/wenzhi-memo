@@ -9,6 +9,7 @@ import {
 } from '../engine/ebbinghaus';
 import { Mascot } from '../components/Mascot';
 import { ConfuseCompareBar, ConfusePickerPanel } from '../components/ConfuseGroupBox';
+import { containsMathSyntax, MathText } from '../components/MathText';
 import { PointNoteBox } from '../components/PointNoteBox';
 import { SpeakButton } from '../components/SpeakButton';
 import { isAudioFeatureEnabled } from '../engine/updateService';
@@ -292,9 +293,13 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({ onStartPractice }) => {
           />
         )}
 
-        <p className="text-sm font-medium text-[#433226] line-clamp-2 leading-relaxed">
-          {pt.content}
-        </p>
+        <div
+          className={`text-sm font-medium text-[#433226] leading-relaxed break-words ${
+            containsMathSyntax(pt.content) ? '' : 'line-clamp-2'
+          }`}
+        >
+          <MathText text={pt.content} compact />
+        </div>
 
         <PointNoteBox
           compact
@@ -319,7 +324,7 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({ onStartPractice }) => {
                 key={i}
                 className="rounded-md bg-[#FFF0F3] px-1.5 py-0.5 text-[10px] font-bold text-[#D13352]"
               >
-                {w}
+                <MathText text={w} compact />
               </span>
             ))}
           </div>
