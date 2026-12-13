@@ -1,11 +1,10 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Check, Hand, Plus, RotateCcw, Scissors, Sparkles, X } from 'lucide-react';
+import { Check, Hand, Plus, RotateCcw, Scissors, X } from 'lucide-react';
 import { useAppStore } from '../store/useAppStore';
 import type { ClozeSpan, KnowledgePoint } from '../types';
 import {
   alignSelectionToMathSafeRange,
   buildDistractorsForBlank,
-  extractQuickBlankCandidates,
   tokenizeContentForBlankPicker,
   type InteractivePickerToken,
 } from '../engine/customBlankUtils';
@@ -48,11 +47,6 @@ export const BlankEditorModal: React.FC<BlankEditorModalProps> = ({
   const originalBlanks = useMemo(
     () => (point ? getOriginalBlanks(point.id) : []),
     [point, getOriginalBlanks]
-  );
-
-  const quickCandidates = useMemo(
-    () => (point ? extractQuickBlankCandidates(point.content, originalBlanks) : []),
-    [point, originalBlanks]
   );
 
   const pickerTokens = useMemo(
@@ -151,16 +145,6 @@ export const BlankEditorModal: React.FC<BlankEditorModalProps> = ({
     }
   };
 
-  const handleToggleQuickCandidate = (start: number, end: number) => {
-    setPickRange(null);
-    const exact = draftBlanks.find((b) => b.start === start && b.end === end);
-    if (exact) {
-      removeBlankAt(start, end);
-      return;
-    }
-    addBlankRange(start, end);
-  };
-
   const handleAddByKeyword = (e: React.FormEvent) => {
     e.preventDefault();
     const q = manualWord.trim();
@@ -228,8 +212,6 @@ export const BlankEditorModal: React.FC<BlankEditorModalProps> = ({
     onSaved?.();
     onClose();
   };
-
-  const hasMathQuickCandidate = quickCandidates.some((c) => c.isMath);
 
   return (
     <div
@@ -422,7 +404,7 @@ export const BlankEditorModal: React.FC<BlankEditorModalProps> = ({
           </div>
           {draftBlanks.length === 0 ? (
             <div className="rounded-xl border border-dashed border-[#DFCBB9] bg-[var(--bg-cream)] px-3 py-2 text-xs font-bold text-[#A08A78]">
-              暂无挖空，请点击上方正文词语或下方快捷考点添加～
+              暂无挖空，请直接点击上方正文词语或公式设为挖空～
             </div>
           ) : (
             <div className="flex flex-wrap gap-1.5">
@@ -446,54 +428,7 @@ export const BlankEditorModal: React.FC<BlankEditorModalProps> = ({
           )}
         </div>
 
-        {/* 3. 一键点选完整公式 / 考点 / 日期（严格语义完整，绝不截断词语） */}
-        {quickCandidates.length > 0 && (
-          <div className="space-y-1.5">
-            <div className="flex items-center gap-1 text-xs font-extrabold text-[#6E5949]">
-              <Sparkles className="h-3.5 w-3.5 text-[#F59E3F]" />
-              <span>
-                {hasMathQuickCandidate
-                  ? '一键点选公式 / 考点（点一下设空或取消）'
-                  : '一键点选考点 / 日期（点一下设空或取消）'}
-              </span>
-            </div>
-            <div
-              data-testid="quick-candidates-list"
-              className="flex flex-wrap gap-1.5 max-h-36 overflow-y-auto pr-1"
-            >
-              {quickCandidates.map((c) => {
-                const isSelected = draftBlanks.some(
-                  (b) => b.start === c.start && b.end === c.end
-                );
-                const isBlocked = !isSelected && overlapsDraft(c.start, c.end);
-                return (
-                  <button
-                    key={`${c.start}-${c.end}`}
-                    type="button"
-                    disabled={isBlocked}
-                    onClick={() => handleToggleQuickCandidate(c.start, c.end)}
-                    className={`inline-flex items-center gap-1 rounded-xl border-[1.5px] px-2.5 py-1 text-xs font-bold transition-all ${
-                      isSelected
-                        ? 'border-[var(--primary)] bg-[var(--primary-soft)] text-[var(--primary-dark)] cursor-pointer'
-                        : isBlocked
-                          ? 'border-[#EFE4D8] bg-[#FAF4ED] text-[#C2B0A0] opacity-55 cursor-not-allowed'
-                          : 'border-[var(--border-soft)] bg-white text-[#433226] hover:border-[var(--primary)] cursor-pointer'
-                    }`}
-                  >
-                    {isSelected ? (
-                      <Check className="h-3 w-3 shrink-0" />
-                    ) : (
-                      <Plus className="h-3 w-3 shrink-0 opacity-60" />
-                    )}
-                    <MathText text={c.text} compact />
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        )}
-
-        {/* 4. 指定任意词设空（兜底快捷输入） */}
+        {/* 3. 指定任意词设空（兜底快捷输入） */}
         <form onSubmit={handleAddByKeyword} noValidate className="space-y-1.5">
           <label className="block text-xs font-extrabold text-[#6E5949]">
             指定任意词设空（也可直接输入正文词或公式原词）
