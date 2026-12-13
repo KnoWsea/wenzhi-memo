@@ -1,23 +1,22 @@
 {
-  "appVersion": "1.0.37",
+  "appVersion": "1.0.38",
   "versionCode": 105,
-  "bundleVersion": "1.0.37",
-  "bundleUrl": "ota/bundle-v1.0.37.zip",
+  "bundleVersion": "1.0.38",
+  "bundleUrl": "ota/bundle-v1.0.38.zip",
   "bundleUrls": [
-    "https://gh-proxy.org/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.37.zip",
-    "https://gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.37.zip",
-    "https://hk.gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.37.zip",
-    "https://edgeone.gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.37.zip",
-    "https://knowsea.github.io/wenzhi-memo/ota/bundle-v1.0.37.zip",
-    "https://ghfast.top/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.37.zip"
+    "https://gh-proxy.org/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.38.zip",
+    "https://gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.38.zip",
+    "https://hk.gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.38.zip",
+    "https://edgeone.gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.38.zip",
+    "https://knowsea.github.io/wenzhi-memo/ota/bundle-v1.0.38.zip",
+    "https://ghfast.top/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.38.zip"
   ],
   "dataVersion": "2026.12.09.1",
-  "updatedAt": "2026-12-13T09:00:00+08:00",
-  "releaseTitle": "支持手动改空、手动新建卡片，专项/文件夹专练不再外部到期插队",
+  "updatedAt": "2026-12-13T09:15:00+08:00",
+  "releaseTitle": "优化手动改空智能分词与点词连选，彻底消除断句割裂",
   "releaseNotes": [
-    "新增「改空」功能：刷题页、资料库与文件夹中均可手动增删任意挖空位置（支持一键点选公式/短语、输词设空、划词设空及恢复默认），自动配齐干扰词并云同步",
-    "新增「新建卡片」功能：可在资料库顶部或文件夹内手动录入刷题零散笔记（支持挖空卡/选择题、选中一键【设空】、数学公式快捷模板与实时预览、直入指定文件夹），支持随时编辑删除与多端云同步",
-    "修复文件夹「专练本组」、章节专项与筛选练习中外部「到期插队」串科问题（例如练数学不再插进马原），本轮答错/模糊的「错题回炉」完整保留"
+    "重构手动改空的正文交互：升级为「点词连选」画布，内置原生中文自然分词并保护完整公式、日期、周年与届次，支持「按词选 / 按字选」一键切换，点 1 词单选、再点 1 词即可连选任意完整短语设空",
+    "精简「一键点选」候选词：彻底移除按字数硬切的碎片短语，仅保留语义 100% 完整的公式、完整日期/周年/条款、书名号/引号专有名词与原题默认挖空"
   ],
   "forceUpdate": false,
   "androidDownloadUrl": "https://gh-proxy.org/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/releases/wenzhi-memo-v1.0.31.apk",
