@@ -8,7 +8,9 @@ import {
   Play,
   Plus,
   RotateCcw,
+  Scissors,
   Search,
+  Sparkles,
   StickyNote,
   Trash2,
   X,
@@ -25,6 +27,8 @@ import {
   ConfusePickerPanel,
   renderHighlightedPointText,
 } from '../components/ConfuseGroupBox';
+import { BlankEditorModal } from '../components/BlankEditorModal';
+import { CustomCardModal } from '../components/CustomCardModal';
 import { PointNoteBox } from '../components/PointNoteBox';
 import { containsMathSyntax, MathText } from '../components/MathText';
 import { SpeakButton } from '../components/SpeakButton';
@@ -45,6 +49,8 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({ onStartPractice }) => 
     snoozedUntil,
     notes,
     confuseGroups,
+    customBlanks,
+    customPoints,
     authSession,
     snoozePoint,
     unsnoozePoint,
@@ -53,6 +59,7 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({ onStartPractice }) => 
     togglePointInConfuseGroup,
     updateConfuseGroup,
     deleteConfuseGroup,
+    deleteCustomPoint,
     showToast,
   } = useAppStore();
   const audioEnabled = isAudioFeatureEnabled(authSession?.usernameKey);
@@ -62,8 +69,14 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({ onStartPractice }) => 
   const [onlySnoozed, setOnlySnoozed] = useState(false);
   const [onlyNoted, setOnlyNoted] = useState(false);
   const [onlyConfuse, setOnlyConfuse] = useState(false);
+  const [onlyCustom, setOnlyCustom] = useState(false);
   const [editingNoteId, setEditingNoteId] = useState<string | null>(null);
   const [confusePickerId, setConfusePickerId] = useState<string | null>(null);
+  const [editingBlankPoint, setEditingBlankPoint] = useState<KnowledgePoint | null>(null);
+  const [customCardModalOpen, setCustomCardModalOpen] = useState(false);
+  const [editingCustomPoint, setEditingCustomPoint] = useState<KnowledgePoint | null>(null);
+  const [customCardDefaultGroupId, setCustomCardDefaultGroupId] = useState<string | null>(null);
+  const [deletingCustomPoint, setDeletingCustomPoint] = useState<KnowledgePoint | null>(null);
   const [newGroupName, setNewGroupName] = useState('');
   const [editingGroupId, setEditingGroupId] = useState<string | null>(null);
   const [groupNameDraft, setGroupNameDraft] = useState('');
@@ -101,6 +114,7 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({ onStartPractice }) => 
     return bank.items.filter((item) => {
       if (onlySnoozed && !isPointSnoozed(snoozedUntil, item.id, nowTs)) return false;
       if (onlyNoted && !(notes[item.id] || '').trim()) return false;
+      if (onlyCustom && !item.isCustom) return false;
       if (selectedChapter !== '全部' && item.chapter !== selectedChapter) return false;
       if (selectedSection !== '全部' && item.section !== selectedSection) return false;
       if (!q) return true;
@@ -114,7 +128,7 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({ onStartPractice }) => 
         (notes[item.id] || '').toLowerCase().includes(q)
       );
     });
-  }, [bank.items, onlySnoozed, onlyNoted, snoozedUntil, notes, nowTs, selectedChapter, selectedSection, query]);
+  }, [bank.items, onlySnoozed, onlyNoted, onlyCustom, snoozedUntil, notes, nowTs, selectedChapter, selectedSection, query]);
 
   const renderHighlightedContent = (item: KnowledgePoint) => {
     if (!highlightBlanks || item.blanks.length === 0) {
@@ -193,6 +207,20 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({ onStartPractice }) => 
           >
             <Highlighter className="h-4 w-4" />
           </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setEditingCustomPoint(null);
+              setCustomCardDefaultGroupId(null);
+              setCustomCardModalOpen(true);
+            }}
+            className="mochi-btn-primary h-10 shrink-0 px-3 text-xs font-extrabold inline-flex items-center gap-1"
+            title="手动添加新背诵卡片"
+          >
+            <Plus className="h-4 w-4" strokeWidth={2.6} />
+            <span>新建卡片</span>
+          </button>
         </div>
 
         <div className="flex gap-1.5 overflow-x-auto no-scrollbar">
@@ -204,10 +232,11 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({ onStartPractice }) => 
               setOnlySnoozed(false);
               setOnlyNoted(false);
               setOnlyConfuse(false);
+              setOnlyCustom(false);
               setVisibleLimit(40);
             }}
             className={`shrink-0 rounded-xl px-3 py-1.5 text-xs font-bold cursor-pointer ${
-              !onlySnoozed && !onlyNoted && !onlyConfuse && selectedChapter === '全部'
+              !onlySnoozed && !onlyNoted && !onlyConfuse && !onlyCustom && selectedChapter === '全部'
                 ? 'bg-[var(--primary)] text-white'
                 : 'bg-[var(--bg-cream)] text-[#836C5B] border border-[var(--border-soft)]'
             }`}
@@ -220,6 +249,7 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({ onStartPractice }) => 
               setOnlyConfuse((v) => !v);
               setOnlyNoted(false);
               setOnlySnoozed(false);
+              setOnlyCustom(false);
               setSelectedChapter('全部');
               setSelectedSection('全部');
               setVisibleLimit(40);
@@ -233,12 +263,35 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({ onStartPractice }) => 
             <GitCompareArrows className="h-3.5 w-3.5" />
             <span>易混对比 ({confuseGroups.length})</span>
           </button>
+          {customPoints.length > 0 && (
+            <button
+              type="button"
+              onClick={() => {
+                setOnlyCustom((v) => !v);
+                setOnlyNoted(false);
+                setOnlySnoozed(false);
+                setOnlyConfuse(false);
+                setSelectedChapter('全部');
+                setSelectedSection('全部');
+                setVisibleLimit(40);
+              }}
+              className={`shrink-0 inline-flex items-center gap-1 rounded-xl px-3 py-1.5 text-xs font-bold cursor-pointer ${
+                onlyCustom
+                  ? 'bg-[#4F92F5] text-white'
+                  : 'bg-[#EEF5FF] text-[#3272D4] border border-[#C7DFFC]'
+              }`}
+            >
+              <Sparkles className="h-3.5 w-3.5" />
+              <span>自建 ({customPoints.length})</span>
+            </button>
+          )}
           <button
             type="button"
             onClick={() => {
               setOnlyNoted((v) => !v);
               setOnlySnoozed(false);
               setOnlyConfuse(false);
+              setOnlyCustom(false);
               setSelectedChapter('全部');
               setSelectedSection('全部');
               setVisibleLimit(40);
@@ -258,6 +311,7 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({ onStartPractice }) => 
               setOnlySnoozed((v) => !v);
               setOnlyNoted(false);
               setOnlyConfuse(false);
+              setOnlyCustom(false);
               setSelectedChapter('全部');
               setSelectedSection('全部');
               setVisibleLimit(40);
@@ -283,10 +337,11 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({ onStartPractice }) => 
                   setOnlySnoozed(false);
                   setOnlyNoted(false);
                   setOnlyConfuse(false);
+                  setOnlyCustom(false);
                   setVisibleLimit(40);
                 }}
                 className={`shrink-0 rounded-xl px-3 py-1.5 text-xs font-bold cursor-pointer ${
-                  !onlySnoozed && !onlyNoted && !onlyConfuse && selectedChapter === ch
+                  !onlySnoozed && !onlyNoted && !onlyConfuse && !onlyCustom && selectedChapter === ch
                     ? 'bg-[var(--primary)] text-white'
                     : 'bg-[var(--bg-cream)] text-[#836C5B] border border-[var(--border-soft)]'
                 }`}
@@ -296,7 +351,7 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({ onStartPractice }) => 
             ))}
         </div>
 
-        {!onlySnoozed && !onlyConfuse && sections.length > 2 && (
+        {!onlySnoozed && !onlyConfuse && !onlyCustom && !onlyNoted && sections.length > 2 && (
           <div className="flex gap-1.5 overflow-x-auto no-scrollbar">
             {sections.map((sec) => (
               <button
@@ -433,7 +488,20 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({ onStartPractice }) => 
                           </div>
                         </div>
 
-                        <div className="flex items-center gap-1.5 shrink-0">
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setEditingCustomPoint(null);
+                              setCustomCardDefaultGroupId(group.id);
+                              setCustomCardModalOpen(true);
+                            }}
+                            className="inline-flex items-center gap-0.5 rounded-xl bg-[#F3EEFF] border border-[#D9CCF8] px-2.5 py-1.5 text-xs font-extrabold text-[#5E38C4] cursor-pointer active:scale-95"
+                            title="新建卡片并直接加入本文件夹"
+                          >
+                            <Plus className="h-3.5 w-3.5" />
+                            添新卡
+                          </button>
                           {groupPts.length > 0 && (
                             <button
                               type="button"
@@ -441,6 +509,7 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({ onStartPractice }) => 
                                 onStartPractice({
                                   title: `易混专练 · ${group.name}`,
                                   pointIds: groupPts.map((p) => p.id),
+                                  disableDueInterleave: true,
                                 })
                               }
                               className="inline-flex items-center gap-1 rounded-xl bg-[#7B52E6] px-3 py-1.5 text-xs font-extrabold text-white cursor-pointer active:scale-95"
@@ -498,7 +567,7 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({ onStartPractice }) => 
                               key={pt.id}
                               className="rounded-2xl border border-[#EAE1FC] bg-[#FCFAFF] p-3 space-y-1.5"
                             >
-                              <div className="flex items-center justify-between gap-2">
+                              <div className="flex items-center justify-between gap-2 flex-wrap">
                                 <div className="flex items-center gap-1.5 min-w-0">
                                   <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#EFE8FF] text-[10px] font-black text-[#5E38C4] tabular-nums">
                                     {idx + 1}
@@ -508,9 +577,24 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({ onStartPractice }) => 
                                   </span>
                                 </div>
                                 <div className="flex items-center gap-1 shrink-0">
+                                  {!isChoice && (
+                                    <button
+                                      type="button"
+                                      onClick={() => setEditingBlankPoint(pt)}
+                                      className="rounded-lg bg-[#FFF6E0] border border-[#EED394] px-1.5 py-0.5 text-[10px] font-extrabold text-[#8F5300] cursor-pointer"
+                                    >
+                                      改空
+                                    </button>
+                                  )}
                                   <button
                                     type="button"
-                                    onClick={() => onStartPractice({ title: pt.topic, pointIds: [pt.id] })}
+                                    onClick={() =>
+                                      onStartPractice({
+                                        title: pt.topic,
+                                        pointIds: [pt.id],
+                                        disableDueInterleave: true,
+                                      })
+                                    }
                                     className="rounded-lg bg-[var(--primary-soft)] px-2 py-0.5 text-[10px] font-extrabold text-[var(--primary-dark)] cursor-pointer"
                                   >
                                     练
@@ -580,6 +664,7 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({ onStartPractice }) => 
                     ? '专项练习'
                     : selectedChapter.replace(/^第[一二三四五六七八九十百\d]+章\s*/, ''),
                 pointIds: picked.ids,
+                disableDueInterleave: true,
                 scopeChapter: selectedChapter !== '全部' ? selectedChapter : undefined,
               });
             }}
@@ -600,11 +685,16 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({ onStartPractice }) => 
           const correctSet = new Set(item.correctAnswers ?? []);
           return (
             <div key={item.id} className="mochi-card p-3.5 space-y-2">
-              <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center justify-between gap-2 flex-wrap">
                 <div className="flex items-center gap-1.5 min-w-0 flex-wrap">
                   <span className="rounded-lg bg-[#FFF6E8] px-2 py-0.5 text-[10px] font-bold text-[#C8761A] truncate max-w-[160px]">
                     {item.topic}
                   </span>
+                  {item.isCustom && (
+                    <span className="rounded-md bg-[#EEF5FF] border border-[#C7DFFC] px-1.5 py-0.5 text-[10px] font-extrabold text-[#3272D4]">
+                      自建
+                    </span>
+                  )}
                   {isChoice && (
                     <span
                       className={`rounded-md px-1.5 py-0.5 text-[10px] font-extrabold ${
@@ -633,8 +723,49 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({ onStartPractice }) => 
                   )}
                 </div>
 
-                <div className="flex items-center gap-1.5 shrink-0">
+                <div className="flex items-center gap-1.5 flex-wrap">
                   {audioEnabled && <SpeakButton point={item} compact />}
+                  {!isChoice && (
+                    <button
+                      type="button"
+                      onClick={() => setEditingBlankPoint(item)}
+                      className={`shrink-0 inline-flex items-center gap-0.5 rounded-xl px-2 py-1 text-[11px] font-extrabold cursor-pointer active:scale-95 ${
+                        customBlanks[item.id]?.length
+                          ? 'bg-[#FFF4D1] text-[#8F5300] border border-[#EBC66E]'
+                          : 'bg-[#FFF9F2] text-[#836C5B] border border-[#EFE4D8]'
+                      }`}
+                      title="手动调整本题挖空位置"
+                    >
+                      <Scissors className="h-3 w-3" />
+                      <span>改空</span>
+                    </button>
+                  )}
+                  {item.isCustom && (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditingCustomPoint(item);
+                          setCustomCardDefaultGroupId(null);
+                          setCustomCardModalOpen(true);
+                        }}
+                        className="shrink-0 inline-flex items-center gap-0.5 rounded-xl bg-[#EEF5FF] border border-[#C7DFFC] px-2 py-1 text-[11px] font-extrabold text-[#3272D4] cursor-pointer active:scale-95"
+                        title="编辑这张自建卡片"
+                      >
+                        <Pencil className="h-3 w-3" />
+                        <span>改卡</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setDeletingCustomPoint(item)}
+                        className="shrink-0 rounded-xl p-1 text-[#B49A86] hover:bg-[#FFF0F3] hover:text-[#D94B63] cursor-pointer"
+                        title="删除自建卡片"
+                        aria-label="删除自建卡片"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    </>
+                  )}
                   <button
                     type="button"
                     onClick={() => setConfusePickerId((cur) => (cur === item.id ? null : item.id))}
@@ -686,7 +817,13 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({ onStartPractice }) => 
                   )}
                   <button
                     type="button"
-                    onClick={() => onStartPractice({ title: item.topic, pointIds: [item.id] })}
+                    onClick={() =>
+                      onStartPractice({
+                        title: item.topic,
+                        pointIds: [item.id],
+                        disableDueInterleave: true,
+                      })
+                    }
                     className="shrink-0 rounded-xl bg-[var(--primary-soft)] px-2.5 py-1 text-[11px] font-extrabold text-[var(--primary-dark)] cursor-pointer active:scale-95"
                   >
                     练
@@ -771,6 +908,64 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({ onStartPractice }) => 
         )}
       </div>
       </>
+      )}
+
+      {/* 手动调整挖空弹窗 */}
+      <BlankEditorModal
+        point={editingBlankPoint}
+        onClose={() => setEditingBlankPoint(null)}
+      />
+
+      {/* 手动新建 / 编辑自建卡片弹窗 */}
+      <CustomCardModal
+        open={customCardModalOpen}
+        editingPoint={editingCustomPoint}
+        defaultChapter={selectedChapter}
+        defaultGroupId={customCardDefaultGroupId}
+        onClose={() => {
+          setCustomCardModalOpen(false);
+          setEditingCustomPoint(null);
+          setCustomCardDefaultGroupId(null);
+        }}
+      />
+
+      {/* 删除自建卡片确认弹窗 */}
+      {deletingCustomPoint && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#433226]/40 backdrop-blur-[2px] p-4"
+          onClick={() => setDeletingCustomPoint(null)}
+        >
+          <div
+            className="w-full max-w-sm rounded-[26px] bg-[#FFFDF9] border-2 border-[var(--border-soft)] shadow-2xl p-5 space-y-4"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="space-y-1">
+              <h3 className="text-base font-extrabold text-[#433226]">删除自建卡片</h3>
+              <p className="text-xs font-semibold text-[#836C5B] leading-relaxed">
+                确定要删除自建卡片「{deletingCustomPoint.topic}」吗？删除后会同步从文件夹和云端移除。
+              </p>
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setDeletingCustomPoint(null)}
+                className="mochi-btn-soft flex-1 py-2.5 text-xs font-extrabold"
+              >
+                取消
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  deleteCustomPoint(deletingCustomPoint.id);
+                  setDeletingCustomPoint(null);
+                }}
+                className="flex-1 rounded-2xl bg-[#E54865] py-2.5 text-xs font-extrabold text-white shadow-[0_3px_0_#BD314B] cursor-pointer"
+              >
+                确认删除
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );

@@ -36,6 +36,8 @@ export interface PracticeLaunchConfig {
   title: string;
   pointIds: string[];
   isReviewSession?: boolean;
+  /** 关闭外部「到期插队」（用于文件夹专练、章节专项、筛选练等，本轮答错的「错题回炉」仍保留） */
+  disableDueInterleave?: boolean;
   /** 限定自动插队到期错题的章节范围 */
   scopeChapter?: string;
   /** 限定自动插队到期错题的题型范围 */
@@ -447,6 +449,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 onStartPractice({
                   title: '易混对比强化',
                   pointIds: confuseSummary.pointIds,
+                  disableDueInterleave: true,
                 })
               }
               className="w-full rounded-[20px] border-2 border-[#D4C3FA] bg-[#F6F2FF] px-4 py-3 flex items-center justify-between cursor-pointer active:scale-[0.99]"
@@ -534,6 +537,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                   onStartPractice({
                     title: ch.shortName,
                     pointIds: picked.ids,
+                    disableDueInterleave: true,
                     scopeChapter: ch.name,
                     scopeKind: ch.choiceCount === ch.ids.length ? 'choice' : 'cloze',
                   });

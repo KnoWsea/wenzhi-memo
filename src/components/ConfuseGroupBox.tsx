@@ -244,6 +244,7 @@ export const ConfuseCompareBar: React.FC<ConfuseCompareBarProps> = ({
                 onStartPractice({
                   title: `易混专练 · ${activeGroup.name}`,
                   pointIds: groupPoints.map((p) => p.id),
+                  disableDueInterleave: true,
                 })
               }
               className="inline-flex items-center gap-0.5 rounded-lg bg-[#7B52E6] px-2 py-0.5 text-[10px] font-extrabold text-white cursor-pointer"

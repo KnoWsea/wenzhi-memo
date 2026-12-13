@@ -11,6 +11,7 @@ import {
   Lightbulb,
   RefreshCw,
   RotateCcw,
+  Scissors,
   StickyNote,
   X,
   XCircle,
@@ -26,11 +27,12 @@ import { isPointSnoozed, SNOOZE_OPTIONS } from '../engine/queueBuilder';
 import { audioEngine } from '../engine/audioEngine';
 import { isAudioFeatureEnabled } from '../engine/updateService';
 import { Mascot } from '../components/Mascot';
+import { BlankEditorModal } from '../components/BlankEditorModal';
 import { ConfuseCompareBar, ConfusePickerPanel } from '../components/ConfuseGroupBox';
 import { containsMathSyntax, MathText } from '../components/MathText';
 import { PointNoteBox } from '../components/PointNoteBox';
 import { SpeakButton } from '../components/SpeakButton';
-import type { ClozeDensity, PracticeMode } from '../types';
+import type { ClozeDensity, KnowledgePoint, PracticeMode } from '../types';
 import type { PracticeLaunchConfig } from './HomePage';
 
 interface PracticePageProps {
@@ -75,6 +77,7 @@ export const PracticePage: React.FC<PracticePageProps> = ({ config, onExit, onGo
     snoozedUntil,
     notes,
     confuseGroups,
+    customBlanks,
     settings,
     lastMasks,
     authSession,
@@ -112,6 +115,7 @@ export const PracticePage: React.FC<PracticePageProps> = ({ config, onExit, onGo
   const [showSnoozePicker, setShowSnoozePicker] = useState(false);
   const [showConfusePicker, setShowConfusePicker] = useState(false);
   const [editingNote, setEditingNote] = useState(false);
+  const [editingBlankPoint, setEditingBlankPoint] = useState<KnowledgePoint | null>(null);
 
   const [sessionCorrect, setSessionCorrect] = useState(0);
   const [sessionWrong, setSessionWrong] = useState(0);
@@ -471,6 +475,7 @@ export const PracticePage: React.FC<PracticePageProps> = ({ config, onExit, onGo
     const nextIdx = index + 1;
     const isRevisitingForward = Boolean(historyRef.current[nextIdx]);
     if (
+      !config.disableDueInterleave &&
       allowInSessionRequeue &&
       !isRevisitingForward &&
       interleavedDueIdsRef.current.size < MAX_DUE_INTERLEAVES &&
@@ -1005,11 +1010,16 @@ export const PracticePage: React.FC<PracticePageProps> = ({ config, onExit, onGo
       {/* 知识点挖空主体卡片 */}
       {!isChoiceQuestion && exercise && currentPoint && (
         <article className="mochi-card p-5 md:p-7 space-y-4 md:space-y-5">
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center justify-between gap-2 flex-wrap">
             <div className="flex items-center gap-1.5 min-w-0 flex-wrap">
-              <span className="text-xs md:text-sm font-bold text-[#C8761A] bg-[#FFF6E8] rounded-lg px-2.5 py-0.5 truncate max-w-[200px]">
+              <span className="text-xs md:text-sm font-bold text-[#C8761A] bg-[#FFF6E8] rounded-lg px-2.5 py-0.5 truncate max-w-[190px]">
                 {currentPoint.topic}
               </span>
+              {currentPoint.isCustom && (
+                <span className="shrink-0 rounded-lg bg-[#EEF5FF] border border-[#C7DFFC] px-1.5 py-0.5 text-[10px] font-extrabold text-[#3272D4]">
+                  自建
+                </span>
+              )}
               {currentEntry?.requeueReason === 'session_retry' && (
                 <span className="shrink-0 inline-flex items-center gap-0.5 rounded-lg bg-[#FFF0F3] border border-[#FAD2DB] px-2 py-0.5 text-[10px] md:text-xs font-extrabold text-[#D94B63]">
                   <RotateCcw className="h-3 w-3" />
@@ -1023,8 +1033,25 @@ export const PracticePage: React.FC<PracticePageProps> = ({ config, onExit, onGo
                 </span>
               )}
             </div>
-            <div className="flex items-center gap-1.5 shrink-0">
+            <div className="flex items-center gap-1.5 flex-wrap">
               {audioEnabled && <SpeakButton point={currentPoint} compact />}
+              <button
+                type="button"
+                onClick={() => {
+                  setEditingBlankPoint(currentPoint);
+                  setShowConfusePicker(false);
+                  setShowSnoozePicker(false);
+                }}
+                className={`inline-flex items-center gap-1 rounded-xl px-2 py-1 text-[11px] font-extrabold transition-colors cursor-pointer ${
+                  customBlanks[currentPoint.id]?.length
+                    ? 'bg-[#FFF4D1] text-[#8F5300] border border-[#EBC66E]'
+                    : 'bg-[#FFF9F2] text-[#836C5B] border border-[#F1E3D5]'
+                }`}
+                title="手动增删本题挖空位置"
+              >
+                <Scissors className="h-3.5 w-3.5" />
+                <span>改空</span>
+              </button>
               <button
                 type="button"
                 onClick={() => {
@@ -1491,6 +1518,15 @@ export const PracticePage: React.FC<PracticePageProps> = ({ config, onExit, onGo
           </button>
         </div>
       )}
+
+      <BlankEditorModal
+        point={editingBlankPoint}
+        onClose={() => setEditingBlankPoint(null)}
+        onSaved={() => {
+          delete historyRef.current[index];
+          setRerollTick((t) => t + 1);
+        }}
+      />
     </div>
   );
 };

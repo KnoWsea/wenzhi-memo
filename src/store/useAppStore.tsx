@@ -7,11 +7,14 @@ import { getThemeOption } from '../data/themes';
 import type {
   AppSettings,
   AuthSession,
+  ChoiceOption,
+  ClozeSpan,
   ConfuseGroup,
   DailyStats,
   EbbinghausRecord,
   KnowledgeBank,
   KnowledgePoint,
+  QuestionKind,
   StudyTask,
   StudyTaskOccurrence,
   StudyTaskRepeat,
@@ -82,6 +85,10 @@ interface ProgressMeta {
   deletedConfuseGroupAt: Record<string, number>;
   studyTasks: Record<string, StudyTask>;
   deletedStudyTaskAt: Record<string, number>;
+  customBlanks: Record<string, ClozeSpan[]>;
+  customBlanksUpdatedAt: Record<string, number>;
+  customPoints: Record<string, KnowledgePoint>;
+  deletedCustomPointAt: Record<string, number>;
   resetAt: number;
   updatedAt: number;
 }
@@ -97,6 +104,10 @@ const EMPTY_META: ProgressMeta = {
   deletedConfuseGroupAt: {},
   studyTasks: {},
   deletedStudyTaskAt: {},
+  customBlanks: {},
+  customBlanksUpdatedAt: {},
+  customPoints: {},
+  deletedCustomPointAt: {},
   resetAt: 0,
   updatedAt: 0,
 };
@@ -166,6 +177,8 @@ interface AppContextValue {
   notes: Record<string, string>;
   confuseGroups: ConfuseGroup[];
   studyTasks: StudyTask[];
+  customBlanks: Record<string, ClozeSpan[]>;
+  customPoints: KnowledgePoint[];
   dailyStats: Record<string, DailyStats>;
   todayStats: DailyStats;
   streakDays: number;
@@ -242,6 +255,40 @@ interface AppContextValue {
   updateStudyTaskSummary: (taskId: string, dateKey: string, summary: string) => void;
   postponeStudyTask: (taskId: string, fromDateKey: string, toDateKey?: string) => void;
   postponeAllUnfinished: (fromDateKey: string, toDateKey?: string) => number;
+  // 手动调整挖空 & 手动新建/编辑/删除自建卡片
+  getOriginalBlanks: (pointId: string) => ClozeSpan[];
+  saveCustomBlanks: (pointId: string, blanks: ClozeSpan[]) => void;
+  resetCustomBlanks: (pointId: string) => void;
+  createCustomPoint: (input: {
+    chapter: string;
+    section: string;
+    topic: string;
+    title?: string;
+    content: string;
+    kind: QuestionKind;
+    blanks?: ClozeSpan[];
+    options?: ChoiceOption[];
+    correctAnswers?: string[];
+    examTip?: string;
+    groupIds?: string[];
+  }) => KnowledgePoint;
+  updateCustomPoint: (
+    pointId: string,
+    patch: {
+      chapter?: string;
+      section?: string;
+      topic?: string;
+      title?: string;
+      content?: string;
+      kind?: QuestionKind;
+      blanks?: ClozeSpan[];
+      options?: ChoiceOption[];
+      correctAnswers?: string[];
+      examTip?: string;
+      groupIds?: string[];
+    }
+  ) => void;
+  deleteCustomPoint: (pointId: string) => void;
   rememberMask: (pointId: string, signature: string) => void;
   removeWrongItem: (pointId: string) => void;
   resetAllProgress: () => void;
@@ -331,6 +378,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       deletedConfuseGroupAt: meta.deletedConfuseGroupAt || {},
       studyTasks: meta.studyTasks || {},
       deletedStudyTaskAt: meta.deletedStudyTaskAt || {},
+      customBlanks: meta.customBlanks || {},
+      customBlanksUpdatedAt: meta.customBlanksUpdatedAt || {},
+      customPoints: meta.customPoints || {},
+      deletedCustomPointAt: meta.deletedCustomPointAt || {},
       resetAt: meta.resetAt || 0,
       updatedAt: meta.updatedAt || 0,
     };
@@ -349,6 +400,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         deletedConfuseGroupAt: payload.deletedConfuseGroupAt || {},
         studyTasks: payload.studyTasks || {},
         deletedStudyTaskAt: payload.deletedStudyTaskAt || {},
+        customBlanks: payload.customBlanks || {},
+        customBlanksUpdatedAt: payload.customBlanksUpdatedAt || {},
+        customPoints: payload.customPoints || {},
+        deletedCustomPointAt: payload.deletedCustomPointAt || {},
         resetAt: payload.resetAt || 0,
         updatedAt: payload.updatedAt || Date.now(),
       };
@@ -684,6 +739,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         studyTasks: metaPatch?.studyTasks ?? progressMetaRef.current.studyTasks,
         deletedStudyTaskAt:
           metaPatch?.deletedStudyTaskAt ?? progressMetaRef.current.deletedStudyTaskAt,
+        customBlanks: metaPatch?.customBlanks ?? progressMetaRef.current.customBlanks,
+        customBlanksUpdatedAt:
+          metaPatch?.customBlanksUpdatedAt ?? progressMetaRef.current.customBlanksUpdatedAt,
+        customPoints: metaPatch?.customPoints ?? progressMetaRef.current.customPoints,
+        deletedCustomPointAt:
+          metaPatch?.deletedCustomPointAt ?? progressMetaRef.current.deletedCustomPointAt,
         resetAt: metaPatch?.resetAt ?? progressMetaRef.current.resetAt,
         updatedAt: now,
       };
@@ -1783,6 +1844,288 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     [markProgressDirty, showToast]
   );
 
+  // ============================================================
+  // 手动调整挖空（改空） & 手动新建/编辑/删除自建卡片
+  // ============================================================
+
+  const getOriginalBlanks = useCallback(
+    (pointId: string): ClozeSpan[] => {
+      const builtIn = bank.items.find((x) => x.id === pointId);
+      if (builtIn) return builtIn.blanks || [];
+      const custom = progressMetaRef.current.customPoints?.[pointId];
+      return custom?.blanks || [];
+    },
+    [bank]
+  );
+
+  const saveCustomBlanks = useCallback(
+    (pointId: string, blanks: ClozeSpan[]) => {
+      const now = Date.now();
+      const sorted = [...blanks].sort((a, b) => a.start - b.start);
+      const existingCustomPt = progressMetaRef.current.customPoints?.[pointId];
+      if (existingCustomPt) {
+        const nextCustomBlanks = { ...(progressMetaRef.current.customBlanks || {}) };
+        delete nextCustomBlanks[pointId];
+        markProgressDirty({
+          customPoints: {
+            ...progressMetaRef.current.customPoints,
+            [pointId]: {
+              ...existingCustomPt,
+              blanks: sorted,
+              updatedAt: now,
+            },
+          },
+          customBlanks: nextCustomBlanks,
+          customBlanksUpdatedAt: {
+            ...progressMetaRef.current.customBlanksUpdatedAt,
+            [pointId]: now,
+          },
+        });
+      } else {
+        markProgressDirty({
+          customBlanks: {
+            ...(progressMetaRef.current.customBlanks || {}),
+            [pointId]: sorted,
+          },
+          customBlanksUpdatedAt: {
+            ...(progressMetaRef.current.customBlanksUpdatedAt || {}),
+            [pointId]: now,
+          },
+        });
+      }
+      showToast(`已保存 ${sorted.length} 处自定义挖空`);
+    },
+    [markProgressDirty, showToast]
+  );
+
+  const resetCustomBlanks = useCallback(
+    (pointId: string) => {
+      const now = Date.now();
+      const nextCustomBlanks = { ...(progressMetaRef.current.customBlanks || {}) };
+      delete nextCustomBlanks[pointId];
+      markProgressDirty({
+        customBlanks: nextCustomBlanks,
+        customBlanksUpdatedAt: {
+          ...(progressMetaRef.current.customBlanksUpdatedAt || {}),
+          [pointId]: now,
+        },
+      });
+      showToast('已恢复默认挖空');
+    },
+    [markProgressDirty, showToast]
+  );
+
+  const createCustomPoint = useCallback(
+    (input: {
+      chapter: string;
+      section: string;
+      topic: string;
+      title?: string;
+      content: string;
+      kind: QuestionKind;
+      blanks?: ClozeSpan[];
+      options?: ChoiceOption[];
+      correctAnswers?: string[];
+      examTip?: string;
+      groupIds?: string[];
+    }): KnowledgePoint => {
+      const now = Date.now();
+      const id = `uc-${now.toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+      const isChoice = input.kind === 'choice';
+      const cleanedContent = input.content.trim();
+      const topic = input.topic.trim() || '我的自建卡';
+      const chapter = input.chapter.trim() || '自建卡片';
+      const section = input.section.trim() || topic;
+      const point: KnowledgePoint = {
+        id,
+        chapter,
+        section,
+        topic,
+        title: input.title?.trim() || topic,
+        content: cleanedContent,
+        page: 1,
+        kind: isChoice ? 'choice' : 'cloze',
+        blanks: isChoice ? [] : [...(input.blanks || [])].sort((a, b) => a.start - b.start),
+        ...(isChoice
+          ? {
+              options: input.options || [],
+              correctAnswers: input.correctAnswers || [],
+              multi: (input.correctAnswers?.length || 0) > 1,
+            }
+          : {}),
+        examTip:
+          input.examTip?.trim() ||
+          (isChoice
+            ? `本题正确答案为 ${(input.correctAnswers || []).join('')}。`
+            : '自建零散考点，可随时点「改空」微调挖空位置。'),
+        isCustom: true,
+        createdAt: now,
+        updatedAt: now,
+      };
+
+      const nextCustomPoints = {
+        ...(progressMetaRef.current.customPoints || {}),
+        [id]: point,
+      };
+
+      let nextGroups = progressMetaRef.current.confuseGroups || {};
+      if (input.groupIds && input.groupIds.length > 0) {
+        nextGroups = { ...nextGroups };
+        for (const gid of input.groupIds) {
+          const g = nextGroups[gid];
+          if (g && !g.pointIds.includes(id)) {
+            nextGroups[gid] = {
+              ...g,
+              pointIds: [...g.pointIds, id],
+              updatedAt: now,
+            };
+          }
+        }
+      }
+
+      markProgressDirty({
+        customPoints: nextCustomPoints,
+        confuseGroups: nextGroups,
+      });
+      showToast(
+        input.groupIds && input.groupIds.length > 0
+          ? '已添加自建卡片并归入所选文件夹'
+          : '已添加自建卡片，随时可练可改空'
+      );
+      return point;
+    },
+    [markProgressDirty, showToast]
+  );
+
+  const updateCustomPoint = useCallback(
+    (
+      pointId: string,
+      patch: {
+        chapter?: string;
+        section?: string;
+        topic?: string;
+        title?: string;
+        content?: string;
+        kind?: QuestionKind;
+        blanks?: ClozeSpan[];
+        options?: ChoiceOption[];
+        correctAnswers?: string[];
+        examTip?: string;
+        groupIds?: string[];
+      }
+    ) => {
+      const existing = progressMetaRef.current.customPoints || {};
+      const target = existing[pointId];
+      if (!target) return;
+      const now = Date.now();
+      const nextKind = patch.kind ?? target.kind ?? 'cloze';
+      const isChoice = nextKind === 'choice';
+      const nextAnswers = patch.correctAnswers ?? target.correctAnswers ?? [];
+      const updated: KnowledgePoint = {
+        ...target,
+        chapter: patch.chapter !== undefined ? patch.chapter.trim() || target.chapter : target.chapter,
+        section: patch.section !== undefined ? patch.section.trim() || target.section : target.section,
+        topic: patch.topic !== undefined ? patch.topic.trim() || target.topic : target.topic,
+        title: patch.title !== undefined ? patch.title.trim() || target.title : target.title,
+        content: patch.content !== undefined ? patch.content.trim() || target.content : target.content,
+        kind: nextKind,
+        blanks: isChoice
+          ? []
+          : [...(patch.blanks ?? target.blanks ?? [])].sort((a, b) => a.start - b.start),
+        options: isChoice ? (patch.options ?? target.options ?? []) : undefined,
+        correctAnswers: isChoice ? nextAnswers : undefined,
+        multi: isChoice ? nextAnswers.length > 1 : undefined,
+        examTip: patch.examTip !== undefined ? patch.examTip.trim() : target.examTip,
+        isCustom: true,
+        updatedAt: now,
+      };
+
+      let nextGroups = progressMetaRef.current.confuseGroups || {};
+      if (patch.groupIds !== undefined) {
+        const wanted = new Set(patch.groupIds);
+        nextGroups = { ...nextGroups };
+        for (const [gid, g] of Object.entries(nextGroups)) {
+          const has = g.pointIds.includes(pointId);
+          const shouldHave = wanted.has(gid);
+          if (shouldHave && !has) {
+            nextGroups[gid] = { ...g, pointIds: [...g.pointIds, pointId], updatedAt: now };
+          } else if (!shouldHave && has) {
+            nextGroups[gid] = {
+              ...g,
+              pointIds: g.pointIds.filter((x) => x !== pointId),
+              updatedAt: now,
+            };
+          }
+        }
+      }
+
+      const nextCustomBlanks = { ...(progressMetaRef.current.customBlanks || {}) };
+      delete nextCustomBlanks[pointId];
+
+      markProgressDirty({
+        customPoints: { ...existing, [pointId]: updated },
+        customBlanks: nextCustomBlanks,
+        confuseGroups: nextGroups,
+      });
+      showToast('自建卡片已更新');
+    },
+    [markProgressDirty, showToast]
+  );
+
+  const deleteCustomPoint = useCallback(
+    (pointId: string) => {
+      const existing = progressMetaRef.current.customPoints || {};
+      const target = existing[pointId];
+      if (!target) return;
+      const now = Date.now();
+      const nextCustomPoints = { ...existing };
+      delete nextCustomPoints[pointId];
+
+      const nextCustomBlanks = { ...(progressMetaRef.current.customBlanks || {}) };
+      delete nextCustomBlanks[pointId];
+
+      // 顺便从各文件夹中移除该自建卡引用
+      const curGroups = progressMetaRef.current.confuseGroups || {};
+      const nextGroups: Record<string, ConfuseGroup> = {};
+      for (const [gid, g] of Object.entries(curGroups)) {
+        if (g.pointIds.includes(pointId)) {
+          nextGroups[gid] = {
+            ...g,
+            pointIds: g.pointIds.filter((x) => x !== pointId),
+            updatedAt: now,
+          };
+        } else {
+          nextGroups[gid] = g;
+        }
+      }
+
+      setEbbinghaus((prev) => {
+        if (!prev[pointId]) return prev;
+        const next = { ...prev };
+        delete next[pointId];
+        ebbinghausRef.current = next;
+        void storageSet(STORAGE_KEYS.EBBINGHAUS, JSON.stringify(next));
+        return next;
+      });
+
+      markProgressDirty({
+        customPoints: nextCustomPoints,
+        deletedCustomPointAt: {
+          ...(progressMetaRef.current.deletedCustomPointAt || {}),
+          [pointId]: now,
+        },
+        customBlanks: nextCustomBlanks,
+        confuseGroups: nextGroups,
+        deletedWrongAt: {
+          ...(progressMetaRef.current.deletedWrongAt || {}),
+          [pointId]: now,
+        },
+      });
+      showToast(`已删除自建卡片「${target.topic}」`);
+    },
+    [markProgressDirty, showToast]
+  );
+
   const removeWrongItem = useCallback(
     (pointId: string) => {
       const now = Date.now();
@@ -2009,13 +2352,40 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }
   }, [updateCheck, settings.updateServerUrl, pendingApkFile, showToast]);
 
+  const customPointsList = useMemo<KnowledgePoint[]>(
+    () =>
+      Object.values(progressMeta.customPoints || {})
+        .map((pt) => ({ ...pt, isCustom: true }))
+        .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)),
+    [progressMeta.customPoints]
+  );
+
+  // 将内置题库 + 用户自建卡片 + 用户手动调整后的挖空覆盖，统一合成全局生效的题库
+  const effectiveBank = useMemo<KnowledgeBank>(() => {
+    const customBlanksMap = progressMeta.customBlanks || {};
+    const mergedBuiltIn = bank.items.map((item) => {
+      const override = customBlanksMap[item.id];
+      if (override && override.length > 0 && item.kind !== 'choice') {
+        return { ...item, blanks: override };
+      }
+      return item;
+    });
+    const allItems =
+      customPointsList.length > 0 ? [...mergedBuiltIn, ...customPointsList] : mergedBuiltIn;
+    return {
+      ...bank,
+      totalCount: allItems.length,
+      items: allItems,
+    };
+  }, [bank, customPointsList, progressMeta.customBlanks]);
+
   const pointsById = useMemo(() => {
     const map = new Map<string, KnowledgePoint>();
-    for (const item of bank.items) {
+    for (const item of effectiveBank.items) {
       map.set(item.id, item);
     }
     return map;
-  }, [bank]);
+  }, [effectiveBank]);
 
   const todayStats = useMemo<DailyStats>(() => {
     const today = getTodayKey();
@@ -2058,7 +2428,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const value = useMemo<AppContextValue>(
     () => ({
       ready,
-      bank,
+      bank: effectiveBank,
       pointsById,
       ebbinghaus,
       practicedIds,
@@ -2067,6 +2437,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       notes: progressMeta.notes,
       confuseGroups: confuseGroupsList,
       studyTasks: studyTasksList,
+      customBlanks: progressMeta.customBlanks || {},
+      customPoints: customPointsList,
       dailyStats,
       todayStats,
       streakDays,
@@ -2112,6 +2484,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       updateStudyTaskSummary,
       postponeStudyTask,
       postponeAllUnfinished,
+      getOriginalBlanks,
+      saveCustomBlanks,
+      resetCustomBlanks,
+      createCustomPoint,
+      updateCustomPoint,
+      deleteCustomPoint,
       rememberMask,
       removeWrongItem,
       resetAllProgress,
@@ -2121,15 +2499,17 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }),
     [
       ready,
-      bank,
+      effectiveBank,
       pointsById,
       ebbinghaus,
       practicedIds,
       progressMeta.lastCorrectAt,
       progressMeta.snoozedUntil,
       progressMeta.notes,
+      progressMeta.customBlanks,
       confuseGroupsList,
       studyTasksList,
+      customPointsList,
       dailyStats,
       todayStats,
       streakDays,
@@ -2175,6 +2555,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       updateStudyTaskSummary,
       postponeStudyTask,
       postponeAllUnfinished,
+      getOriginalBlanks,
+      saveCustomBlanks,
+      resetCustomBlanks,
+      createCustomPoint,
+      updateCustomPoint,
+      deleteCustomPoint,
       rememberMask,
       removeWrongItem,
       resetAllProgress,

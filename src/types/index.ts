@@ -40,6 +40,10 @@ export interface KnowledgePoint {
   correctAnswers?: string[];
   multi?: boolean;
   examTip: string;
+  /** 是否为用户在 App 内手动新建的自建卡片 */
+  isCustom?: boolean;
+  createdAt?: number;
+  updatedAt?: number;
 }
 
 export interface KnowledgeBank {
@@ -213,6 +217,14 @@ export interface UserProgressPayload {
   studyTasks?: Record<string, StudyTask>;
   /** 已删除学习计划任务的时间戳墓碑，防多设备合并复活 */
   deletedStudyTaskAt?: Record<string, number>;
+  /** 用户手动调整后的单题挖空覆盖（按 pointId 索引），支持多设备云同步 */
+  customBlanks?: Record<string, ClozeSpan[]>;
+  /** 用户手动调整挖空或恢复默认的最后操作时间戳 */
+  customBlanksUpdatedAt?: Record<string, number>;
+  /** 用户手动新建的自建背诵卡片（ID 以 uc- 开头，按 id 索引），支持多设备云同步 */
+  customPoints?: Record<string, KnowledgePoint>;
+  /** 已删除自建卡片的时间戳墓碑，防多设备合并复活 */
+  deletedCustomPointAt?: Record<string, number>;
   /** 记录全量清空进度时间戳，防多设备合并回滚 */
   resetAt: number;
   updatedAt: number;

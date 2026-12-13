@@ -1,9 +1,11 @@
 import type {
   AuthSession,
+  ClozeSpan,
   CloudUserFile,
   ConfuseGroup,
   DailyStats,
   EbbinghausRecord,
+  KnowledgePoint,
   StudyTask,
   StudyTaskOccurrence,
   SyncConfig,
@@ -480,7 +482,9 @@ export function hasMeaningfulProgress(p: UserProgressPayload): boolean {
     Object.keys(p.ebbinghaus).length > 0 ||
     p.practicedIds.length > 0 ||
     Object.keys(p.dailyStats).length > 0 ||
-    Object.keys(p.studyTasks || {}).length > 0
+    Object.keys(p.studyTasks || {}).length > 0 ||
+    Object.keys(p.customPoints || {}).length > 0 ||
+    Object.keys(p.customBlanks || {}).length > 0
   );
 }
 
@@ -557,6 +561,38 @@ function stableProgressSignature(p: UserProgressPayload): string {
   const sortedDelStudyTasks = Object.keys(p.deletedStudyTaskAt || {})
     .sort()
     .map((k) => [k, p.deletedStudyTaskAt?.[k] || 0]);
+  const sortedCustomBlanks = Object.keys(p.customBlanks || {})
+    .sort()
+    .map((k) => [
+      k,
+      (p.customBlanks?.[k] || []).map((b) => [b.start, b.end, b.text, (b.distractors || []).join('|')]),
+      p.customBlanksUpdatedAt?.[k] || 0,
+    ]);
+  const sortedCustomBlanksTs = Object.keys(p.customBlanksUpdatedAt || {})
+    .sort()
+    .map((k) => [k, p.customBlanksUpdatedAt?.[k] || 0]);
+  const sortedCustomPoints = Object.keys(p.customPoints || {})
+    .sort()
+    .map((k) => {
+      const pt = p.customPoints![k];
+      return [
+        k,
+        pt.chapter,
+        pt.section,
+        pt.topic,
+        pt.title,
+        pt.content,
+        pt.kind || 'cloze',
+        (pt.blanks || []).map((b) => [b.start, b.end, b.text]),
+        (pt.options || []).map((o) => [o.key, o.text]),
+        (pt.correctAnswers || []).join(','),
+        pt.examTip || '',
+        pt.updatedAt || pt.createdAt || 0,
+      ];
+    });
+  const sortedDelCustomPoints = Object.keys(p.deletedCustomPointAt || {})
+    .sort()
+    .map((k) => [k, p.deletedCustomPointAt?.[k] || 0]);
   return JSON.stringify({
     eb: sortedEb,
     pr: [...p.practicedIds].sort(),
@@ -569,6 +605,10 @@ function stableProgressSignature(p: UserProgressPayload): string {
     dcg: sortedDelConfuse,
     tk: sortedStudyTasks,
     dtk: sortedDelStudyTasks,
+    cb: sortedCustomBlanks,
+    cbt: sortedCustomBlanksTs,
+    cp: sortedCustomPoints,
+    dcp: sortedDelCustomPoints,
     rst: p.resetAt || 0,
     pref: p.preferences,
   });
@@ -797,6 +837,61 @@ export function mergeUserProgress(
       studyTasks[id] = base;
     }
 
+    // 8.6 合并用户手动调整的单题挖空（按最新操作时间 customBlanksUpdatedAt 胜出，支持跨设备恢复默认）
+    const customBlanks: Record<string, ClozeSpan[]> = {};
+    const customBlanksUpdatedAt: Record<string, number> = {};
+    const allCbIds = new Set([
+      ...Object.keys(local.customBlanks || {}),
+      ...Object.keys(remote.customBlanks || {}),
+      ...Object.keys(local.customBlanksUpdatedAt || {}),
+      ...Object.keys(remote.customBlanksUpdatedAt || {}),
+    ]);
+    for (const id of allCbIds) {
+      const lUp = local.customBlanksUpdatedAt?.[id] || 0;
+      const rUp = remote.customBlanksUpdatedAt?.[id] || 0;
+      const lVal = local.customBlanks?.[id];
+      const rVal = remote.customBlanks?.[id];
+      if (lUp > rUp) {
+        customBlanksUpdatedAt[id] = lUp;
+        if (lVal && lVal.length > 0) customBlanks[id] = lVal;
+      } else if (rUp > lUp) {
+        customBlanksUpdatedAt[id] = rUp;
+        if (rVal && rVal.length > 0) customBlanks[id] = rVal;
+      } else {
+        const chosen = (lVal && lVal.length > 0 ? lVal : rVal) || undefined;
+        if (chosen && chosen.length > 0) customBlanks[id] = chosen;
+        if (lUp > 0) customBlanksUpdatedAt[id] = lUp;
+      }
+    }
+
+    // 8.7 合并用户手动新建的自建卡片（按 updatedAt 胜出，带删除墓碑防复活）
+    const deletedCustomPointAt: Record<string, number> = { ...(remote.deletedCustomPointAt || {}) };
+    for (const [id, ts] of Object.entries(local.deletedCustomPointAt || {})) {
+      deletedCustomPointAt[id] = Math.max(deletedCustomPointAt[id] || 0, ts);
+    }
+    const customPoints: Record<string, KnowledgePoint> = {};
+    const allCpIds = new Set([
+      ...Object.keys(local.customPoints || {}),
+      ...Object.keys(remote.customPoints || {}),
+    ]);
+    for (const id of allCpIds) {
+      const a = local.customPoints?.[id];
+      const b = remote.customPoints?.[id];
+      let chosen: KnowledgePoint | undefined;
+      if (a && !b) chosen = a;
+      else if (!a && b) chosen = b;
+      else if (a && b) {
+        const aTs = a.updatedAt || a.createdAt || 0;
+        const bTs = b.updatedAt || b.createdAt || 0;
+        chosen = aTs >= bTs ? a : b;
+      }
+      if (!chosen) continue;
+      const ts = chosen.updatedAt || chosen.createdAt || 0;
+      const delTs = deletedCustomPointAt[id] || 0;
+      if (delTs > ts) continue;
+      customPoints[id] = { ...chosen, isCustom: true };
+    }
+
     // 9. 合并上次挖空签名与偏好（以更新时间较新者优先）
     const localNewer = (local.updatedAt || 0) >= (remote.updatedAt || 0);
     const lastMasks = localNewer
@@ -822,6 +917,10 @@ export function mergeUserProgress(
       deletedConfuseGroupAt,
       studyTasks,
       deletedStudyTaskAt,
+      customBlanks,
+      customBlanksUpdatedAt,
+      customPoints,
+      deletedCustomPointAt,
       resetAt: Math.max(localReset, remoteReset),
       updatedAt: Math.max(local.updatedAt || 0, remote.updatedAt || 0),
     };
