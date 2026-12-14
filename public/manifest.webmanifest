@@ -1,6 +1,6 @@
 {
-  "name": "老丢丢背诵",
-  "short_name": "老丢丢背诵",
+  "name": "丢丢背诵",
+  "short_name": "丢丢背诵",
   "description": "公共科目高频考点 · 随机挖空与艾宾浩斯遗忘曲线",
   "start_url": "./",
   "scope": "./",

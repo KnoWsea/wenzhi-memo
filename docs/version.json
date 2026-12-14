@@ -1,31 +1,32 @@
 {
-  "appVersion": "1.0.39",
-  "versionCode": 105,
-  "bundleVersion": "1.0.39",
-  "bundleUrl": "ota/bundle-v1.0.39.zip",
+  "appVersion": "1.0.40",
+  "versionCode": 106,
+  "bundleVersion": "1.0.40",
+  "bundleUrl": "ota/bundle-v1.0.40.zip",
   "bundleUrls": [
-    "https://gh-proxy.org/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.39.zip",
-    "https://gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.39.zip",
-    "https://hk.gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.39.zip",
-    "https://edgeone.gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.39.zip",
-    "https://knowsea.github.io/wenzhi-memo/ota/bundle-v1.0.39.zip",
-    "https://ghfast.top/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.39.zip"
+    "https://gh-proxy.org/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.40.zip",
+    "https://gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.40.zip",
+    "https://hk.gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.40.zip",
+    "https://edgeone.gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.40.zip",
+    "https://knowsea.github.io/wenzhi-memo/ota/bundle-v1.0.40.zip",
+    "https://ghfast.top/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.40.zip"
   ],
   "dataVersion": "2026.12.09.1",
-  "updatedAt": "2026-12-13T09:35:00+08:00",
-  "releaseTitle": "精简手动改空界面，专注点词连选体验",
+  "updatedAt": "2026-12-14T15:50:00+08:00",
+  "releaseTitle": "应用正式更名为「丢丢背诵」（全端同步更新）",
   "releaseNotes": [
-    "移除手动改空弹窗中冗余的「一键点选」区域，界面更清爽、一屏即可完成所有操作；直接通过顶部「点词连选（按词选 / 按字选）」即可单击选公式/日期/词语、两点连选任意完整短语设空"
+    "App 首页、登录页、侧边栏、关于页、磨耳朵锁屏标题、安装页与桌面图标名称全面更名为「丢丢背诵」",
+    "同步发布 Android v1.0.40 安装包，覆盖安装后手机桌面图标名同步刷新为「丢丢背诵」（本地与云端学习记录完全保留）"
   ],
   "forceUpdate": false,
-  "androidDownloadUrl": "https://gh-proxy.org/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/releases/wenzhi-memo-v1.0.31.apk",
+  "androidDownloadUrl": "https://gh-proxy.org/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/releases/wenzhi-memo-v1.0.40.apk",
   "androidDownloadUrls": [
-    "https://gh-proxy.org/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/releases/wenzhi-memo-v1.0.31.apk",
-    "https://gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/releases/wenzhi-memo-v1.0.31.apk",
-    "https://hk.gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/releases/wenzhi-memo-v1.0.31.apk",
-    "https://edgeone.gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/releases/wenzhi-memo-v1.0.31.apk",
-    "https://knowsea.github.io/wenzhi-memo/releases/wenzhi-memo-v1.0.31.apk",
-    "https://ghfast.top/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/releases/wenzhi-memo-v1.0.31.apk"
+    "https://gh-proxy.org/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/releases/wenzhi-memo-v1.0.40.apk",
+    "https://gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/releases/wenzhi-memo-v1.0.40.apk",
+    "https://hk.gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/releases/wenzhi-memo-v1.0.40.apk",
+    "https://edgeone.gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/releases/wenzhi-memo-v1.0.40.apk",
+    "https://knowsea.github.io/wenzhi-memo/releases/wenzhi-memo-v1.0.40.apk",
+    "https://ghfast.top/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/releases/wenzhi-memo-v1.0.40.apk"
   ],
   "iosDownloadUrl": "https://knowsea.github.io/wenzhi-memo/app/",
   "dataUrl": "knowledge-bank.json"

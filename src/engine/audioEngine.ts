@@ -222,7 +222,7 @@ class AudioEngine {
         const vp = getVoicePreset(this.state.voiceId);
         navigator.mediaSession.metadata = new MediaMeta({
           title: point.topic || point.title || '知识点朗读',
-          artist: `老丢丢背诵 · ${shortChapter(point.chapter)}`,
+          artist: `丢丢背诵 · ${shortChapter(point.chapter)}`,
           album: `AI 磨耳朵 · ${vp.name}`,
         });
       }

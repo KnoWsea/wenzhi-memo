@@ -124,7 +124,7 @@ export const AuthGatePage: React.FC = () => {
             size={96}
             className="mx-auto animate-float-gentle"
           />
-          <h1 className="text-2xl font-extrabold tracking-tight text-[#433226]">老丢丢背诵</h1>
+          <h1 className="text-2xl font-extrabold tracking-tight text-[#433226]">丢丢背诵</h1>
           <p className="text-xs font-bold text-[#836C5B]">
             搞搞陪学 &amp; 九月督学 · 手机与平板无缝切换
           </p>

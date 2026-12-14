@@ -2,9 +2,9 @@ import { Capacitor, registerPlugin, type PluginListenerHandle } from '@capacitor
 import { Browser } from '@capacitor/browser';
 import type { KnowledgeBank, UpdateCheckResult, VersionManifest } from '../types';
 
-export const CURRENT_APP_VERSION = '1.0.39';
-export const CURRENT_VERSION_CODE = 105;
-export const CURRENT_BUNDLE_VERSION = '1.0.39';
+export const CURRENT_APP_VERSION = '1.0.40';
+export const CURRENT_VERSION_CODE = 106;
+export const CURRENT_BUNDLE_VERSION = '1.0.40';
 export const DEFAULT_GITHUB_REPO = 'KnoWsea/wenzhi-memo';
 
 const envMeta = (import.meta as ImportMeta & { env?: Record<string, string | undefined> }).env ?? {};
@@ -164,23 +164,26 @@ function buildApkMirrorUrls(source: string, manifest: VersionManifest): string[]
     if (u && u.trim() && !list.includes(u.trim())) list.push(u.trim());
   };
 
+  if (Array.isArray(manifest.androidDownloadUrls)) {
+    manifest.androidDownloadUrls.forEach(add);
+  }
+  if (manifest.androidDownloadUrl) {
+    add(resolvePackageUrl(source, manifest.androidDownloadUrl));
+  }
   const gh = parseGithubRepo(source || DEFAULT_GITHUB_REPO);
   if (gh && manifest.appVersion) {
     const tag = `v${manifest.appVersion}`;
     const fname = `wenzhi-memo-${tag}.apk`;
+    const rawApk = `https://raw.githubusercontent.com/${gh.owner}/${gh.repo}/main/docs/releases/${fname}`;
+    add(`https://gh-proxy.org/${rawApk}`);
+    add(`https://gh-proxy.com/${rawApk}`);
+    add(`https://${gh.owner.toLowerCase()}.github.io/${gh.repo}/releases/${fname}`);
     const ghReleaseDirect = `https://github.com/${gh.owner}/${gh.repo}/releases/download/${tag}/${fname}`;
     add(`https://gh-proxy.org/${ghReleaseDirect}`);
     add(`https://gh-proxy.com/${ghReleaseDirect}`);
     add(`https://hk.gh-proxy.com/${ghReleaseDirect}`);
     add(`https://edgeone.gh-proxy.com/${ghReleaseDirect}`);
     add(`https://ghfast.top/${ghReleaseDirect}`);
-    add(`https://${gh.owner.toLowerCase()}.github.io/${gh.repo}/releases/${fname}`);
-  }
-  if (Array.isArray(manifest.androidDownloadUrls)) {
-    manifest.androidDownloadUrls.forEach(add);
-  }
-  if (manifest.androidDownloadUrl) {
-    add(resolvePackageUrl(source, manifest.androidDownloadUrl));
   }
   return list;
 }

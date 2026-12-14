@@ -221,7 +221,7 @@ export const HomePage: React.FC<HomePageProps> = ({
       <header className="mochi-card px-4 md:px-6 py-3.5 md:py-5 flex items-center justify-between gap-3">
         <div className="min-w-0 flex-1 space-y-2">
           <div className="flex items-center gap-2 flex-wrap">
-            <h1 className="text-xl md:text-2xl font-extrabold tracking-tight text-[#433226]">老丢丢背诵</h1>
+            <h1 className="text-xl md:text-2xl font-extrabold tracking-tight text-[#433226]">丢丢背诵</h1>
             {authSession && (
               <button
                 type="button"

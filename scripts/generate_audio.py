@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-老丢丢背诵 - 多音色真人级 AI 语音 MP3 批量生成脚本（基于微软 Edge Neural TTS，免费）
+丢丢背诵 - 多音色真人级 AI 语音 MP3 批量生成脚本（基于微软 Edge Neural TTS，免费）
 
 用法:
   1) 生成全部 5 套风格音色的 30 条精选测试样本:
@@ -292,7 +292,7 @@ async def run(args):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="生成老丢丢背诵多音色 AI 语音 MP3")
+    parser = argparse.ArgumentParser(description="生成丢丢背诵多音色 AI 语音 MP3")
     parser.add_argument("--sample", action="store_true", help="生成 30 条精选测试音频")
     parser.add_argument("--all", action="store_true", help="为全部知识点生成/补齐音频")
     parser.add_argument("--ids", help="逗号分隔的指定知识点 ID")

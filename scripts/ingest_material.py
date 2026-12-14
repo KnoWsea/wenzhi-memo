@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 r"""
-老丢丢背诵 - 通用多维度资料导入 + 考试级随机挖空生成 + GitHub 极速热更新发布脚本
+丢丢背诵 - 通用多维度资料导入 + 考试级随机挖空生成 + GitHub 极速热更新发布脚本
 
 支持输入格式:
   - PDF (.pdf)  : 自动按表格+段落流式提取并清除页眉页脚页码
@@ -718,7 +718,7 @@ def publish_ota_and_push(new_data_ver: str, new_bundle_ver: str, release_title: 
 
 
 def main():
-    parser = argparse.ArgumentParser(description="向老丢丢背诵追加新维度资料并自动发布热更新")
+    parser = argparse.ArgumentParser(description="向丢丢背诵追加新维度资料并自动发布热更新")
     parser.add_argument("--list-chapters", action="store_true", help="查看当前资料库所有维度")
     parser.add_argument("--input", help="待导入的原始资料文件路径 (.pdf / .docx / .md / .txt / .json)")
     parser.add_argument("--items-json", help="Agent 精修后的结构化知识点 JSON 文件路径")

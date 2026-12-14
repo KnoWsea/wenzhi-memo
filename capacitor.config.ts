@@ -2,7 +2,7 @@ import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
   appId: 'com.wenzhi.tuanzi.memo',
-  appName: '老丢丢背诵',
+  appName: '丢丢背诵',
   webDir: 'dist',
   server: {
     androidScheme: 'http',
