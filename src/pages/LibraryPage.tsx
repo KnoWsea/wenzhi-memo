@@ -31,6 +31,7 @@ import {
 } from '../components/ConfuseGroupBox';
 import { BlankEditorModal } from '../components/BlankEditorModal';
 import { CustomCardModal } from '../components/CustomCardModal';
+import { QaAnswerEditorModal } from '../components/QaAnswerEditorModal';
 import { PointNoteBox } from '../components/PointNoteBox';
 import { containsMathSyntax, MathText } from '../components/MathText';
 import { SpeakButton } from '../components/SpeakButton';
@@ -52,6 +53,7 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({ onStartPractice }) => 
     notes,
     confuseGroups,
     customBlanks,
+    customQaAnswers,
     customPoints,
     authSession,
     snoozePoint,
@@ -75,6 +77,7 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({ onStartPractice }) => 
   const [editingNoteId, setEditingNoteId] = useState<string | null>(null);
   const [confusePickerId, setConfusePickerId] = useState<string | null>(null);
   const [editingBlankPoint, setEditingBlankPoint] = useState<KnowledgePoint | null>(null);
+  const [editingQaPoint, setEditingQaPoint] = useState<KnowledgePoint | null>(null);
   const [customCardModalOpen, setCustomCardModalOpen] = useState(false);
   const [editingCustomPoint, setEditingCustomPoint] = useState<KnowledgePoint | null>(null);
   const [customCardDefaultGroupId, setCustomCardDefaultGroupId] = useState<string | null>(null);
@@ -592,6 +595,15 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({ onStartPractice }) => 
                                       改空
                                     </button>
                                   )}
+                                  {isQa && (
+                                    <button
+                                      type="button"
+                                      onClick={() => setEditingQaPoint(pt)}
+                                      className="rounded-lg bg-[#F3EEFF] border border-[#D4C3FA] px-1.5 py-0.5 text-[10px] font-extrabold text-[#5E38C4] cursor-pointer"
+                                    >
+                                      改答案
+                                    </button>
+                                  )}
                                   <button
                                     type="button"
                                     onClick={() =>
@@ -773,6 +785,21 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({ onStartPractice }) => 
                       <span>改空</span>
                     </button>
                   )}
+                  {isQa && (
+                    <button
+                      type="button"
+                      onClick={() => setEditingQaPoint(item)}
+                      className={`shrink-0 inline-flex items-center gap-0.5 rounded-xl px-2 py-1 text-[11px] font-extrabold cursor-pointer active:scale-95 ${
+                        customQaAnswers[item.id]?.length
+                          ? 'bg-[#FFF4D1] text-[#8F5300] border border-[#EBC66E]'
+                          : 'bg-[#F3EEFF] text-[#5E38C4] border border-[#D4C3FA]'
+                      }`}
+                      title="编辑本题参考答案"
+                    >
+                      <Pencil className="h-3 w-3" />
+                      <span>改答案</span>
+                    </button>
+                  )}
                   {item.isCustom && (
                     <>
                       <button
@@ -877,20 +904,32 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({ onStartPractice }) => 
 
               {isQa && (
                 <div className="space-y-2 pt-0.5">
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setRevealedQaIds((prev) => ({ ...prev, [item.id]: !prev[item.id] }))
-                    }
-                    className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-extrabold transition-all cursor-pointer active:scale-95 ${
-                      qaOpen
-                        ? 'bg-[#F3EEFF] text-[#5E38C4] border border-[#D4C3FA]'
-                        : 'bg-[#7B52E6] text-white shadow-[0_2px_0_#5B35BF]'
-                    }`}
-                  >
-                    {qaOpen ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
-                    {qaOpen ? '收起参考答案' : '点击展示答案'}
-                  </button>
+                  <div className="flex items-center gap-1.5 flex-wrap">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setRevealedQaIds((prev) => ({ ...prev, [item.id]: !prev[item.id] }))
+                      }
+                      className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-extrabold transition-all cursor-pointer active:scale-95 ${
+                        qaOpen
+                          ? 'bg-[#F3EEFF] text-[#5E38C4] border border-[#D4C3FA]'
+                          : 'bg-[#7B52E6] text-white shadow-[0_2px_0_#5B35BF]'
+                      }`}
+                    >
+                      {qaOpen ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+                      {qaOpen ? '收起参考答案' : '点击展示答案'}
+                    </button>
+                    {qaOpen && (
+                      <button
+                        type="button"
+                        onClick={() => setEditingQaPoint(item)}
+                        className="inline-flex items-center gap-1 rounded-xl bg-white border border-[#D4C3FA] px-2.5 py-1.5 text-xs font-extrabold text-[#5E38C4] hover:border-[#7B52E6] cursor-pointer active:scale-95"
+                      >
+                        <Pencil className="h-3 w-3" />
+                        编辑答案
+                      </button>
+                    )}
+                  </div>
 
                   {qaOpen && (
                     <div className="rounded-2xl border border-[#E5DAF9] bg-[#FCFAFF] p-3 space-y-2">
@@ -991,6 +1030,17 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({ onStartPractice }) => 
       <BlankEditorModal
         point={editingBlankPoint}
         onClose={() => setEditingBlankPoint(null)}
+      />
+
+      {/* 编辑问答题参考答案弹窗 */}
+      <QaAnswerEditorModal
+        point={editingQaPoint}
+        onClose={() => setEditingQaPoint(null)}
+        onSaved={() => {
+          if (editingQaPoint) {
+            setRevealedQaIds((prev) => ({ ...prev, [editingQaPoint.id]: true }));
+          }
+        }}
       />
 
       {/* 手动新建 / 编辑自建卡片弹窗 */}

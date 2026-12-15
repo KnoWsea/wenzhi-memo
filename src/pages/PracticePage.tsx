@@ -11,6 +11,7 @@ import {
   GitCompareArrows,
   Lightbulb,
   MessageSquareText,
+  Pencil,
   RefreshCw,
   RotateCcw,
   Scissors,
@@ -30,6 +31,7 @@ import { audioEngine } from '../engine/audioEngine';
 import { isAudioFeatureEnabled } from '../engine/updateService';
 import { Mascot } from '../components/Mascot';
 import { BlankEditorModal } from '../components/BlankEditorModal';
+import { QaAnswerEditorModal } from '../components/QaAnswerEditorModal';
 import { ConfuseCompareBar, ConfusePickerPanel } from '../components/ConfuseGroupBox';
 import { containsMathSyntax, MathText } from '../components/MathText';
 import { PointNoteBox } from '../components/PointNoteBox';
@@ -81,6 +83,7 @@ export const PracticePage: React.FC<PracticePageProps> = ({ config, onExit, onGo
     notes,
     confuseGroups,
     customBlanks,
+    customQaAnswers,
     settings,
     lastMasks,
     authSession,
@@ -120,6 +123,7 @@ export const PracticePage: React.FC<PracticePageProps> = ({ config, onExit, onGo
   const [showConfusePicker, setShowConfusePicker] = useState(false);
   const [editingNote, setEditingNote] = useState(false);
   const [editingBlankPoint, setEditingBlankPoint] = useState<KnowledgePoint | null>(null);
+  const [editingQaPoint, setEditingQaPoint] = useState<KnowledgePoint | null>(null);
 
   const [sessionCorrect, setSessionCorrect] = useState(0);
   const [sessionWrong, setSessionWrong] = useState(0);
@@ -1073,6 +1077,23 @@ export const PracticePage: React.FC<PracticePageProps> = ({ config, onExit, onGo
               <button
                 type="button"
                 onClick={() => {
+                  setEditingQaPoint(currentPoint);
+                  setShowConfusePicker(false);
+                  setShowSnoozePicker(false);
+                }}
+                className={`inline-flex items-center gap-1 rounded-xl px-2 py-1 text-[11px] font-extrabold transition-colors cursor-pointer ${
+                  customQaAnswers[currentPoint.id]?.length
+                    ? 'bg-[#FFF4D1] text-[#8F5300] border border-[#EBC66E]'
+                    : 'bg-[#FFF9F2] text-[#836C5B] border border-[#F1E3D5]'
+                }`}
+                title="编辑本题参考答案"
+              >
+                <Pencil className="h-3.5 w-3.5" />
+                <span>改答案</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
                   setShowConfusePicker((v) => !v);
                   setShowSnoozePicker(false);
                 }}
@@ -1189,16 +1210,26 @@ export const PracticePage: React.FC<PracticePageProps> = ({ config, onExit, onGo
                   </span>
                   参考回答（分点口语版）
                 </span>
-                {!submitted && (
+                <div className="flex items-center gap-1.5 shrink-0">
                   <button
                     type="button"
-                    onClick={() => setQaAnswerRevealed(false)}
-                    className="inline-flex items-center gap-1 rounded-xl bg-white border border-[#E5DAF9] px-2.5 py-1 text-[11px] font-bold text-[#7A64B0] hover:text-[#433226] cursor-pointer"
+                    onClick={() => setEditingQaPoint(currentPoint)}
+                    className="inline-flex items-center gap-1 rounded-xl bg-white border border-[#E5DAF9] px-2.5 py-1 text-[11px] font-bold text-[#5E38C4] hover:border-[#7B52E6] cursor-pointer"
                   >
-                    <EyeOff className="h-3 w-3" />
-                    收起答案
+                    <Pencil className="h-3 w-3" />
+                    编辑答案
                   </button>
-                )}
+                  {!submitted && (
+                    <button
+                      type="button"
+                      onClick={() => setQaAnswerRevealed(false)}
+                      className="inline-flex items-center gap-1 rounded-xl bg-white border border-[#E5DAF9] px-2.5 py-1 text-[11px] font-bold text-[#7A64B0] hover:text-[#433226] cursor-pointer"
+                    >
+                      <EyeOff className="h-3 w-3" />
+                      收起答案
+                    </button>
+                  )}
+                </div>
               </div>
 
               <ol className="space-y-2.5">
@@ -1876,6 +1907,14 @@ export const PracticePage: React.FC<PracticePageProps> = ({ config, onExit, onGo
         onSaved={() => {
           delete historyRef.current[index];
           setRerollTick((t) => t + 1);
+        }}
+      />
+
+      <QaAnswerEditorModal
+        point={editingQaPoint}
+        onClose={() => setEditingQaPoint(null)}
+        onSaved={() => {
+          setQaAnswerRevealed(true);
         }}
       />
     </div>

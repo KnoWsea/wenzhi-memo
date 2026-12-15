@@ -1,23 +1,22 @@
 {
-  "appVersion": "1.0.41",
+  "appVersion": "1.0.42",
   "versionCode": 106,
-  "bundleVersion": "1.0.41",
-  "bundleUrl": "ota/bundle-v1.0.41.zip",
+  "bundleVersion": "1.0.42",
+  "bundleUrl": "ota/bundle-v1.0.42.zip",
   "bundleUrls": [
-    "https://gh-proxy.org/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.41.zip",
-    "https://gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.41.zip",
-    "https://hk.gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.41.zip",
-    "https://edgeone.gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.41.zip",
-    "https://knowsea.github.io/wenzhi-memo/ota/bundle-v1.0.41.zip",
-    "https://ghfast.top/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.41.zip"
+    "https://gh-proxy.org/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.42.zip",
+    "https://gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.42.zip",
+    "https://hk.gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.42.zip",
+    "https://edgeone.gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.42.zip",
+    "https://knowsea.github.io/wenzhi-memo/ota/bundle-v1.0.42.zip",
+    "https://ghfast.top/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.42.zip"
   ],
   "dataVersion": "2026.12.15.1",
-  "updatedAt": "2026-12-15T23:25:00+08:00",
-  "releaseTitle": "新增「网络维护专业面试问答」162题库 + 学习计划任务卡片支持一键复制",
+  "updatedAt": "2026-12-15T23:30:00+08:00",
+  "releaseTitle": "问答题参考答案支持随时编辑、增删排序与云同步",
   "releaseNotes": [
-    "学习计划任务卡片新增「复制」按钮（按天/按周/按月视图均支持），一键预填原任务配置快速新建同类任务，支持快捷「+1天」顺排",
-    "新增「问答题」题型并录入《军队文职网络维护专业面试题》14大专题共 162 题，配套分点口语化参考答案，默认先看问题、点击展示答案后自评接入遗忘曲线",
-    "资料库、磨耳朵音频与自建卡片同步支持问答题，双端免重装秒级热更新"
+    "刷题页、资料库与易混对比组的问答题新增「改答案 / 编辑答案」入口，支持逐条修改、新增/删除要点、上下调整顺序，并支持一键「恢复默认」",
+    "自定义后的参考答案自动通过 GitHub 同步至手机与 iPad 多端，磨耳朵朗读也会同步按你的自定义答案朗读"
   ],
   "forceUpdate": false,
   "androidDownloadUrl": "https://gh-proxy.org/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/releases/wenzhi-memo-v1.0.40.apk",

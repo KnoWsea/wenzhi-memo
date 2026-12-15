@@ -87,6 +87,8 @@ interface ProgressMeta {
   deletedStudyTaskAt: Record<string, number>;
   customBlanks: Record<string, ClozeSpan[]>;
   customBlanksUpdatedAt: Record<string, number>;
+  customQaAnswers: Record<string, string[]>;
+  customQaAnswersUpdatedAt: Record<string, number>;
   customPoints: Record<string, KnowledgePoint>;
   deletedCustomPointAt: Record<string, number>;
   resetAt: number;
@@ -106,6 +108,8 @@ const EMPTY_META: ProgressMeta = {
   deletedStudyTaskAt: {},
   customBlanks: {},
   customBlanksUpdatedAt: {},
+  customQaAnswers: {},
+  customQaAnswersUpdatedAt: {},
   customPoints: {},
   deletedCustomPointAt: {},
   resetAt: 0,
@@ -178,6 +182,7 @@ interface AppContextValue {
   confuseGroups: ConfuseGroup[];
   studyTasks: StudyTask[];
   customBlanks: Record<string, ClozeSpan[]>;
+  customQaAnswers: Record<string, string[]>;
   customPoints: KnowledgePoint[];
   dailyStats: Record<string, DailyStats>;
   todayStats: DailyStats;
@@ -259,6 +264,9 @@ interface AppContextValue {
   getOriginalBlanks: (pointId: string) => ClozeSpan[];
   saveCustomBlanks: (pointId: string, blanks: ClozeSpan[]) => void;
   resetCustomBlanks: (pointId: string) => void;
+  getOriginalQaAnswer: (pointId: string) => string[];
+  saveCustomQaAnswer: (pointId: string, answerPoints: string[]) => void;
+  resetCustomQaAnswer: (pointId: string) => void;
   createCustomPoint: (input: {
     chapter: string;
     section: string;
@@ -384,6 +392,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       deletedStudyTaskAt: meta.deletedStudyTaskAt || {},
       customBlanks: meta.customBlanks || {},
       customBlanksUpdatedAt: meta.customBlanksUpdatedAt || {},
+      customQaAnswers: meta.customQaAnswers || {},
+      customQaAnswersUpdatedAt: meta.customQaAnswersUpdatedAt || {},
       customPoints: meta.customPoints || {},
       deletedCustomPointAt: meta.deletedCustomPointAt || {},
       resetAt: meta.resetAt || 0,
@@ -406,6 +416,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         deletedStudyTaskAt: payload.deletedStudyTaskAt || {},
         customBlanks: payload.customBlanks || {},
         customBlanksUpdatedAt: payload.customBlanksUpdatedAt || {},
+        customQaAnswers: payload.customQaAnswers || {},
+        customQaAnswersUpdatedAt: payload.customQaAnswersUpdatedAt || {},
         customPoints: payload.customPoints || {},
         deletedCustomPointAt: payload.deletedCustomPointAt || {},
         resetAt: payload.resetAt || 0,
@@ -746,6 +758,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         customBlanks: metaPatch?.customBlanks ?? progressMetaRef.current.customBlanks,
         customBlanksUpdatedAt:
           metaPatch?.customBlanksUpdatedAt ?? progressMetaRef.current.customBlanksUpdatedAt,
+        customQaAnswers: metaPatch?.customQaAnswers ?? progressMetaRef.current.customQaAnswers,
+        customQaAnswersUpdatedAt:
+          metaPatch?.customQaAnswersUpdatedAt ?? progressMetaRef.current.customQaAnswersUpdatedAt,
         customPoints: metaPatch?.customPoints ?? progressMetaRef.current.customPoints,
         deletedCustomPointAt:
           metaPatch?.deletedCustomPointAt ?? progressMetaRef.current.deletedCustomPointAt,
@@ -1919,6 +1934,74 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     [markProgressDirty, showToast]
   );
 
+  const getOriginalQaAnswer = useCallback(
+    (pointId: string): string[] => {
+      const builtIn = bank.items.find((x) => x.id === pointId);
+      if (builtIn) return builtIn.answerPoints || [];
+      const custom = progressMetaRef.current.customPoints?.[pointId];
+      return custom?.answerPoints || [];
+    },
+    [bank]
+  );
+
+  const saveCustomQaAnswer = useCallback(
+    (pointId: string, answerPoints: string[]) => {
+      const cleaned = answerPoints.map((s) => s.trim()).filter(Boolean);
+      if (cleaned.length === 0) return;
+      const now = Date.now();
+      const existingCustomPt = progressMetaRef.current.customPoints?.[pointId];
+      if (existingCustomPt) {
+        const nextQaMap = { ...(progressMetaRef.current.customQaAnswers || {}) };
+        delete nextQaMap[pointId];
+        markProgressDirty({
+          customPoints: {
+            ...progressMetaRef.current.customPoints,
+            [pointId]: {
+              ...existingCustomPt,
+              answerPoints: cleaned,
+              updatedAt: now,
+            },
+          },
+          customQaAnswers: nextQaMap,
+          customQaAnswersUpdatedAt: {
+            ...(progressMetaRef.current.customQaAnswersUpdatedAt || {}),
+            [pointId]: now,
+          },
+        });
+      } else {
+        markProgressDirty({
+          customQaAnswers: {
+            ...(progressMetaRef.current.customQaAnswers || {}),
+            [pointId]: cleaned,
+          },
+          customQaAnswersUpdatedAt: {
+            ...(progressMetaRef.current.customQaAnswersUpdatedAt || {}),
+            [pointId]: now,
+          },
+        });
+      }
+      showToast(`已保存 ${cleaned.length} 条参考答案`);
+    },
+    [markProgressDirty, showToast]
+  );
+
+  const resetCustomQaAnswer = useCallback(
+    (pointId: string) => {
+      const now = Date.now();
+      const nextQaMap = { ...(progressMetaRef.current.customQaAnswers || {}) };
+      delete nextQaMap[pointId];
+      markProgressDirty({
+        customQaAnswers: nextQaMap,
+        customQaAnswersUpdatedAt: {
+          ...(progressMetaRef.current.customQaAnswersUpdatedAt || {}),
+          [pointId]: now,
+        },
+      });
+      showToast('已恢复默认参考答案');
+    },
+    [markProgressDirty, showToast]
+  );
+
   const createCustomPoint = useCallback(
     (input: {
       chapter: string;
@@ -2385,12 +2468,20 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     [progressMeta.customPoints]
   );
 
-  // 将内置题库 + 用户自建卡片 + 用户手动调整后的挖空覆盖，统一合成全局生效的题库
+  // 将内置题库 + 用户自建卡片 + 用户手动调整后的挖空/问答答案覆盖，统一合成全局生效的题库
   const effectiveBank = useMemo<KnowledgeBank>(() => {
     const customBlanksMap = progressMeta.customBlanks || {};
+    const customQaMap = progressMeta.customQaAnswers || {};
     const mergedBuiltIn = bank.items.map((item) => {
+      if (item.kind === 'qa') {
+        const qaOverride = customQaMap[item.id];
+        if (qaOverride && qaOverride.length > 0) {
+          return { ...item, answerPoints: qaOverride };
+        }
+        return item;
+      }
       const override = customBlanksMap[item.id];
-      if (override && override.length > 0 && item.kind !== 'choice' && item.kind !== 'qa') {
+      if (override && override.length > 0 && item.kind !== 'choice') {
         return { ...item, blanks: override };
       }
       return item;
@@ -2402,7 +2493,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       totalCount: allItems.length,
       items: allItems,
     };
-  }, [bank, customPointsList, progressMeta.customBlanks]);
+  }, [bank, customPointsList, progressMeta.customBlanks, progressMeta.customQaAnswers]);
 
   const pointsById = useMemo(() => {
     const map = new Map<string, KnowledgePoint>();
@@ -2463,6 +2554,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       confuseGroups: confuseGroupsList,
       studyTasks: studyTasksList,
       customBlanks: progressMeta.customBlanks || {},
+      customQaAnswers: progressMeta.customQaAnswers || {},
       customPoints: customPointsList,
       dailyStats,
       todayStats,
@@ -2512,6 +2604,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       getOriginalBlanks,
       saveCustomBlanks,
       resetCustomBlanks,
+      getOriginalQaAnswer,
+      saveCustomQaAnswer,
+      resetCustomQaAnswer,
       createCustomPoint,
       updateCustomPoint,
       deleteCustomPoint,
@@ -2532,6 +2627,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       progressMeta.snoozedUntil,
       progressMeta.notes,
       progressMeta.customBlanks,
+      progressMeta.customQaAnswers,
       confuseGroupsList,
       studyTasksList,
       customPointsList,
@@ -2583,6 +2679,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       getOriginalBlanks,
       saveCustomBlanks,
       resetCustomBlanks,
+      getOriginalQaAnswer,
+      saveCustomQaAnswer,
+      resetCustomQaAnswer,
       createCustomPoint,
       updateCustomPoint,
       deleteCustomPoint,

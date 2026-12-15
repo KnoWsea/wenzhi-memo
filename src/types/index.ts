@@ -227,6 +227,10 @@ export interface UserProgressPayload {
   customBlanks?: Record<string, ClozeSpan[]>;
   /** 用户手动调整挖空或恢复默认的最后操作时间戳 */
   customBlanksUpdatedAt?: Record<string, number>;
+  /** 用户手动编辑后的问答题参考答案覆盖（按 pointId 索引），支持多设备云同步 */
+  customQaAnswers?: Record<string, string[]>;
+  /** 用户编辑问答题答案或恢复默认的最后操作时间戳 */
+  customQaAnswersUpdatedAt?: Record<string, number>;
   /** 用户手动新建的自建背诵卡片（ID 以 uc- 开头，按 id 索引），支持多设备云同步 */
   customPoints?: Record<string, KnowledgePoint>;
   /** 已删除自建卡片的时间戳墓碑，防多设备合并复活 */

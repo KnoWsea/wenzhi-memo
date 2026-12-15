@@ -484,7 +484,8 @@ export function hasMeaningfulProgress(p: UserProgressPayload): boolean {
     Object.keys(p.dailyStats).length > 0 ||
     Object.keys(p.studyTasks || {}).length > 0 ||
     Object.keys(p.customPoints || {}).length > 0 ||
-    Object.keys(p.customBlanks || {}).length > 0
+    Object.keys(p.customBlanks || {}).length > 0 ||
+    Object.keys(p.customQaAnswers || {}).length > 0
   );
 }
 
@@ -571,6 +572,12 @@ function stableProgressSignature(p: UserProgressPayload): string {
   const sortedCustomBlanksTs = Object.keys(p.customBlanksUpdatedAt || {})
     .sort()
     .map((k) => [k, p.customBlanksUpdatedAt?.[k] || 0]);
+  const sortedCustomQaAnswers = Object.keys(p.customQaAnswers || {})
+    .sort()
+    .map((k) => [k, p.customQaAnswers?.[k] || [], p.customQaAnswersUpdatedAt?.[k] || 0]);
+  const sortedCustomQaAnswersTs = Object.keys(p.customQaAnswersUpdatedAt || {})
+    .sort()
+    .map((k) => [k, p.customQaAnswersUpdatedAt?.[k] || 0]);
   const sortedCustomPoints = Object.keys(p.customPoints || {})
     .sort()
     .map((k) => {
@@ -586,6 +593,7 @@ function stableProgressSignature(p: UserProgressPayload): string {
         (pt.blanks || []).map((b) => [b.start, b.end, b.text]),
         (pt.options || []).map((o) => [o.key, o.text]),
         (pt.correctAnswers || []).join(','),
+        (pt.answerPoints || []).join('\n'),
         pt.examTip || '',
         pt.updatedAt || pt.createdAt || 0,
       ];
@@ -607,6 +615,8 @@ function stableProgressSignature(p: UserProgressPayload): string {
     dtk: sortedDelStudyTasks,
     cb: sortedCustomBlanks,
     cbt: sortedCustomBlanksTs,
+    cqa: sortedCustomQaAnswers,
+    cqat: sortedCustomQaAnswersTs,
     cp: sortedCustomPoints,
     dcp: sortedDelCustomPoints,
     rst: p.resetAt || 0,
@@ -864,6 +874,33 @@ export function mergeUserProgress(
       }
     }
 
+    // 8.6.5 合并用户手动编辑的问答题参考答案（按最新操作时间 customQaAnswersUpdatedAt 胜出，支持跨设备恢复默认）
+    const customQaAnswers: Record<string, string[]> = {};
+    const customQaAnswersUpdatedAt: Record<string, number> = {};
+    const allCqaIds = new Set([
+      ...Object.keys(local.customQaAnswers || {}),
+      ...Object.keys(remote.customQaAnswers || {}),
+      ...Object.keys(local.customQaAnswersUpdatedAt || {}),
+      ...Object.keys(remote.customQaAnswersUpdatedAt || {}),
+    ]);
+    for (const id of allCqaIds) {
+      const lUp = local.customQaAnswersUpdatedAt?.[id] || 0;
+      const rUp = remote.customQaAnswersUpdatedAt?.[id] || 0;
+      const lVal = local.customQaAnswers?.[id];
+      const rVal = remote.customQaAnswers?.[id];
+      if (lUp > rUp) {
+        customQaAnswersUpdatedAt[id] = lUp;
+        if (lVal && lVal.length > 0) customQaAnswers[id] = lVal;
+      } else if (rUp > lUp) {
+        customQaAnswersUpdatedAt[id] = rUp;
+        if (rVal && rVal.length > 0) customQaAnswers[id] = rVal;
+      } else {
+        const chosen = (lVal && lVal.length > 0 ? lVal : rVal) || undefined;
+        if (chosen && chosen.length > 0) customQaAnswers[id] = chosen;
+        if (lUp > 0) customQaAnswersUpdatedAt[id] = lUp;
+      }
+    }
+
     // 8.7 合并用户手动新建的自建卡片（按 updatedAt 胜出，带删除墓碑防复活）
     const deletedCustomPointAt: Record<string, number> = { ...(remote.deletedCustomPointAt || {}) };
     for (const [id, ts] of Object.entries(local.deletedCustomPointAt || {})) {
@@ -919,6 +956,8 @@ export function mergeUserProgress(
       deletedStudyTaskAt,
       customBlanks,
       customBlanksUpdatedAt,
+      customQaAnswers,
+      customQaAnswersUpdatedAt,
       customPoints,
       deletedCustomPointAt,
       resetAt: Math.max(localReset, remoteReset),
