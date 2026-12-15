@@ -217,6 +217,11 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({ onStartPractice }) => {
                 {pt.multi ? '多选' : '单选'}
               </span>
             )}
+            {pt.kind === 'qa' && (
+              <span className="rounded-lg bg-[#F3EEFF] px-1.5 py-0.5 text-[10px] font-extrabold text-[#6E4BD1]">
+                问答
+              </span>
+            )}
           </div>
           <div className="flex items-center gap-1 shrink-0">
             {audioEnabled && <SpeakButton point={pt} compact />}

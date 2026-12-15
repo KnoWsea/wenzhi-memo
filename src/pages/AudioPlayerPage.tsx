@@ -464,6 +464,11 @@ export const AudioPlayerPage: React.FC<AudioPlayerPageProps> = ({ onExit }) => {
                   )}
                 </>
               )}
+              {currentPoint.kind === 'qa' && (
+                <span className="rounded-lg bg-[#F3EEFF] px-2 py-0.5 text-[10px] font-extrabold text-[#6E4BD1]">
+                  问答
+                </span>
+              )}
             </div>
 
             {hasAiAudio(currentPoint.id) ? (
@@ -486,9 +491,27 @@ export const AudioPlayerPage: React.FC<AudioPlayerPageProps> = ({ onExit }) => {
           </div>
 
           <div className="rounded-2xl bg-[#FFF9F2] border border-[#F3E7DA] p-4 max-h-64 overflow-y-auto space-y-2.5">
-            <p className="text-[15.5px] md:text-[17px] leading-[1.9] text-[#433226] font-medium break-words">
-              {currentPoint.kind === 'choice' ? currentPoint.content : renderClozeReadable(currentPoint)}
+            <p className={`text-[15.5px] md:text-[17px] leading-[1.9] text-[#433226] break-words ${currentPoint.kind === 'qa' ? 'font-extrabold' : 'font-medium'}`}>
+              {currentPoint.kind === 'choice' || currentPoint.kind === 'qa'
+                ? currentPoint.content
+                : renderClozeReadable(currentPoint)}
             </p>
+
+            {currentPoint.kind === 'qa' && (currentPoint.answerPoints?.length ?? 0) > 0 && (
+              <ol className="space-y-1.5 pt-1">
+                {(currentPoint.answerPoints ?? []).map((line, i) => (
+                  <li
+                    key={i}
+                    className="rounded-xl bg-white px-3 py-2 text-xs md:text-sm text-[#5D493A] leading-relaxed border border-[#EFE6FA] flex items-start gap-2"
+                  >
+                    <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#EFE8FF] text-[10px] font-black text-[#5E38C4]">
+                      {i + 1}
+                    </span>
+                    <span className="min-w-0 flex-1 break-words">{line}</span>
+                  </li>
+                ))}
+              </ol>
+            )}
 
             {currentPoint.kind === 'choice' && currentPoint.options && (
               <div className="space-y-1.5 pt-1">

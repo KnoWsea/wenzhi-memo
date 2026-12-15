@@ -14,6 +14,7 @@ assert.ok(bank.items.length >= 500, `expected >=500 knowledge points, got ${bank
 
 let clozeCount = 0;
 let choiceCount = 0;
+let qaCount = 0;
 let singleChoiceCount = 0;
 let multiChoiceCount = 0;
 let totalBlanks = 0;
@@ -34,6 +35,16 @@ for (const item of bank.items) {
     }
     if (item.correctAnswers.length > 1) multiChoiceCount++;
     else singleChoiceCount++;
+  } else if (item.kind === 'qa') {
+    qaCount++;
+    assert.ok(typeof item.content === 'string' && item.content.trim().length >= 3, `qa item ${item.id} empty question`);
+    assert.ok(
+      Array.isArray(item.answerPoints) && item.answerPoints.length >= 2,
+      `qa item ${item.id} has fewer than 2 answerPoints`
+    );
+    for (const line of item.answerPoints) {
+      assert.ok(typeof line === 'string' && line.trim().length >= 6, `qa item ${item.id} has too-short answer point`);
+    }
   } else {
     clozeCount++;
     assert.ok(item.blanks.length >= 2, `item ${item.id} has fewer than 2 blanks`);
@@ -51,5 +62,5 @@ for (const item of bank.items) {
 
 console.log(
   `[PASS] Knowledge bank verified: ${bank.items.length} items ` +
-  `(${clozeCount} cloze with ${totalBlanks} curated exam blanks + ${choiceCount} native choice [${singleChoiceCount} single / ${multiChoiceCount} multi]).`
+  `(${clozeCount} cloze with ${totalBlanks} curated exam blanks + ${choiceCount} native choice [${singleChoiceCount} single / ${multiChoiceCount} multi] + ${qaCount} interview Q&A).`
 );

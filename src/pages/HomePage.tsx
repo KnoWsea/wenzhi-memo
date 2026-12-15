@@ -41,7 +41,7 @@ export interface PracticeLaunchConfig {
   /** 限定自动插队到期错题的章节范围 */
   scopeChapter?: string;
   /** 限定自动插队到期错题的题型范围 */
-  scopeKind?: 'cloze' | 'choice';
+  scopeKind?: 'cloze' | 'choice' | 'qa';
 }
 
 interface HomePageProps {
@@ -132,7 +132,14 @@ export const HomePage: React.FC<HomePageProps> = ({
   const chapters = useMemo(() => {
     const map = new Map<
       string,
-      { name: string; shortName: string; items: typeof bank.items; ids: string[]; choiceCount: number }
+      {
+        name: string;
+        shortName: string;
+        items: typeof bank.items;
+        ids: string[];
+        choiceCount: number;
+        qaCount: number;
+      }
     >();
     for (const item of bank.items) {
       let entry = map.get(item.chapter);
@@ -143,6 +150,7 @@ export const HomePage: React.FC<HomePageProps> = ({
           items: [],
           ids: [],
           choiceCount: 0,
+          qaCount: 0,
         };
         map.set(item.chapter, entry);
       }
@@ -150,6 +158,8 @@ export const HomePage: React.FC<HomePageProps> = ({
       entry.ids.push(item.id);
       if (item.kind === 'choice') {
         entry.choiceCount += 1;
+      } else if (item.kind === 'qa') {
+        entry.qaCount += 1;
       }
     }
     return Array.from(map.values());
@@ -175,7 +185,7 @@ export const HomePage: React.FC<HomePageProps> = ({
   }, [confuseGroups, pointsById]);
 
   const launchSmartRandomSession = () => {
-    const clozePool = bank.items.filter((x) => x.kind !== 'choice');
+    const clozePool = bank.items.filter((x) => x.kind !== 'choice' && x.kind !== 'qa');
     const sourcePool = clozePool.length > 0 ? clozePool : bank.items;
     const picked = pickSmartPracticeIds({
       pool: sourcePool,
@@ -539,7 +549,12 @@ export const HomePage: React.FC<HomePageProps> = ({
                     pointIds: picked.ids,
                     disableDueInterleave: true,
                     scopeChapter: ch.name,
-                    scopeKind: ch.choiceCount === ch.ids.length ? 'choice' : 'cloze',
+                    scopeKind:
+                      ch.qaCount === ch.ids.length
+                        ? 'qa'
+                        : ch.choiceCount === ch.ids.length
+                          ? 'choice'
+                          : 'cloze',
                   });
                 }}
                 className="mochi-card w-full px-4 md:px-5 py-3.5 md:py-4 text-left transition-transform active:scale-[0.99] cursor-pointer space-y-2.5"
@@ -557,6 +572,11 @@ export const HomePage: React.FC<HomePageProps> = ({
                     {ch.choiceCount === ch.ids.length && ch.ids.length > 0 && (
                       <span className="shrink-0 rounded-lg bg-[#EEF5FF] px-1.5 py-0.5 text-[10px] font-extrabold text-[#3272D4]">
                         选择题
+                      </span>
+                    )}
+                    {ch.qaCount === ch.ids.length && ch.ids.length > 0 && (
+                      <span className="shrink-0 rounded-lg bg-[#F3EEFF] px-1.5 py-0.5 text-[10px] font-extrabold text-[#6E4BD1]">
+                        问答题
                       </span>
                     )}
                     {snoozedCount > 0 && (

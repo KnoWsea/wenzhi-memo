@@ -9,6 +9,7 @@ import {
   ChevronRight,
   Clock,
   Clock3,
+  Copy,
   FastForward,
   FileText,
   Pause,
@@ -96,6 +97,7 @@ export const StudyPlanPage: React.FC = () => {
   const [taskModalOpen, setTaskModalOpen] = useState(false);
   const [taskModalDate, setTaskModalDate] = useState(selectedDate);
   const [editingTask, setEditingTask] = useState<StudyTask | null>(null);
+  const [copyingTask, setCopyingTask] = useState<StudyTask | null>(null);
 
   const [completeTarget, setCompleteTarget] = useState<{
     task: StudyTask;
@@ -165,13 +167,22 @@ export const StudyPlanPage: React.FC = () => {
 
   const openCreateModal = (dateKey: string) => {
     setEditingTask(null);
+    setCopyingTask(null);
     setTaskModalDate(dateKey);
     setTaskModalOpen(true);
   };
 
   const openEditModal = (task: StudyTask) => {
     setEditingTask(task);
+    setCopyingTask(null);
     setTaskModalDate(task.date);
+    setTaskModalOpen(true);
+  };
+
+  const openCopyModal = (task: StudyTask, dateKey: string) => {
+    setEditingTask(null);
+    setCopyingTask(task);
+    setTaskModalDate(dateKey);
     setTaskModalOpen(true);
   };
 
@@ -183,6 +194,7 @@ export const StudyPlanPage: React.FC = () => {
     }
     setTaskModalOpen(false);
     setEditingTask(null);
+    setCopyingTask(null);
   };
 
   const openCompleteModal = (item: ResolvedStudyTask, isEditOnly = false) => {
@@ -329,9 +341,19 @@ export const StudyPlanPage: React.FC = () => {
           <div className="flex items-center gap-1 shrink-0">
             <button
               type="button"
+              onClick={() => openCopyModal(task, dateKey)}
+              className="rounded-xl p-1.5 text-[#9A8574] hover:bg-[var(--primary-soft)] hover:text-[var(--primary-dark)] cursor-pointer"
+              title="复制任务卡片"
+              aria-label="复制任务卡片"
+            >
+              <Copy className="h-3.5 w-3.5" />
+            </button>
+            <button
+              type="button"
               onClick={() => openEditModal(task)}
               className="rounded-xl p-1.5 text-[#9A8574] hover:bg-[#F5ECE2] hover:text-[#433226] cursor-pointer"
               title="编辑任务"
+              aria-label="编辑任务"
             >
               <Pencil className="h-3.5 w-3.5" />
             </button>
@@ -340,6 +362,7 @@ export const StudyPlanPage: React.FC = () => {
               onClick={() => handleRequestDelete(task, dateKey)}
               className="rounded-xl p-1.5 text-[#B49A89] hover:bg-[#FFF0F3] hover:text-[#D94B63] cursor-pointer"
               title="删除任务"
+              aria-label="删除任务"
             >
               <Trash2 className="h-3.5 w-3.5" />
             </button>
@@ -954,23 +977,34 @@ export const StudyPlanPage: React.FC = () => {
                               </div>
                             </div>
 
-                            {!done && (
+                            <div className="flex items-center gap-1 shrink-0">
                               <button
                                 type="button"
-                                onClick={() =>
-                                  item.isRunning
-                                    ? pauseStudyTask(item.task.id, dateKey)
-                                    : startStudyTask(item.task.id, dateKey)
-                                }
-                                className={`shrink-0 rounded-lg px-2 py-1 text-[10px] font-extrabold cursor-pointer ${
-                                  item.isRunning
-                                    ? 'bg-[#4F92F5] text-white'
-                                    : 'bg-[var(--primary-soft)] text-[var(--primary-dark)]'
-                                }`}
+                                onClick={() => openCopyModal(item.task, dateKey)}
+                                className="rounded-lg p-1 text-[#9A8574] hover:bg-[var(--primary-soft)] hover:text-[var(--primary-dark)] cursor-pointer"
+                                title="复制任务卡片"
+                                aria-label="复制任务卡片"
                               >
-                                {item.isRunning ? '暂停' : '开始'}
+                                <Copy className="h-3 w-3" />
                               </button>
-                            )}
+                              {!done && (
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    item.isRunning
+                                      ? pauseStudyTask(item.task.id, dateKey)
+                                      : startStudyTask(item.task.id, dateKey)
+                                  }
+                                  className={`shrink-0 rounded-lg px-2 py-1 text-[10px] font-extrabold cursor-pointer ${
+                                    item.isRunning
+                                      ? 'bg-[#4F92F5] text-white'
+                                      : 'bg-[var(--primary-soft)] text-[var(--primary-dark)]'
+                                  }`}
+                                >
+                                  {item.isRunning ? '暂停' : '开始'}
+                                </button>
+                              )}
+                            </div>
                           </div>
                         );
                       })}
@@ -1178,14 +1212,16 @@ export const StudyPlanPage: React.FC = () => {
         </section>
       )}
 
-      {/* 创建 / 编辑任务弹窗 */}
+      {/* 创建 / 编辑 / 复制任务弹窗 */}
       <StudyTaskModal
         open={taskModalOpen}
         defaultDate={taskModalDate}
         editingTask={editingTask}
+        copyingTask={copyingTask}
         onClose={() => {
           setTaskModalOpen(false);
           setEditingTask(null);
+          setCopyingTask(null);
         }}
         onSubmit={handleTaskSubmit}
       />

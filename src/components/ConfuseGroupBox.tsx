@@ -19,7 +19,7 @@ import type { PracticeLaunchConfig } from '../pages/HomePage';
  * 渲染带关键考点词高亮的题目文本（便于易混题并排一眼看出差异）
  */
 export function renderHighlightedPointText(item: KnowledgePoint): React.ReactNode {
-  if (item.kind === 'choice' || item.blanks.length === 0) {
+  if (item.kind === 'choice' || item.kind === 'qa' || item.blanks.length === 0) {
     return <MathText text={item.content} />;
   }
   const parts: React.ReactNode[] = [];

@@ -1,6 +1,8 @@
 import React, { useMemo, useState } from 'react';
 import {
   CheckCheck,
+  Eye,
+  EyeOff,
   GitCompareArrows,
   Highlighter,
   Lightbulb,
@@ -82,6 +84,7 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({ onStartPractice }) => 
   const [groupNameDraft, setGroupNameDraft] = useState('');
   const [groupTipDraft, setGroupTipDraft] = useState('');
   const [highlightBlanks, setHighlightBlanks] = useState(true);
+  const [revealedQaIds, setRevealedQaIds] = useState<Record<string, boolean>>({});
   const [visibleLimit, setVisibleLimit] = useState(40);
 
   const nowTs = Date.now();
@@ -124,6 +127,8 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({ onStartPractice }) => 
         item.section.toLowerCase().includes(q) ||
         item.blanks.some((b) => b.text.toLowerCase().includes(q)) ||
         Boolean(item.options?.some((o) => o.text.toLowerCase().includes(q))) ||
+        Boolean(item.answerPoints?.some((a) => a.toLowerCase().includes(q))) ||
+        Boolean(item.answerKeywords?.toLowerCase().includes(q)) ||
         item.examTip.toLowerCase().includes(q) ||
         (notes[item.id] || '').toLowerCase().includes(q)
       );
@@ -559,6 +564,7 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({ onStartPractice }) => 
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
                         {groupPts.map((pt, idx) => {
                           const isChoice = pt.kind === 'choice' && (pt.options?.length ?? 0) > 0;
+                          const isQa = pt.kind === 'qa';
                           const rightOpts = isChoice
                             ? (pt.options ?? []).filter((o) => (pt.correctAnswers ?? []).includes(o.key))
                             : [];
@@ -577,7 +583,7 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({ onStartPractice }) => 
                                   </span>
                                 </div>
                                 <div className="flex items-center gap-1 shrink-0">
-                                  {!isChoice && (
+                                  {!isChoice && !isQa && (
                                     <button
                                       type="button"
                                       onClick={() => setEditingBlankPoint(pt)}
@@ -623,6 +629,11 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({ onStartPractice }) => 
                                       答 {o.key}. <MathText text={o.text} compact />
                                     </span>
                                   ))}
+                                </div>
+                              )}
+                              {isQa && pt.answerKeywords && (
+                                <div className="rounded-lg bg-[#F3EEFF] px-2 py-1 text-[11px] font-bold text-[#5E38C4]">
+                                  要点：{pt.answerKeywords}
                                 </div>
                               )}
                             </div>
@@ -682,6 +693,8 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({ onStartPractice }) => 
           const snoozeUntilVal = snoozedUntil[item.id] ?? 0;
           const isSnoozed = snoozeUntilVal > nowTs;
           const isChoice = item.kind === 'choice' && (item.options?.length ?? 0) > 0;
+          const isQa = item.kind === 'qa';
+          const qaOpen = Boolean(revealedQaIds[item.id]);
           const correctSet = new Set(item.correctAnswers ?? []);
           return (
             <div key={item.id} className="mochi-card p-3.5 space-y-2">
@@ -693,6 +706,26 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({ onStartPractice }) => 
                   {item.isCustom && (
                     <span className="rounded-md bg-[#EEF5FF] border border-[#C7DFFC] px-1.5 py-0.5 text-[10px] font-extrabold text-[#3272D4]">
                       自建
+                    </span>
+                  )}
+                  {isQa && (
+                    <span className="rounded-md bg-[#F3EEFF] px-1.5 py-0.5 text-[10px] font-extrabold text-[#6E4BD1]">
+                      问答
+                    </span>
+                  )}
+                  {isQa && item.importance === 'high' && (
+                    <span className="rounded-md bg-[#FFF4D6] px-1.5 py-0.5 text-[10px] font-extrabold text-[#A36500]">
+                      ⭐ 必背
+                    </span>
+                  )}
+                  {isQa && item.importance === 'medium' && (
+                    <span className="rounded-md bg-[#FFFBEA] px-1.5 py-0.5 text-[10px] font-extrabold text-[#8A6D14]">
+                      🟡 掌握
+                    </span>
+                  )}
+                  {isQa && item.importance === 'low' && (
+                    <span className="rounded-md bg-[#F5F2EE] px-1.5 py-0.5 text-[10px] font-extrabold text-[#836C5B]">
+                      ⚪ 了解
                     </span>
                   )}
                   {isChoice && (
@@ -725,7 +758,7 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({ onStartPractice }) => 
 
                 <div className="flex items-center gap-1.5 flex-wrap">
                   {audioEnabled && <SpeakButton point={item} compact />}
-                  {!isChoice && (
+                  {!isChoice && !isQa && (
                     <button
                       type="button"
                       onClick={() => setEditingBlankPoint(item)}
@@ -838,9 +871,53 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({ onStartPractice }) => 
                 />
               )}
 
-              <div className="text-[14.5px] leading-[1.95] text-[#433226] break-words">
-                {isChoice ? <MathText text={item.content} /> : renderHighlightedContent(item)}
+              <div className={`text-[14.5px] leading-[1.95] text-[#433226] break-words ${isQa ? 'font-bold' : ''}`}>
+                {isChoice || isQa ? <MathText text={item.content} /> : renderHighlightedContent(item)}
               </div>
+
+              {isQa && (
+                <div className="space-y-2 pt-0.5">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setRevealedQaIds((prev) => ({ ...prev, [item.id]: !prev[item.id] }))
+                    }
+                    className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-extrabold transition-all cursor-pointer active:scale-95 ${
+                      qaOpen
+                        ? 'bg-[#F3EEFF] text-[#5E38C4] border border-[#D4C3FA]'
+                        : 'bg-[#7B52E6] text-white shadow-[0_2px_0_#5B35BF]'
+                    }`}
+                  >
+                    {qaOpen ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+                    {qaOpen ? '收起参考答案' : '点击展示答案'}
+                  </button>
+
+                  {qaOpen && (
+                    <div className="rounded-2xl border border-[#E5DAF9] bg-[#FCFAFF] p-3 space-y-2">
+                      <ol className="space-y-1.5">
+                        {(item.answerPoints ?? []).map((line, idx) => (
+                          <li
+                            key={idx}
+                            className="flex items-start gap-2 text-xs md:text-[13px] leading-[1.75] text-[#433226] font-medium"
+                          >
+                            <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#EFE8FF] text-[10px] font-black text-[#5E38C4] tabular-nums">
+                              {idx + 1}
+                            </span>
+                            <span className="min-w-0 flex-1 break-words">
+                              <MathText text={line} />
+                            </span>
+                          </li>
+                        ))}
+                      </ol>
+                      {item.answerKeywords && (
+                        <div className="rounded-xl bg-[#FFFBF2] border border-[#F5E4C3] px-2.5 py-1.5 text-[11px] font-bold text-[#7A5618]">
+                          要点：{item.answerKeywords}
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+              )}
 
               {containsMathSyntax(item.content) && item.examTip && (
                 <div className="rounded-xl bg-[#FFFBF2] border border-[#F5E4C3] px-3 py-2 text-xs text-[#6B5030] leading-relaxed flex items-start gap-1.5">

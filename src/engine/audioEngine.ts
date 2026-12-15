@@ -77,6 +77,12 @@ export function resolveAiVoiceForPoint(pointId: string, preferredVoiceId: string
  * 把挖空题/选择题整理成自然流畅的中文朗读稿（用于系统 TTS 兜底）
  */
 export function buildClientSpeechText(point: KnowledgePoint): string {
+  if (point.kind === 'qa') {
+    const ansLines = (point.answerPoints ?? [])
+      .map((line, i) => `第${i + 1}点：${line.trim()}`)
+      .join(' ');
+    return ansLines ? `面试问题：${point.content.trim()}。参考回答：${ansLines}` : point.content.trim();
+  }
   if (point.kind === 'choice' && point.options && point.options.length > 0) {
     const spokenStem = point.content.replace(/[（(]\s*[）)]/g, '……');
     const optMap = new Map(point.options.map((o) => [o.key, o.text]));

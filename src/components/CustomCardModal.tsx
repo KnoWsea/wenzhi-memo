@@ -66,6 +66,7 @@ export const CustomCardModal: React.FC<CustomCardModalProps> = ({
   const [chapter, setChapter] = useState(CUSTOM_CHAPTER_DEFAULT);
   const [topic, setTopic] = useState('');
   const [markedContent, setMarkedContent] = useState('');
+  const [qaAnswerText, setQaAnswerText] = useState('');
   const [examTip, setExamTip] = useState('');
   const [options, setOptions] = useState<ChoiceOption[]>([
     { key: 'A', text: '' },
@@ -86,14 +87,16 @@ export const CustomCardModal: React.FC<CustomCardModalProps> = ({
     setShowMathBar(false);
     if (editingPoint) {
       const isChoice = editingPoint.kind === 'choice';
-      setKind(isChoice ? 'choice' : 'cloze');
+      const isQa = editingPoint.kind === 'qa';
+      setKind(isChoice ? 'choice' : isQa ? 'qa' : 'cloze');
       setChapter(editingPoint.chapter || CUSTOM_CHAPTER_DEFAULT);
       setTopic(editingPoint.topic || '');
       setMarkedContent(
-        isChoice
+        isChoice || isQa
           ? editingPoint.content
           : formatBlanksToMarkedContent(editingPoint.content, editingPoint.blanks || [])
       );
+      setQaAnswerText(isQa ? (editingPoint.answerPoints || []).join('\n') : '');
       setExamTip(editingPoint.examTip || '');
       if (isChoice && editingPoint.options && editingPoint.options.length >= 2) {
         setOptions(editingPoint.options.map((o) => ({ ...o })));
@@ -120,6 +123,7 @@ export const CustomCardModal: React.FC<CustomCardModalProps> = ({
       setChapter(initCh);
       setTopic('');
       setMarkedContent('');
+      setQaAnswerText('');
       setExamTip('');
       setOptions([
         { key: 'A', text: '' },
@@ -218,6 +222,49 @@ export const CustomCardModal: React.FC<CustomCardModalProps> = ({
     const cleanChapter = chapter.trim() || CUSTOM_CHAPTER_DEFAULT;
     const cleanTopic = topic.trim() || '我的自建卡';
     const cleanSection = cleanChapter === CUSTOM_CHAPTER_DEFAULT ? '零散笔记' : '自建补充';
+
+    if (kind === 'qa') {
+      const question = markedContent.trim();
+      if (question.length < 2) {
+        setError('请先填写面试问题');
+        return;
+      }
+      const points = qaAnswerText
+        .split(/\r?\n/)
+        .map((line) => line.replace(/^\s*(?:\d+[.、)）]|[-•·])\s*/, '').trim())
+        .filter(Boolean);
+      if (points.length === 0) {
+        setError('请至少填写 1 条参考答案（每行 1 个要点）');
+        return;
+      }
+      if (editingPoint) {
+        updateCustomPoint(editingPoint.id, {
+          chapter: cleanChapter,
+          section: editingPoint.section || cleanSection,
+          topic: cleanTopic,
+          title: cleanTopic,
+          content: question,
+          kind: 'qa',
+          answerPoints: points,
+          examTip,
+          groupIds: selectedGroupIds,
+        });
+      } else {
+        createCustomPoint({
+          chapter: cleanChapter,
+          section: cleanSection,
+          topic: cleanTopic,
+          title: cleanTopic,
+          content: question,
+          kind: 'qa',
+          answerPoints: points,
+          examTip,
+          groupIds: selectedGroupIds,
+        });
+      }
+      onClose();
+      return;
+    }
 
     if (kind === 'choice') {
       const stem = markedContent.trim();
@@ -401,11 +448,12 @@ export const CustomCardModal: React.FC<CustomCardModalProps> = ({
 
         <form onSubmit={handleSubmit} noValidate className="space-y-3.5">
           {/* 题型切换 */}
-          <div className="grid grid-cols-2 gap-1.5 rounded-2xl bg-[var(--bg-cream)] border border-[var(--border-soft)] p-1">
+          <div className="grid grid-cols-3 gap-1.5 rounded-2xl bg-[var(--bg-cream)] border border-[var(--border-soft)] p-1">
             {(
               [
                 { key: 'cloze', label: '挖空背诵卡' },
                 { key: 'choice', label: '单选 / 多选题' },
+                { key: 'qa', label: '问答题' },
               ] as Array<{ key: QuestionKind; label: string }>
             ).map((t) => (
               <button
@@ -491,7 +539,7 @@ export const CustomCardModal: React.FC<CustomCardModalProps> = ({
           <div className="space-y-1.5">
             <div className="flex items-center justify-between gap-2 flex-wrap">
               <label className="text-xs font-extrabold text-[#6E5949]">
-                {kind === 'choice' ? '选择题题干 *' : '知识点内容 *'}
+                {kind === 'choice' ? '选择题题干 *' : kind === 'qa' ? '问答题题目 *' : '知识点内容 *'}
               </label>
               <div className="flex items-center gap-1.5">
                 {kind === 'cloze' && (
@@ -545,7 +593,9 @@ export const CustomCardModal: React.FC<CustomCardModalProps> = ({
               placeholder={
                 kind === 'choice'
                   ? '输入刷题遇到的选择题题干，数学公式用 $...$ 包裹'
-                  : '粘贴或输入零散考点，用【】包住想挖空的地方（也可选中文字点上方「选中词设为挖空」；留空不标则保存时自动提空），公式用 $...$ 包裹'
+                  : kind === 'qa'
+                    ? '输入面试或简答问题，例如：简述 TCP 三次握手过程，为什么不是两次？'
+                    : '粘贴或输入零散考点，用【】包住想挖空的地方（也可选中文字点上方「选中词设为挖空」；留空不标则保存时自动提空），公式用 $...$ 包裹'
               }
               className="w-full rounded-2xl border-[1.5px] border-[var(--border-soft)] bg-white px-3.5 py-2.5 text-xs font-semibold leading-relaxed text-[#433226] placeholder:text-[#BBA798] focus:border-[var(--primary)] focus:outline-none"
             />
@@ -563,11 +613,13 @@ export const CustomCardModal: React.FC<CustomCardModalProps> = ({
                 )}
               </div>
               <div className="text-xs leading-[1.9] text-[#433226] font-medium break-words">
-                {kind === 'choice' ? (
+                {kind === 'choice' || kind === 'qa' ? (
                   markedContent.trim() ? (
                     <MathText text={markedContent} />
                   ) : (
-                    <span className="text-[#BBA798]">输入题干后这里实时预览…</span>
+                    <span className="text-[#BBA798]">
+                      {kind === 'qa' ? '输入问题后这里实时预览…' : '输入题干后这里实时预览…'}
+                    </span>
                   )
                 ) : (
                   renderClozePreview()
@@ -575,6 +627,25 @@ export const CustomCardModal: React.FC<CustomCardModalProps> = ({
               </div>
             </div>
           </div>
+
+          {/* 问答题参考答案编辑区（每行一条分点） */}
+          {kind === 'qa' && (
+            <div className="space-y-1.5 rounded-2xl bg-[#FAF8FF] border border-[#DFD2FA] p-3">
+              <label className="block text-xs font-extrabold text-[#5E38C4]">
+                分点参考答案 *（每行写 1 个要点，展示时自动编号）
+              </label>
+              <textarea
+                rows={5}
+                value={qaAnswerText}
+                onChange={(e) => {
+                  setQaAnswerText(e.target.value);
+                  if (error) setError('');
+                }}
+                placeholder={'每行输入 1 个答题要点，例如：\n先一句话说清概念定义...\n接着分点说明核心原理或区别...\n最后结合实际场景举个例子...'}
+                className="w-full rounded-xl border border-[#DFD2FA] bg-white px-3 py-2 text-xs font-semibold leading-relaxed text-[#433226] placeholder:text-[#A998CC] focus:border-[#7B52E6] focus:outline-none"
+              />
+            </div>
+          )}
 
           {/* 选择题选项编辑区 */}
           {kind === 'choice' && (

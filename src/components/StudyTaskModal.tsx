@@ -1,9 +1,11 @@
 import React, { useEffect, useState } from 'react';
-import { Check, CheckCircle2, Clock, Clock3, Repeat, Sparkles, Tag, X } from 'lucide-react';
+import { Check, CheckCircle2, Clock, Clock3, Copy, Repeat, Sparkles, Tag, X } from 'lucide-react';
 import type { StudyTask, StudyTaskRepeat } from '../types';
 import {
+  addDays,
   CATEGORY_PRESETS,
   formatDurationHuman,
+  getTodayDateKey,
   minutesToTimeStr,
   parseTimeToMinutes,
   REPEAT_LABELS,
@@ -25,6 +27,7 @@ interface StudyTaskModalProps {
   open: boolean;
   defaultDate: string;
   editingTask: StudyTask | null;
+  copyingTask?: StudyTask | null;
   onClose: () => void;
   onSubmit: (values: StudyTaskFormValues) => void;
 }
@@ -56,9 +59,12 @@ export const StudyTaskModal: React.FC<StudyTaskModalProps> = ({
   open,
   defaultDate,
   editingTask,
+  copyingTask = null,
   onClose,
   onSubmit,
 }) => {
+  const isCopyMode = !editingTask && Boolean(copyingTask);
+  const seedTask = editingTask || copyingTask;
   const [title, setTitle] = useState('');
   const [date, setDate] = useState(defaultDate);
   const [startTime, setStartTime] = useState('');
@@ -74,23 +80,23 @@ export const StudyTaskModal: React.FC<StudyTaskModalProps> = ({
   useEffect(() => {
     if (!open) return;
     setError('');
-    if (editingTask) {
-      setTitle(editingTask.title);
-      setDate(editingTask.date);
-      setStartTime(editingTask.startTime || '');
-      setEndTime(editingTask.endTime || '');
-      setRepeat(editingTask.repeat || 'none');
-      setRepeatUntil(editingTask.repeatUntil || '');
-      const isPreset = CATEGORY_PRESETS.some((c) => c.label === editingTask.category);
+    if (seedTask) {
+      setTitle(seedTask.title);
+      setDate(editingTask ? seedTask.date : defaultDate || seedTask.date);
+      setStartTime(seedTask.startTime || '');
+      setEndTime(seedTask.endTime || '');
+      setRepeat(seedTask.repeat || 'none');
+      setRepeatUntil(seedTask.repeatUntil || '');
+      const isPreset = CATEGORY_PRESETS.some((c) => c.label === seedTask.category);
       if (isPreset) {
-        setCategory(editingTask.category);
+        setCategory(seedTask.category);
         setCustomCategory('');
       } else {
         setCategory('__custom__');
-        setCustomCategory(editingTask.category);
+        setCustomCategory(seedTask.category);
       }
-      setPlannedMinutesText(String(editingTask.plannedMinutes || 30));
-      setNote(editingTask.note || '');
+      setPlannedMinutesText(String(seedTask.plannedMinutes || 30));
+      setNote(seedTask.note || '');
     } else {
       setTitle('');
       setDate(defaultDate);
@@ -103,7 +109,7 @@ export const StudyTaskModal: React.FC<StudyTaskModalProps> = ({
       setPlannedMinutesText('30');
       setNote('');
     }
-  }, [open, editingTask, defaultDate]);
+  }, [open, editingTask, seedTask, defaultDate]);
 
   if (!open) return null;
 
@@ -220,9 +226,12 @@ export const StudyTaskModal: React.FC<StudyTaskModalProps> = ({
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between gap-2">
-          <h2 className="text-base font-extrabold text-[#433226]">
-            {editingTask ? '编辑学习任务' : '新建学习任务'}
-          </h2>
+          <div className="flex items-center gap-1.5 min-w-0">
+            {isCopyMode && <Copy className="h-4 w-4 text-[var(--primary)] shrink-0" />}
+            <h2 className="text-base font-extrabold text-[#433226]">
+              {editingTask ? '编辑学习任务' : isCopyMode ? '复制任务卡片' : '新建学习任务'}
+            </h2>
+          </div>
           <button
             type="button"
             onClick={onClose}
@@ -232,6 +241,30 @@ export const StudyTaskModal: React.FC<StudyTaskModalProps> = ({
             <X className="h-5 w-5" />
           </button>
         </div>
+
+        {isCopyMode && (
+          <div className="rounded-2xl bg-[var(--primary-soft)]/70 border border-[var(--primary)]/25 px-3 py-2 flex items-center justify-between gap-2 flex-wrap">
+            <span className="text-[11px] font-bold text-[var(--primary-dark)]">
+              已填入原任务配置，可按需微调后保存为新任务
+            </span>
+            <div className="flex items-center gap-1 shrink-0">
+              <button
+                type="button"
+                onClick={() => setDate(getTodayDateKey())}
+                className="rounded-lg bg-white/90 border border-[var(--border-soft)] px-2 py-0.5 text-[10px] font-extrabold text-[#6E5949] hover:border-[var(--primary)] cursor-pointer"
+              >
+                今天
+              </button>
+              <button
+                type="button"
+                onClick={() => setDate(addDays(date || getTodayDateKey(), 1))}
+                className="rounded-lg bg-white/90 border border-[var(--border-soft)] px-2 py-0.5 text-[10px] font-extrabold text-[var(--primary-dark)] hover:border-[var(--primary)] cursor-pointer"
+              >
+                +1天
+              </button>
+            </div>
+          </div>
+        )}
 
         {/* noValidate 防止 iPad/iOS Safari PWA 静默拦截表单提交，所有校验统一由 handleSave 展示清晰中文提示 */}
         <form onSubmit={handleSave} noValidate className="space-y-4">
@@ -249,7 +282,7 @@ export const StudyTaskModal: React.FC<StudyTaskModalProps> = ({
               maxLength={60}
               className="w-full rounded-2xl border-[1.5px] border-[var(--border-soft)] bg-white px-3.5 py-2.5 text-sm font-bold text-[#433226] placeholder:text-[#BBA798] focus:border-[var(--primary)] focus:outline-none"
             />
-            {!editingTask && (
+            {!editingTask && !isCopyMode && (
               <div className="flex flex-wrap gap-1.5 pt-0.5">
                 {QUICK_TITLES.map((q) => (
                   <button
@@ -529,7 +562,7 @@ export const StudyTaskModal: React.FC<StudyTaskModalProps> = ({
               className="mochi-btn-primary flex-[1.6] py-2.5 text-sm font-extrabold flex items-center justify-center gap-1.5"
             >
               <Check className="h-4 w-4" />
-              {editingTask ? '保存修改' : '添加任务'}
+              {editingTask ? '保存修改' : isCopyMode ? '保存为新任务' : '添加任务'}
             </button>
           </div>
         </form>

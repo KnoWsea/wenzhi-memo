@@ -269,6 +269,8 @@ interface AppContextValue {
     blanks?: ClozeSpan[];
     options?: ChoiceOption[];
     correctAnswers?: string[];
+    answerPoints?: string[];
+    answerKeywords?: string;
     examTip?: string;
     groupIds?: string[];
   }) => KnowledgePoint;
@@ -284,6 +286,8 @@ interface AppContextValue {
       blanks?: ClozeSpan[];
       options?: ChoiceOption[];
       correctAnswers?: string[];
+      answerPoints?: string[];
+      answerKeywords?: string;
       examTip?: string;
       groupIds?: string[];
     }
@@ -1926,12 +1930,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       blanks?: ClozeSpan[];
       options?: ChoiceOption[];
       correctAnswers?: string[];
+      answerPoints?: string[];
+      answerKeywords?: string;
       examTip?: string;
       groupIds?: string[];
     }): KnowledgePoint => {
       const now = Date.now();
       const id = `uc-${now.toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
       const isChoice = input.kind === 'choice';
+      const isQa = input.kind === 'qa';
       const cleanedContent = input.content.trim();
       const topic = input.topic.trim() || '我的自建卡';
       const chapter = input.chapter.trim() || '自建卡片';
@@ -1944,8 +1951,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         title: input.title?.trim() || topic,
         content: cleanedContent,
         page: 1,
-        kind: isChoice ? 'choice' : 'cloze',
-        blanks: isChoice ? [] : [...(input.blanks || [])].sort((a, b) => a.start - b.start),
+        kind: isChoice ? 'choice' : isQa ? 'qa' : 'cloze',
+        blanks: isChoice || isQa ? [] : [...(input.blanks || [])].sort((a, b) => a.start - b.start),
         ...(isChoice
           ? {
               options: input.options || [],
@@ -1953,11 +1960,19 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
               multi: (input.correctAnswers?.length || 0) > 1,
             }
           : {}),
+        ...(isQa
+          ? {
+              answerPoints: (input.answerPoints || []).map((s) => s.trim()).filter(Boolean),
+              answerKeywords: input.answerKeywords?.trim() || undefined,
+            }
+          : {}),
         examTip:
           input.examTip?.trim() ||
           (isChoice
             ? `本题正确答案为 ${(input.correctAnswers || []).join('')}。`
-            : '自建零散考点，可随时点「改空」微调挖空位置。'),
+            : isQa
+              ? '自建问答题，先口头作答再点击展开参考答案对照复盘。'
+              : '自建零散考点，可随时点「改空」微调挖空位置。'),
         isCustom: true,
         createdAt: now,
         updatedAt: now,
@@ -2010,6 +2025,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         blanks?: ClozeSpan[];
         options?: ChoiceOption[];
         correctAnswers?: string[];
+        answerPoints?: string[];
+        answerKeywords?: string;
         examTip?: string;
         groupIds?: string[];
       }
@@ -2020,6 +2037,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       const now = Date.now();
       const nextKind = patch.kind ?? target.kind ?? 'cloze';
       const isChoice = nextKind === 'choice';
+      const isQa = nextKind === 'qa';
       const nextAnswers = patch.correctAnswers ?? target.correctAnswers ?? [];
       const updated: KnowledgePoint = {
         ...target,
@@ -2029,12 +2047,19 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         title: patch.title !== undefined ? patch.title.trim() || target.title : target.title,
         content: patch.content !== undefined ? patch.content.trim() || target.content : target.content,
         kind: nextKind,
-        blanks: isChoice
-          ? []
-          : [...(patch.blanks ?? target.blanks ?? [])].sort((a, b) => a.start - b.start),
+        blanks:
+          isChoice || isQa
+            ? []
+            : [...(patch.blanks ?? target.blanks ?? [])].sort((a, b) => a.start - b.start),
         options: isChoice ? (patch.options ?? target.options ?? []) : undefined,
         correctAnswers: isChoice ? nextAnswers : undefined,
         multi: isChoice ? nextAnswers.length > 1 : undefined,
+        answerPoints: isQa
+          ? (patch.answerPoints ?? target.answerPoints ?? []).map((s) => s.trim()).filter(Boolean)
+          : undefined,
+        answerKeywords: isQa
+          ? (patch.answerKeywords !== undefined ? patch.answerKeywords.trim() || undefined : target.answerKeywords)
+          : undefined,
         examTip: patch.examTip !== undefined ? patch.examTip.trim() : target.examTip,
         isCustom: true,
         updatedAt: now,
@@ -2365,7 +2390,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     const customBlanksMap = progressMeta.customBlanks || {};
     const mergedBuiltIn = bank.items.map((item) => {
       const override = customBlanksMap[item.id];
-      if (override && override.length > 0 && item.kind !== 'choice') {
+      if (override && override.length > 0 && item.kind !== 'choice' && item.kind !== 'qa') {
         return { ...item, blanks: override };
       }
       return item;

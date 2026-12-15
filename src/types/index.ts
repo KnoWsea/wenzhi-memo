@@ -17,7 +17,7 @@ export interface ClozeSpan {
   distractors: string[];
 }
 
-export type QuestionKind = 'cloze' | 'choice';
+export type QuestionKind = 'cloze' | 'choice' | 'qa';
 
 export interface ChoiceOption {
   key: string;
@@ -32,13 +32,19 @@ export interface KnowledgePoint {
   title: string;
   content: string;
   page: number;
-  /** 题型：缺省或 'cloze' 为随机挖空题；'choice' 为单选/多选题 */
+  /** 题型：缺省或 'cloze' 为随机挖空题；'choice' 为单选/多选题；'qa' 为问答题/面试题 */
   kind?: QuestionKind;
   blanks: ClozeSpan[];
   /** 仅 kind === 'choice' 使用 */
   options?: ChoiceOption[];
   correctAnswers?: string[];
   multi?: boolean;
+  /** 仅 kind === 'qa' 使用：分点罗列的口语化参考答案 */
+  answerPoints?: string[];
+  /** 仅 kind === 'qa' 使用：原题要点速记关键词 */
+  answerKeywords?: string;
+  /** 仅 kind === 'qa' 使用：面试重要度（high=⭐必背, medium=🟡掌握, low=⚪了解） */
+  importance?: 'high' | 'medium' | 'low';
   examTip: string;
   /** 是否为用户在 App 内手动新建的自建卡片 */
   isCustom?: boolean;
