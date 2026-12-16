@@ -8,7 +8,9 @@ import {
   CloudOff,
   Flame,
   GitCompareArrows,
+  ListChecks,
   Loader2,
+  MessageSquareText,
   Pause,
   Play,
   Plus,
@@ -69,6 +71,29 @@ const CHAPTER_DOTS = [
   'bg-[#FFF1EC] text-[#D45538]',
 ];
 
+type ChapterKindFilter = 'all' | 'cloze' | 'choice' | 'qa';
+
+const KIND_TAG_STYLES: Record<
+  'cloze' | 'choice' | 'qa',
+  { label: string; badgeClass: string; activeTabClass: string }
+> = {
+  cloze: {
+    label: '挖空题',
+    badgeClass: 'bg-[#FFF0F3] text-[#D94B63]',
+    activeTabClass: 'border-[#F2667D] bg-[#FFF0F3] text-[#D94B63]',
+  },
+  choice: {
+    label: '选择题',
+    badgeClass: 'bg-[#EEF5FF] text-[#3272D4]',
+    activeTabClass: 'border-[#4F92F5] bg-[#EEF5FF] text-[#2B62BA]',
+  },
+  qa: {
+    label: '问答题',
+    badgeClass: 'bg-[#F3EEFF] text-[#6E4BD1]',
+    activeTabClass: 'border-[#8E6CEF] bg-[#F3EEFF] text-[#623CC9]',
+  },
+};
+
 export const HomePage: React.FC<HomePageProps> = ({
   onStartPractice,
   onGoReview,
@@ -102,6 +127,7 @@ export const HomePage: React.FC<HomePageProps> = ({
   const todayKey = getTodayDateKey();
   const runningPlanTask = useMemo(() => findRunningStudyTask(studyTasks), [studyTasks]);
   const [tickNow, setTickNow] = useState(() => Date.now());
+  const [chapterKindFilter, setChapterKindFilter] = useState<ChapterKindFilter>('all');
 
   useEffect(() => {
     if (!runningPlanTask) return;
@@ -137,10 +163,16 @@ export const HomePage: React.FC<HomePageProps> = ({
         shortName: string;
         items: typeof bank.items;
         ids: string[];
+        clozeItems: typeof bank.items;
+        choiceItems: typeof bank.items;
+        qaItems: typeof bank.items;
+        clozeCount: number;
         choiceCount: number;
         qaCount: number;
+        colorIdx: number;
       }
     >();
+    let idxCounter = 0;
     for (const item of bank.items) {
       let entry = map.get(item.chapter);
       if (!entry) {
@@ -149,21 +181,64 @@ export const HomePage: React.FC<HomePageProps> = ({
           shortName: item.chapter.replace(/^第[一二三四五六七八九十百\d]+章\s*/, ''),
           items: [],
           ids: [],
+          clozeItems: [],
+          choiceItems: [],
+          qaItems: [],
+          clozeCount: 0,
           choiceCount: 0,
           qaCount: 0,
+          colorIdx: idxCounter++,
         };
         map.set(item.chapter, entry);
       }
       entry.items.push(item);
       entry.ids.push(item.id);
       if (item.kind === 'choice') {
+        entry.choiceItems.push(item);
         entry.choiceCount += 1;
       } else if (item.kind === 'qa') {
+        entry.qaItems.push(item);
         entry.qaCount += 1;
+      } else {
+        entry.clozeItems.push(item);
+        entry.clozeCount += 1;
       }
     }
     return Array.from(map.values());
   }, [bank.items]);
+
+  const chapterFilterTabs = useMemo(
+    () => [
+      { key: 'all' as const, label: '全部', count: chapters.length },
+      {
+        key: 'cloze' as const,
+        label: '挖空题',
+        count: chapters.filter((ch) => ch.clozeCount > 0).length,
+      },
+      {
+        key: 'choice' as const,
+        label: '选择题',
+        count: chapters.filter((ch) => ch.choiceCount > 0).length,
+      },
+      {
+        key: 'qa' as const,
+        label: '问答题',
+        count: chapters.filter((ch) => ch.qaCount > 0).length,
+      },
+    ],
+    [chapters]
+  );
+
+  const visibleChapters = useMemo(() => {
+    if (chapterKindFilter === 'all') return chapters;
+    return chapters.filter((ch) =>
+      chapterKindFilter === 'cloze'
+        ? ch.clozeCount > 0
+        : chapterKindFilter === 'choice'
+          ? ch.choiceCount > 0
+          : ch.qaCount > 0
+    );
+  }, [chapters, chapterKindFilter]);
 
   const practicedSet = useMemo(() => new Set(practicedIds), [practicedIds]);
 
@@ -184,12 +259,37 @@ export const HomePage: React.FC<HomePageProps> = ({
     return { groupCount: activeGroups, pointIds: ids };
   }, [confuseGroups, pointsById]);
 
-  const launchSmartRandomSession = () => {
-    const clozePool = bank.items.filter((x) => x.kind !== 'choice' && x.kind !== 'qa');
-    const sourcePool = clozePool.length > 0 ? clozePool : bank.items;
+  const launchSmartRandomByKind = (kind: 'cloze' | 'choice' | 'qa') => {
+    const meta =
+      kind === 'cloze'
+        ? {
+            label: '挖空题',
+            sessionTitle: '随机挖空',
+            count: 15,
+            pool: bank.items.filter((x) => x.kind !== 'choice' && x.kind !== 'qa'),
+          }
+        : kind === 'choice'
+          ? {
+              label: '选择题',
+              sessionTitle: '随机选择题',
+              count: 15,
+              pool: bank.items.filter((x) => x.kind === 'choice'),
+            }
+          : {
+              label: '问答题',
+              sessionTitle: '随机问答题',
+              count: 15,
+              pool: bank.items.filter((x) => x.kind === 'qa'),
+            };
+
+    if (meta.pool.length === 0) {
+      showToast(`当前资料库暂无${meta.label}`);
+      return;
+    }
+
     const picked = pickSmartPracticeIds({
-      pool: sourcePool,
-      count: 15,
+      pool: meta.pool,
+      count: meta.count,
       practicedSet,
       lastCorrectAt,
       snoozedUntil,
@@ -197,17 +297,17 @@ export const HomePage: React.FC<HomePageProps> = ({
     });
 
     if (picked.allSnoozed || picked.ids.length === 0) {
-      showToast('全部挖空题均已标为记熟，可在「资料库 → 已记熟」随时恢复');
+      showToast(`全部${meta.label}均已标为记熟，可在「资料库 → 已记熟」随时恢复`);
       return;
     }
     if (picked.usedCooldownFallback) {
-      showToast('今天所有未熟题目都已答对过，为你按最早答对顺序复盘～');
+      showToast(`今天所有未熟${meta.label}都已答对过，为你按最早答对顺序复盘～`);
     }
 
     onStartPractice({
-      title: '随机挖空',
+      title: meta.sessionTitle,
       pointIds: picked.ids,
-      scopeKind: 'cloze',
+      scopeKind: kind,
     });
   };
 
@@ -476,7 +576,7 @@ export const HomePage: React.FC<HomePageProps> = ({
           )}
 
           {/* 核心主按钮区 */}
-          <section className="mochi-card p-4 md:p-5 space-y-3.5">
+          <section className="mochi-card p-4 md:p-5 space-y-3">
             <div className="grid grid-cols-3 gap-2">
               {modes.map((m) => (
                 <button
@@ -496,12 +596,31 @@ export const HomePage: React.FC<HomePageProps> = ({
 
             <button
               type="button"
-              onClick={launchSmartRandomSession}
+              onClick={() => launchSmartRandomByKind('cloze')}
               className="mochi-btn-primary w-full py-3.5 md:py-4 px-4 flex items-center justify-center gap-2 text-base font-extrabold"
             >
               <Shuffle className="h-5 w-5" />
               开始随机挖空
             </button>
+
+            <div className="grid grid-cols-2 gap-2.5">
+              <button
+                type="button"
+                onClick={() => launchSmartRandomByKind('choice')}
+                className="rounded-2xl border-2 border-[#BBD7FC] bg-[#EEF5FF] py-3 px-2.5 flex items-center justify-center gap-1.5 text-[13px] md:text-sm font-extrabold text-[#2B62BA] shadow-[0_3px_0_#C7DFFD] hover:bg-[#E4F0FF] active:translate-y-[2px] active:shadow-[0_1px_0_#C7DFFD] transition-all cursor-pointer whitespace-nowrap"
+              >
+                <ListChecks className="h-4 w-4 shrink-0" />
+                开始随机选择题
+              </button>
+              <button
+                type="button"
+                onClick={() => launchSmartRandomByKind('qa')}
+                className="rounded-2xl border-2 border-[#D7C6FB] bg-[#F3EEFF] py-3 px-2.5 flex items-center justify-center gap-1.5 text-[13px] md:text-sm font-extrabold text-[#623CC9] shadow-[0_3px_0_#DDD0FC] hover:bg-[#EBE2FF] active:translate-y-[2px] active:shadow-[0_1px_0_#DDD0FC] transition-all cursor-pointer whitespace-nowrap"
+              >
+                <MessageSquareText className="h-4 w-4 shrink-0" />
+                开始随机问答题
+              </button>
+            </div>
           </section>
 
           {schedule.activeList.length > 0 && schedule.dueList.length === 0 && (
@@ -515,93 +634,175 @@ export const HomePage: React.FC<HomePageProps> = ({
           )}
         </div>
 
-        {/* 章节列表 */}
+        {/* 章节列表 + 题型标签筛选 */}
         <section className="lg:col-span-6 space-y-2.5 md:space-y-3">
-          {chapters.map((ch, idx) => {
-            const doneCount = ch.ids.filter(
-              (id) => practicedSet.has(id) || isPointSnoozed(snoozedUntil, id, nowTs)
-            ).length;
-            const snoozedCount = ch.ids.filter((id) => isPointSnoozed(snoozedUntil, id, nowTs)).length;
-            const pct = ch.ids.length > 0 ? Math.round((doneCount / ch.ids.length) * 100) : 0;
-
-            return (
-              <button
-                key={ch.name}
-                type="button"
-                onClick={() => {
-                  const picked = pickSmartPracticeIds({
-                    pool: ch.items,
-                    count: 20,
-                    practicedSet,
-                    lastCorrectAt,
-                    snoozedUntil,
-                    ebbinghaus,
-                  });
-                  if (picked.allSnoozed || picked.ids.length === 0) {
-                    showToast(`「${ch.shortName}」已全部标为记熟，可在「资料库 → 已记熟」恢复`);
-                    return;
-                  }
-                  if (picked.usedCooldownFallback) {
-                    showToast(`「${ch.shortName}」今天已全部过完一遍，按最早答对顺序复盘～`);
-                  }
-                  onStartPractice({
-                    title: ch.shortName,
-                    pointIds: picked.ids,
-                    disableDueInterleave: true,
-                    scopeChapter: ch.name,
-                    scopeKind:
-                      ch.qaCount === ch.ids.length
-                        ? 'qa'
-                        : ch.choiceCount === ch.ids.length
-                          ? 'choice'
-                          : 'cloze',
-                  });
-                }}
-                className="mochi-card w-full px-4 md:px-5 py-3.5 md:py-4 text-left transition-transform active:scale-[0.99] cursor-pointer space-y-2.5"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2 min-w-0">
-                    <span
-                      className={`rounded-xl px-2.5 py-0.5 text-[11px] md:text-xs font-extrabold tabular-nums shrink-0 ${
-                        CHAPTER_DOTS[idx % CHAPTER_DOTS.length]
-                      }`}
-                    >
-                      {ch.ids.length}
-                    </span>
-                    <h2 className="text-sm md:text-base font-extrabold text-[#433226] truncate">{ch.shortName}</h2>
-                    {ch.choiceCount === ch.ids.length && ch.ids.length > 0 && (
-                      <span className="shrink-0 rounded-lg bg-[#EEF5FF] px-1.5 py-0.5 text-[10px] font-extrabold text-[#3272D4]">
-                        选择题
-                      </span>
-                    )}
-                    {ch.qaCount === ch.ids.length && ch.ids.length > 0 && (
-                      <span className="shrink-0 rounded-lg bg-[#F3EEFF] px-1.5 py-0.5 text-[10px] font-extrabold text-[#6E4BD1]">
-                        问答题
-                      </span>
-                    )}
-                    {snoozedCount > 0 && (
-                      <span className="shrink-0 rounded-lg bg-[#E9FBF2] px-1.5 py-0.5 text-[10px] font-extrabold text-[#1D7F57] tabular-nums">
-                        已熟 {snoozedCount}
-                      </span>
-                    )}
-                  </div>
-                  <div className="flex items-center gap-1.5 text-xs md:text-sm font-bold text-[#A08A78] tabular-nums">
-                    <span>{pct}%</span>
-                    <ArrowRight className="h-4 w-4" />
-                  </div>
-                </div>
-
-                <div className="h-1.5 md:h-2 overflow-hidden rounded-full bg-[#F5ECE2]">
-                  <div
-                    className={`h-full rounded-full transition-all duration-300 ${
-                      CHAPTER_BARS[idx % CHAPTER_BARS.length]
+          <div
+            role="tablist"
+            aria-label="资料库题型筛选"
+            className="grid grid-cols-4 gap-1.5"
+          >
+            {chapterFilterTabs.map((tab) => {
+              const active = chapterKindFilter === tab.key;
+              const activeStyle =
+                tab.key === 'all'
+                  ? 'border-[#433226] bg-[#433226] text-white'
+                  : KIND_TAG_STYLES[tab.key].activeTabClass;
+              return (
+                <button
+                  key={tab.key}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setChapterKindFilter(tab.key)}
+                  className={`rounded-2xl border-[1.5px] py-1.5 px-1.5 text-xs font-extrabold transition-all cursor-pointer flex items-center justify-center gap-1 whitespace-nowrap ${
+                    active
+                      ? activeStyle
+                      : 'border-[var(--border-soft)] bg-white text-[#836C5B] hover:border-[#DFCBB9]'
+                  }`}
+                >
+                  <span>{tab.label}</span>
+                  <span
+                    className={`text-[10px] tabular-nums ${
+                      active
+                        ? tab.key === 'all'
+                          ? 'text-white/80'
+                          : 'opacity-80'
+                        : 'text-[#B29A87]'
                     }`}
-                    style={{ width: `${Math.max(pct, doneCount > 0 ? 4 : 0)}%` }}
-                  />
-                </div>
-              </button>
-            );
-          })}
+                  >
+                    {tab.count}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          {visibleChapters.length === 0 ? (
+            <div className="mochi-card px-4 py-8 text-center text-xs font-bold text-[#9A8574]">
+              当前分类下暂无资料库
+            </div>
+          ) : (
+            visibleChapters.map((ch) => {
+              const scopedItems =
+                chapterKindFilter === 'all'
+                  ? ch.items
+                  : chapterKindFilter === 'cloze'
+                    ? ch.clozeItems
+                    : chapterKindFilter === 'choice'
+                      ? ch.choiceItems
+                      : ch.qaItems;
+              const scopedIds = scopedItems.map((x) => x.id);
+              const doneCount = scopedIds.filter(
+                (id) => practicedSet.has(id) || isPointSnoozed(snoozedUntil, id, nowTs)
+              ).length;
+              const snoozedCount = scopedIds.filter((id) =>
+                isPointSnoozed(snoozedUntil, id, nowTs)
+              ).length;
+              const pct =
+                scopedIds.length > 0 ? Math.round((doneCount / scopedIds.length) * 100) : 0;
+
+              const typeTags: Array<'cloze' | 'choice' | 'qa'> =
+                chapterKindFilter === 'all'
+                  ? [
+                      ...(ch.clozeCount > 0 ? (['cloze'] as const) : []),
+                      ...(ch.choiceCount > 0 ? (['choice'] as const) : []),
+                      ...(ch.qaCount > 0 ? (['qa'] as const) : []),
+                    ]
+                  : [chapterKindFilter];
+
+              const kindCountInChapter =
+                (ch.clozeCount > 0 ? 1 : 0) +
+                (ch.choiceCount > 0 ? 1 : 0) +
+                (ch.qaCount > 0 ? 1 : 0);
+
+              return (
+                <button
+                  key={ch.name}
+                  type="button"
+                  onClick={() => {
+                    const picked = pickSmartPracticeIds({
+                      pool: scopedItems,
+                      count: 20,
+                      practicedSet,
+                      lastCorrectAt,
+                      snoozedUntil,
+                      ebbinghaus,
+                    });
+                    const scopeTitle =
+                      chapterKindFilter !== 'all' && kindCountInChapter > 1
+                        ? `${ch.shortName} · ${KIND_TAG_STYLES[chapterKindFilter].label}`
+                        : ch.shortName;
+                    if (picked.allSnoozed || picked.ids.length === 0) {
+                      showToast(`「${scopeTitle}」已全部标为记熟，可在「资料库 → 已记熟」恢复`);
+                      return;
+                    }
+                    if (picked.usedCooldownFallback) {
+                      showToast(`「${scopeTitle}」今天已全部过完一遍，按最早答对顺序复盘～`);
+                    }
+                    const inferredScopeKind: 'cloze' | 'choice' | 'qa' | undefined =
+                      chapterKindFilter !== 'all'
+                        ? chapterKindFilter
+                        : ch.qaCount === ch.ids.length
+                          ? 'qa'
+                          : ch.choiceCount === ch.ids.length
+                            ? 'choice'
+                            : ch.clozeCount === ch.ids.length
+                              ? 'cloze'
+                              : undefined;
+                    onStartPractice({
+                      title: scopeTitle,
+                      pointIds: picked.ids,
+                      disableDueInterleave: true,
+                      scopeChapter: ch.name,
+                      scopeKind: inferredScopeKind,
+                    });
+                  }}
+                  className="mochi-card w-full px-4 md:px-5 py-3.5 md:py-4 text-left transition-transform active:scale-[0.99] cursor-pointer space-y-2.5"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-1.5 min-w-0">
+                      <span
+                        className={`rounded-xl px-2.5 py-0.5 text-[11px] md:text-xs font-extrabold tabular-nums shrink-0 ${
+                          CHAPTER_DOTS[ch.colorIdx % CHAPTER_DOTS.length]
+                        }`}
+                      >
+                        {scopedIds.length}
+                      </span>
+                      <h2 className="text-sm md:text-base font-extrabold text-[#433226] truncate">
+                        {ch.shortName}
+                      </h2>
+                      {typeTags.map((tagKey) => (
+                        <span
+                          key={tagKey}
+                          className={`shrink-0 rounded-lg px-1.5 py-0.5 text-[10px] font-extrabold ${KIND_TAG_STYLES[tagKey].badgeClass}`}
+                        >
+                          {KIND_TAG_STYLES[tagKey].label}
+                        </span>
+                      ))}
+                      {snoozedCount > 0 && (
+                        <span className="shrink-0 rounded-lg bg-[#E9FBF2] px-1.5 py-0.5 text-[10px] font-extrabold text-[#1D7F57] tabular-nums">
+                          已熟 {snoozedCount}
+                        </span>
+                      )}
+                    </div>
+                    <div className="flex items-center gap-1.5 text-xs md:text-sm font-bold text-[#A08A78] tabular-nums shrink-0">
+                      <span>{pct}%</span>
+                      <ArrowRight className="h-4 w-4" />
+                    </div>
+                  </div>
+
+                  <div className="h-1.5 md:h-2 overflow-hidden rounded-full bg-[#F5ECE2]">
+                    <div
+                      className={`h-full rounded-full transition-all duration-300 ${
+                        CHAPTER_BARS[ch.colorIdx % CHAPTER_BARS.length]
+                      }`}
+                      style={{ width: `${Math.max(pct, doneCount > 0 ? 4 : 0)}%` }}
+                    />
+                  </div>
+                </button>
+              );
+            })
+          )}
         </section>
       </div>
     </div>

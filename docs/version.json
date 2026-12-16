@@ -1,22 +1,23 @@
 {
-  "appVersion": "1.0.42",
+  "appVersion": "1.0.43",
   "versionCode": 106,
-  "bundleVersion": "1.0.42",
-  "bundleUrl": "ota/bundle-v1.0.42.zip",
+  "bundleVersion": "1.0.43",
+  "bundleUrl": "ota/bundle-v1.0.43.zip",
   "bundleUrls": [
-    "https://gh-proxy.org/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.42.zip",
-    "https://gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.42.zip",
-    "https://hk.gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.42.zip",
-    "https://edgeone.gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.42.zip",
-    "https://knowsea.github.io/wenzhi-memo/ota/bundle-v1.0.42.zip",
-    "https://ghfast.top/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.42.zip"
+    "https://gh-proxy.org/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.43.zip",
+    "https://gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.43.zip",
+    "https://hk.gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.43.zip",
+    "https://edgeone.gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.43.zip",
+    "https://knowsea.github.io/wenzhi-memo/ota/bundle-v1.0.43.zip",
+    "https://ghfast.top/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.43.zip"
   ],
   "dataVersion": "2026.12.15.1",
-  "updatedAt": "2026-12-15T23:30:00+08:00",
-  "releaseTitle": "问答题参考答案支持随时编辑、增删排序与云同步",
+  "updatedAt": "2026-12-16T12:00:00+08:00",
+  "releaseTitle": "首页资料库题型标签、按标签筛选与三题型随机开刷",
   "releaseNotes": [
-    "刷题页、资料库与易混对比组的问答题新增「改答案 / 编辑答案」入口，支持逐条修改、新增/删除要点、上下调整顺序，并支持一键「恢复默认」",
-    "自定义后的参考答案自动通过 GitHub 同步至手机与 iPad 多端，磨耳朵朗读也会同步按你的自定义答案朗读"
+    "首页每一个维度资料库均展示对应的题型标签（挖空题 / 选择题 / 问答题，混合资料库自动展示多个标签）",
+    "资料库列表上方新增题型分类筛选栏（默认「全部」，支持按「挖空题 / 选择题 / 问答题」一键筛选并按当前题型进入专练）",
+    "首页开刷区新增「开始随机选择题」与「开始随机问答题」，与「开始随机挖空」组成三大题型随机练习入口"
   ],
   "forceUpdate": false,
   "androidDownloadUrl": "https://gh-proxy.org/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/releases/wenzhi-memo-v1.0.40.apk",
