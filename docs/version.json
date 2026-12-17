@@ -1,22 +1,22 @@
 {
-  "appVersion": "1.0.44",
+  "appVersion": "1.0.45",
   "versionCode": 106,
-  "bundleVersion": "1.0.44",
-  "bundleUrl": "ota/bundle-v1.0.44.zip",
+  "bundleVersion": "1.0.45",
+  "bundleUrl": "ota/bundle-v1.0.45.zip",
   "bundleUrls": [
-    "https://gh-proxy.org/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.44.zip",
-    "https://gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.44.zip",
-    "https://hk.gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.44.zip",
-    "https://edgeone.gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.44.zip",
-    "https://knowsea.github.io/wenzhi-memo/ota/bundle-v1.0.44.zip",
-    "https://ghfast.top/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.44.zip"
+    "https://gh-proxy.org/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.45.zip",
+    "https://gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.45.zip",
+    "https://hk.gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.45.zip",
+    "https://edgeone.gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.45.zip",
+    "https://knowsea.github.io/wenzhi-memo/ota/bundle-v1.0.45.zip",
+    "https://ghfast.top/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.45.zip"
   ],
   "dataVersion": "2026.12.17.1",
-  "updatedAt": "2026-12-17T14:00:00+08:00",
-  "releaseTitle": "162道网络维护面试问答题参考答案全面升级为标准书面规范版",
+  "updatedAt": "2026-12-17T14:50:00+08:00",
+  "releaseTitle": "修复题库版本号不一致导致反复弹出更新提示的问题",
   "releaseNotes": [
-    "第七章「网络维护专业面试问答」全部 162 道问答题的参考答案、核心关键词与考点提示全面改写为标准、严谨的考编书面规范表述，彻底去除口语化表达",
-    "完整保留所有题目 ID，你已有的刷题进度、已记熟状态、笔记与手动编辑过的自定义答案均不受影响"
+    "对齐内置题库与线上题库版本号为 2026.12.17.1，彻底消除已更新后仍反复弹出「题库 2026.12.17.1 同步」提示的问题",
+    "修复旧版离线题库缓存覆盖新版内置题库的隐患：应用热更新后自动采用更新的内置题库并清理过期缓存"
   ],
   "forceUpdate": false,
   "androidDownloadUrl": "https://gh-proxy.org/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/releases/wenzhi-memo-v1.0.40.apk",

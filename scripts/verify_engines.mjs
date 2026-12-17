@@ -60,7 +60,20 @@ for (const item of bank.items) {
   }
 }
 
+const docsVersion = JSON.parse(fs.readFileSync('docs/version.json', 'utf-8'));
+assert.equal(
+  bank.dataVersion,
+  docsVersion.dataVersion,
+  `knowledge-bank.json dataVersion (${bank.dataVersion}) must match docs/version.json dataVersion (${docsVersion.dataVersion})`
+);
+const docsBank = JSON.parse(fs.readFileSync('docs/knowledge-bank.json', 'utf-8'));
+assert.equal(
+  docsBank.dataVersion,
+  bank.dataVersion,
+  `docs/knowledge-bank.json dataVersion (${docsBank.dataVersion}) must match src/data/knowledge-bank.json (${bank.dataVersion})`
+);
+
 console.log(
-  `[PASS] Knowledge bank verified: ${bank.items.length} items ` +
-  `(${clozeCount} cloze with ${totalBlanks} curated exam blanks + ${choiceCount} native choice [${singleChoiceCount} single / ${multiChoiceCount} multi] + ${qaCount} interview Q&A).`
+  `[PASS] Knowledge bank verified: ${bank.items.length} items (dataVersion=${bank.dataVersion}, ` +
+  `${clozeCount} cloze with ${totalBlanks} curated exam blanks + ${choiceCount} native choice [${singleChoiceCount} single / ${multiChoiceCount} multi] + ${qaCount} interview Q&A).`
 );

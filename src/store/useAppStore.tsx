@@ -50,6 +50,7 @@ import {
   fetchRemoteKnowledgeBank,
   getRuntimePlatform,
   getUpdateKey,
+  isRemoteVersionNewer,
   performAppPackageUpdate,
   performWebBundleOtaUpdate,
   readClipboardTextSafe,
@@ -523,7 +524,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       if (bankRaw) {
         try {
           const parsed = JSON.parse(bankRaw) as KnowledgeBank;
-          if (parsed?.items?.length > 0) setBank(parsed);
+          const bundled = bundledBankJson as unknown as KnowledgeBank;
+          if (parsed?.items?.length > 0 && isRemoteVersionNewer(parsed.dataVersion, bundled.dataVersion)) {
+            setBank(parsed);
+          } else {
+            // 本地缓存题库不比内置题库新时自动清理，避免 OTA 升级后被旧题库覆盖并反复弹窗
+            void storageRemove(STORAGE_KEYS.REMOTE_BANK);
+          }
         } catch {}
       }
       if (masksRaw) {

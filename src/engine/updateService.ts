@@ -2,9 +2,9 @@ import { Capacitor, registerPlugin, type PluginListenerHandle } from '@capacitor
 import { Browser } from '@capacitor/browser';
 import type { KnowledgeBank, UpdateCheckResult, VersionManifest } from '../types';
 
-export const CURRENT_APP_VERSION = '1.0.44';
+export const CURRENT_APP_VERSION = '1.0.45';
 export const CURRENT_VERSION_CODE = 106;
-export const CURRENT_BUNDLE_VERSION = '1.0.44';
+export const CURRENT_BUNDLE_VERSION = '1.0.45';
 export const DEFAULT_GITHUB_REPO = 'KnoWsea/wenzhi-memo';
 
 const envMeta = (import.meta as ImportMeta & { env?: Record<string, string | undefined> }).env ?? {};
@@ -232,7 +232,7 @@ export function resolvePackageUrl(source: string, rawUrl: string): string {
 /**
  * 严格版本比较（支持 1.0.6 / 2026.12.05.2 等点分数字），避免 CDN 短暂缓存旧版本时误弹降级提示
  */
-function isRemoteVersionNewer(remote?: string, local?: string): boolean {
+export function isRemoteVersionNewer(remote?: string, local?: string): boolean {
   if (!remote) return false;
   if (!local) return true;
   const rParts = remote.split('.').map((n) => parseInt(n, 10) || 0);
