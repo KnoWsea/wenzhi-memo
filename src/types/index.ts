@@ -93,6 +93,9 @@ export interface VersionManifest {
   bundleVersion?: string;
   bundleUrl?: string;
   bundleUrls?: string[];
+  deltaBundleUrl?: string;
+  deltaBundleUrls?: string[];
+  deltaBaseVersionCode?: number;
   dataVersion: string;
   updatedAt: string;
   releaseTitle: string;

@@ -2,9 +2,9 @@ import { Capacitor, registerPlugin, type PluginListenerHandle } from '@capacitor
 import { Browser } from '@capacitor/browser';
 import type { KnowledgeBank, UpdateCheckResult, VersionManifest } from '../types';
 
-export const CURRENT_APP_VERSION = '1.0.45';
-export const CURRENT_VERSION_CODE = 106;
-export const CURRENT_BUNDLE_VERSION = '1.0.45';
+export const CURRENT_APP_VERSION = '1.0.46';
+export const CURRENT_VERSION_CODE = 107;
+export const CURRENT_BUNDLE_VERSION = '1.0.46';
 export const DEFAULT_GITHUB_REPO = 'KnoWsea/wenzhi-memo';
 
 const envMeta = (import.meta as ImportMeta & { env?: Record<string, string | undefined> }).env ?? {};
@@ -54,6 +54,9 @@ interface ApkUpdaterPlugin {
   downloadAndApplyWebBundle(options: {
     url?: string;
     urls?: string[];
+    deltaUrl?: string;
+    deltaUrls?: string[];
+    baseVersionCode?: number;
     bundleVersion: string;
   }): Promise<WebBundleApplyResult>;
   installDownloaded(options: { fileName?: string }): Promise<ApkInstallResult>;
@@ -202,17 +205,39 @@ function buildOtaBundleMirrorUrls(source: string, manifest: VersionManifest): st
   const gh = parseGithubRepo(source || DEFAULT_GITHUB_REPO);
   if (gh && rel) {
     const raw = `https://raw.githubusercontent.com/${gh.owner}/${gh.repo}/main/docs/${rel}`;
-    add(`https://gh-proxy.org/${raw}`);
     add(`https://gh-proxy.com/${raw}`);
-    add(`https://hk.gh-proxy.com/${raw}`);
     add(`https://edgeone.gh-proxy.com/${raw}`);
+    add(`https://gh-proxy.org/${raw}`);
     add(`https://${gh.owner.toLowerCase()}.github.io/${gh.repo}/${rel}`);
-    add(`https://ghfast.top/${raw}`);
+    add(`https://hk.gh-proxy.com/${raw}`);
   } else if (rel) {
     add(resolvePackageUrl(source, rel));
   }
   if (Array.isArray(manifest.bundleUrls)) {
     manifest.bundleUrls.forEach(add);
+  }
+  return list;
+}
+
+function buildOtaDeltaMirrorUrls(source: string, manifest: VersionManifest): string[] {
+  const list: string[] = [];
+  const add = (u?: string) => {
+    if (u && u.trim() && !list.includes(u.trim())) list.push(u.trim());
+  };
+  const rel = (manifest.deltaBundleUrl || '').replace(/^\/+/, '');
+  const gh = parseGithubRepo(source || DEFAULT_GITHUB_REPO);
+  if (gh && rel) {
+    const raw = `https://raw.githubusercontent.com/${gh.owner}/${gh.repo}/main/docs/${rel}`;
+    add(`https://gh-proxy.com/${raw}`);
+    add(`https://edgeone.gh-proxy.com/${raw}`);
+    add(`https://gh-proxy.org/${raw}`);
+    add(`https://${gh.owner.toLowerCase()}.github.io/${gh.repo}/${rel}`);
+    add(`https://hk.gh-proxy.com/${raw}`);
+  } else if (rel) {
+    add(resolvePackageUrl(source, rel));
+  }
+  if (Array.isArray(manifest.deltaBundleUrls)) {
+    manifest.deltaBundleUrls.forEach(add);
   }
   return list;
 }
@@ -399,6 +424,7 @@ export async function performWebBundleOtaUpdate(
   const platform = getRuntimePlatform();
   if (platform === 'android' && Capacitor.isPluginAvailable('ApkUpdater')) {
     const urls = buildOtaBundleMirrorUrls(source, manifest);
+    const deltaUrls = buildOtaDeltaMirrorUrls(source, manifest);
     if (urls.length === 0 || !manifest.bundleVersion) {
       throw new Error('缺少热更新资源包地址');
     }
@@ -409,6 +435,8 @@ export async function performWebBundleOtaUpdate(
       }
       await ApkUpdater.downloadAndApplyWebBundle({
         urls,
+        deltaUrls: deltaUrls.length > 0 ? deltaUrls : undefined,
+        baseVersionCode: manifest.deltaBaseVersionCode || 0,
         bundleVersion: manifest.bundleVersion,
       });
       return 'applied';
