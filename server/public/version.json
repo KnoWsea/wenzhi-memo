@@ -1,30 +1,30 @@
 {
-  "appVersion": "1.0.47",
+  "appVersion": "1.0.48",
   "versionCode": 108,
-  "bundleVersion": "1.0.47",
-  "bundleUrl": "ota/bundle-v1.0.47.zip",
+  "bundleVersion": "1.0.48",
+  "bundleUrl": "ota/bundle-v1.0.48.zip",
   "bundleUrls": [
-    "https://gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.47.zip",
-    "https://edgeone.gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.47.zip",
-    "https://gh-proxy.org/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.47.zip",
-    "https://knowsea.github.io/wenzhi-memo/ota/bundle-v1.0.47.zip",
-    "https://hk.gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.47.zip"
+    "https://gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.48.zip",
+    "https://edgeone.gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.48.zip",
+    "https://gh-proxy.org/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.48.zip",
+    "https://knowsea.github.io/wenzhi-memo/ota/bundle-v1.0.48.zip",
+    "https://hk.gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.48.zip"
   ],
-  "deltaBundleUrl": "ota/delta-v1.0.47.zip",
+  "deltaBundleUrl": "ota/delta-v1.0.48.zip",
   "deltaBundleUrls": [
-    "https://gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/delta-v1.0.47.zip",
-    "https://edgeone.gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/delta-v1.0.47.zip",
-    "https://gh-proxy.org/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/delta-v1.0.47.zip",
-    "https://knowsea.github.io/wenzhi-memo/ota/delta-v1.0.47.zip",
-    "https://hk.gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/delta-v1.0.47.zip"
+    "https://gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/delta-v1.0.48.zip",
+    "https://edgeone.gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/delta-v1.0.48.zip",
+    "https://gh-proxy.org/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/delta-v1.0.48.zip",
+    "https://knowsea.github.io/wenzhi-memo/ota/delta-v1.0.48.zip",
+    "https://hk.gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/delta-v1.0.48.zip"
   ],
   "deltaBaseVersionCode": 108,
   "dataVersion": "2026.12.17.1",
-  "updatedAt": "2026-12-31T21:25:00+08:00",
-  "releaseTitle": "全新「自习打卡王 · 咖啡闪卡」卡通图标上线",
+  "updatedAt": "2026-12-31T22:10:00+08:00",
+  "releaseTitle": "资料库升级为多级分类目录浏览（逐级展开至末级卡片）",
   "releaseNotes": [
-    "全新「自习打卡王」深色黑金风卡通图标上线（毛线帽小团子 + 拿铁咖啡 + 复习闪卡），与四宝影院视觉风格统一",
-    "同步适配 Android 自适应桌面图标、iOS / 鸿蒙桌面图标与下载站图标（手机端需覆盖安装 v1.0.47 新 APK 刷新桌面图标）"
+    "资料库「全部」视图升级为清晰的多级分类目录：默认展示第一层分类，点选依次展开第二层、第三层专题，选到最末一层展示背诵卡片",
+    "新增顶部面包屑导航与「返回上一层」按钮（安卓支持手势/返回键逐级回退，进入练习退出后自动记住原分类），全库搜索与随机练保持一键直达"
   ],
   "forceUpdate": false,
   "androidDownloadUrl": "https://gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/releases/wenzhi-memo-v1.0.47.apk",
