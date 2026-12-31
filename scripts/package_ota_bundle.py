@@ -40,6 +40,21 @@ def _is_always_in_delta(rel: str) -> bool:
 
 
 def ensure_pwa_icons():
+    from PIL import Image
+
+    src_path = os.path.join(BASE, "scripts", "icon-source.png")
+    if os.path.isfile(src_path):
+        master = Image.open(src_path).convert("RGB")
+        targets = [
+            ("apple-touch-icon.png", 180),
+            ("icon-192.png", 192),
+            ("icon-512.png", 512),
+        ]
+        for name, sz in targets:
+            master.resize((sz, sz), Image.LANCZOS).save(os.path.join(BASE, "public", name), "PNG", optimize=True)
+        print("Generated PWA & iOS Apple Touch Icons in public/ from icon-source.png")
+        return
+
     svg_path = os.path.join(BASE, "public", "favicon.svg")
     with open(svg_path, "rb") as f:
         svg_bytes = f.read()

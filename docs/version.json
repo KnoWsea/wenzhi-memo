@@ -1,39 +1,39 @@
 {
-  "appVersion": "1.0.46",
-  "versionCode": 107,
-  "bundleVersion": "1.0.46",
-  "bundleUrl": "ota/bundle-v1.0.46.zip",
+  "appVersion": "1.0.47",
+  "versionCode": 108,
+  "bundleVersion": "1.0.47",
+  "bundleUrl": "ota/bundle-v1.0.47.zip",
   "bundleUrls": [
-    "https://gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.46.zip",
-    "https://edgeone.gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.46.zip",
-    "https://gh-proxy.org/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.46.zip",
-    "https://knowsea.github.io/wenzhi-memo/ota/bundle-v1.0.46.zip",
-    "https://hk.gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.46.zip"
+    "https://gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.47.zip",
+    "https://edgeone.gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.47.zip",
+    "https://gh-proxy.org/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.47.zip",
+    "https://knowsea.github.io/wenzhi-memo/ota/bundle-v1.0.47.zip",
+    "https://hk.gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/bundle-v1.0.47.zip"
   ],
-  "deltaBundleUrl": "ota/delta-v1.0.46.zip",
+  "deltaBundleUrl": "ota/delta-v1.0.47.zip",
   "deltaBundleUrls": [
-    "https://gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/delta-v1.0.46.zip",
-    "https://edgeone.gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/delta-v1.0.46.zip",
-    "https://gh-proxy.org/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/delta-v1.0.46.zip",
-    "https://knowsea.github.io/wenzhi-memo/ota/delta-v1.0.46.zip",
-    "https://hk.gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/delta-v1.0.46.zip"
+    "https://gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/delta-v1.0.47.zip",
+    "https://edgeone.gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/delta-v1.0.47.zip",
+    "https://gh-proxy.org/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/delta-v1.0.47.zip",
+    "https://knowsea.github.io/wenzhi-memo/ota/delta-v1.0.47.zip",
+    "https://hk.gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/ota/delta-v1.0.47.zip"
   ],
-  "deltaBaseVersionCode": 107,
+  "deltaBaseVersionCode": 108,
   "dataVersion": "2026.12.17.1",
-  "updatedAt": "2026-12-20T16:00:00+08:00",
-  "releaseTitle": "极速更新引擎上线：3 节点并发竞速 + 增量差量包 + 慢速自动切节点",
+  "updatedAt": "2026-12-31T21:25:00+08:00",
+  "releaseTitle": "全新「自习打卡王 · 咖啡闪卡」卡通图标上线",
   "releaseNotes": [
-    "升级手机端原生下载器：热更新改用 3 节点直连并发竞速 + 低速自动熔断切节点，彻底告别卡在慢代理节点",
-    "开启本地字体与宠物图复用增量更新，后续每次热更新体积直接减半（约 700 KB，1～2 秒完成；本次需覆盖安装一次 v1.0.46 新包启用新引擎）"
+    "全新「自习打卡王」深色黑金风卡通图标上线（毛线帽小团子 + 拿铁咖啡 + 复习闪卡），与四宝影院视觉风格统一",
+    "同步适配 Android 自适应桌面图标、iOS / 鸿蒙桌面图标与下载站图标（手机端需覆盖安装 v1.0.47 新 APK 刷新桌面图标）"
   ],
   "forceUpdate": false,
-  "androidDownloadUrl": "https://gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/releases/wenzhi-memo-v1.0.46.apk",
+  "androidDownloadUrl": "https://gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/releases/wenzhi-memo-v1.0.47.apk",
   "androidDownloadUrls": [
-    "https://gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/releases/wenzhi-memo-v1.0.46.apk",
-    "https://edgeone.gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/releases/wenzhi-memo-v1.0.46.apk",
-    "https://gh-proxy.org/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/releases/wenzhi-memo-v1.0.46.apk",
-    "https://knowsea.github.io/wenzhi-memo/releases/wenzhi-memo-v1.0.46.apk",
-    "https://hk.gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/releases/wenzhi-memo-v1.0.46.apk"
+    "https://gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/releases/wenzhi-memo-v1.0.47.apk",
+    "https://edgeone.gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/releases/wenzhi-memo-v1.0.47.apk",
+    "https://gh-proxy.org/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/releases/wenzhi-memo-v1.0.47.apk",
+    "https://knowsea.github.io/wenzhi-memo/releases/wenzhi-memo-v1.0.47.apk",
+    "https://hk.gh-proxy.com/https://raw.githubusercontent.com/KnoWsea/wenzhi-memo/main/docs/releases/wenzhi-memo-v1.0.47.apk"
   ],
   "iosDownloadUrl": "https://knowsea.github.io/wenzhi-memo/app/",
   "dataUrl": "knowledge-bank.json"
